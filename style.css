@@ -1048,6 +1048,201 @@ body {
     transform: translateY(-3px) scale(1.04);
 }
 
+/* Gacha Result Modal */
+.gacha-result-overlay {
+    z-index: 1100;
+}
+
+.gacha-result-box {
+    max-width: 820px;
+    border-color: #5b4b9e;
+    box-shadow: 0 0 50px rgba(179, 136, 255, 0.35), 0 0 45px rgba(0, 0, 0, 0.9);
+}
+
+.gacha-result-summary {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.gacha-summary-pill {
+    background: #101425;
+    border: 1px solid #323f66;
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text-main);
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.gacha-summary-pill.highlight-new {
+    border-color: rgba(0, 230, 118, 0.5);
+    color: var(--accent-green);
+}
+
+.gacha-summary-pill.highlight-gold {
+    border-color: rgba(255, 209, 82, 0.5);
+    color: var(--accent-gold);
+}
+
+.gacha-result-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 12px;
+    margin: 16px 0 20px;
+}
+
+.gacha-result-grid.single-pull {
+    display: flex;
+    justify-content: center;
+}
+
+.gacha-result-grid.single-pull .gacha-card {
+    width: 260px;
+    padding: 20px 16px;
+}
+
+.gacha-card {
+    background: #161b30;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 12px 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    gap: 8px;
+    opacity: 0;
+    animation: gachaCardReveal 0.32s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    position: relative;
+}
+
+@keyframes gachaCardReveal {
+    from {
+        opacity: 0;
+        transform: translateY(12px) scale(0.9);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+.gacha-card-icon {
+    font-size: 34px;
+    line-height: 1.1;
+}
+
+.gacha-rarity-badge {
+    font-size: 10px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    padding: 3px 9px;
+    border-radius: 10px;
+}
+
+.gacha-card-name {
+    font-size: 12px;
+    font-weight: 800;
+    color: #fff;
+    line-height: 1.3;
+    min-height: 31px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.gacha-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.gacha-status-badge {
+    margin-top: auto;
+    font-size: 10px;
+    font-weight: 800;
+    padding: 4px 8px;
+    border-radius: 8px;
+    width: 100%;
+}
+
+.gacha-status-new {
+    background: linear-gradient(135deg, #00e676, #00d2ff);
+    color: #061523;
+}
+
+.gacha-status-dup {
+    background: rgba(255, 209, 82, 0.16);
+    border: 1px solid rgba(255, 209, 82, 0.5);
+    color: #ffd152;
+}
+
+/* Rarity Color Themes */
+.gacha-card.rarity-common {
+    border-color: #94a3b8;
+}
+
+.gacha-rarity-badge.rarity-common {
+    background: #334155;
+    color: #e2e8f0;
+}
+
+.gacha-card.rarity-rare {
+    border-color: #38bdf8;
+    box-shadow: 0 0 14px rgba(56, 189, 248, 0.25);
+}
+
+.gacha-rarity-badge.rarity-rare {
+    background: #0369a1;
+    color: #e0f2fe;
+}
+
+.gacha-card.rarity-epic {
+    border-color: #c084fc;
+    box-shadow: 0 0 18px rgba(192, 132, 252, 0.35);
+}
+
+.gacha-rarity-badge.rarity-epic {
+    background: #7e22ce;
+    color: #f3e8ff;
+}
+
+.gacha-card.rarity-legendary {
+    border-color: #ffd152;
+    box-shadow: 0 0 24px rgba(255, 209, 82, 0.55);
+    animation: gachaCardReveal 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards,
+               legendaryShimmer 2s ease-in-out infinite alternate;
+}
+
+@keyframes legendaryShimmer {
+    from { box-shadow: 0 0 16px rgba(255, 209, 82, 0.45); }
+    to { box-shadow: 0 0 28px rgba(255, 209, 82, 0.85); }
+}
+
+.gacha-rarity-badge.rarity-legendary {
+    background: linear-gradient(135deg, #ffd152, #ff9800);
+    color: #1a1200;
+}
+
+.gacha-result-footer {
+    display: flex;
+    justify-content: center;
+    margin-top: 6px;
+}
+
+@media (max-width: 720px) {
+    .gacha-result-grid {
+        grid-template-columns: repeat(auto-fill, minmax(135px, 1fr));
+    }
+}
+
 /* Slots */
 .equipped-slots-grid {
     display: grid;

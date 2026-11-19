@@ -1520,6 +1520,8 @@
     // 8. ALTAR KEMAMPUAN & GACHA SPIN CONTROLLER
     // -------------------------------------------------------------
     const AltarManager = {
+        isSpinning: false,
+
         open() {
             openModal('modal-altar');
             this.renderSlots();
@@ -1634,12 +1636,15 @@
 
         // Gacha Spin: 1x (1 Token) vs 10x (5 Tokens - Sesuai ide User!)
         spin(times, cost) {
+            if (this.isSpinning) return;
+
             if (playerState.tokens < cost) {
                 AudioEngine.playWrong();
                 alert(`Token tidak mencukupi! Kamu butuh ${cost} token.`);
                 return;
             }
 
+            this.isSpinning = true;
             playerState.tokens -= cost;
             AudioEngine.playSpin();
             document.getElementById('spin-token-display').innerText = playerState.tokens;
@@ -1649,7 +1654,7 @@
             orb.style.transform = 'scale(1.3) rotate(360deg)';
             setTimeout(() => { orb.style.transform = ''; }, 600);
 
-            const results = [];
+            const rolls = [];
             const allAbilities = window.GAME_DATA.equipableAbilities;
 
             for (let i = 0; i < times; i++) {
@@ -1670,22 +1675,80 @@
 
                 if (!playerState.ownedAbilities.includes(picked.id)) {
                     playerState.ownedAbilities.push(picked.id);
-                    results.push(`✨ <b style="color:var(--accent-gold);">BARU:</b> [${picked.rarity}] ${picked.icon} ${picked.name}`);
+                    rolls.push({ ability: picked, isNew: true, refundGold: 0 });
                 } else {
                     playerState.gold += 50;
-                    results.push(`🪙 Duplikat [${picked.name}] &rarr; Refund +50 Koin`);
+                    rolls.push({ ability: picked, isNew: false, refundGold: 50 });
                 }
             }
 
             saveGame();
+            updateHUD();
             this.renderOwnedAbilities();
+
+            const newCount = rolls.filter(r => r.isNew).length;
+            const totalRefund = rolls.reduce((sum, r) => sum + r.refundGold, 0);
 
             const resultBox = document.getElementById('spin-result-box');
             resultBox.innerHTML = `
-                <div style="background:#101424; padding:12px; border-radius:10px; border:1px solid #303c62; max-height:140px; overflow-y:auto; text-align:left; line-height:1.6;">
-                    ${results.join('<br>')}
+                <div style="background:#101424; padding:10px 14px; border-radius:10px; border:1px solid #303c62; font-size:13px;">
+                    Terakhir: <b>${times}x Spin</b> &mdash; <span style="color:var(--accent-green);">${newCount} Baru</span>, <span style="color:var(--accent-gold);">+${totalRefund} Koin</span>
                 </div>
             `;
+
+            setTimeout(() => {
+                this.isSpinning = false;
+                this.showGachaResultModal(rolls, times);
+            }, 280);
+        },
+
+        showGachaResultModal(rolls, times) {
+            const titleEl = document.getElementById('gacha-result-title');
+            const summaryEl = document.getElementById('gacha-result-summary');
+            const gridEl = document.getElementById('gacha-result-grid');
+
+            titleEl.innerHTML = `<span>✨</span> Hasil ${times}x Spin Gacha Kristal`;
+
+            const newCount = rolls.filter(r => r.isNew).length;
+            const totalRefund = rolls.reduce((sum, r) => sum + r.refundGold, 0);
+            const hasHighRarity = rolls.some(r => r.ability.rarity === 'Epic' || r.ability.rarity === 'Legendary');
+
+            let summaryHtml = `<span class="gacha-summary-pill">🎯 Total Tarikan: <b>${times}</b></span>`;
+            summaryHtml += `<span class="gacha-summary-pill highlight-new">✨ Ability Baru: <b>${newCount}</b></span>`;
+            if (totalRefund > 0) {
+                summaryHtml += `<span class="gacha-summary-pill highlight-gold">🪙 Refund Duplikat: <b>+${totalRefund} Koin</b></span>`;
+            }
+            summaryEl.innerHTML = summaryHtml;
+
+            gridEl.innerHTML = '';
+            gridEl.classList.toggle('single-pull', rolls.length === 1);
+
+            rolls.forEach((entry, idx) => {
+                const ab = entry.ability;
+                const rarityKey = (ab.rarity || 'Common').toLowerCase();
+                const card = document.createElement('div');
+                card.className = `gacha-card rarity-${rarityKey}`;
+                card.style.animationDelay = `${idx * 45}ms`;
+                card.title = ab.desc;
+
+                const descHtml = rolls.length === 1 ? `<div class="gacha-card-desc">${ab.desc}</div>` : '';
+                const statusClass = entry.isNew ? 'gacha-status-new' : 'gacha-status-dup';
+                const statusText = entry.isNew ? '✨ BARU!' : `🪙 Duplikat (+${entry.refundGold} Koin)`;
+
+                card.innerHTML = `
+                    <div class="gacha-card-icon">${ab.icon}</div>
+                    <span class="gacha-rarity-badge rarity-${rarityKey}">${ab.rarity}</span>
+                    <div class="gacha-card-name">${ab.name}</div>
+                    ${descHtml}
+                    <span class="gacha-status-badge ${statusClass}">${statusText}</span>
+                `;
+                gridEl.appendChild(card);
+            });
+
+            if (newCount > 0 || hasHighRarity) {
+                AudioEngine.playSuccess();
+            }
+            openModal('modal-gacha-result');
         }
     };
 
