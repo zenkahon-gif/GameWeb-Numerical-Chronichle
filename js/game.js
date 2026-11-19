@@ -66,33 +66,88 @@
     // -------------------------------------------------------------
     // 2. PLAYER STATE & STORAGE
     // -------------------------------------------------------------
-    const defaultState = {
-        characterId: 'alya',
-        characterColor: '#4fc3f7',
-        gold: 250,
-        tokens: 5,
-        maxUnlockedStage: 1,
-        // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
-        equippedSlots: ['extra_hint_1', null, null],
-        ownedAbilities: ['extra_hint_1'],
-        inventory: {
-            books: ['book_math_basics', 'book_algebra_mystery'],
-            tools: ['item_calculator']
-        }
-    };
+    function getPhysicsBooks() {
+        return window.PHYSICS_BOOKS || (window.GAME_DATA && window.GAME_DATA.physicsBooks) || [];
+    }
 
-    let playerState = Object.assign({}, defaultState);
+    function getPhysicsStages() {
+        return window.PHYSICS_STAGES || (window.GAME_DATA && window.GAME_DATA.PHYSICS_STAGES) || [];
+    }
+
+    function getAllBooks() {
+        const mathBooks = (window.GAME_DATA && window.GAME_DATA.libraryBooks) || [];
+        return [...mathBooks, ...getPhysicsBooks()];
+    }
+
+    function escapeHtml(str) {
+        return String(str ?? '')
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function createDefaultState() {
+        return {
+            characterId: 'alya',
+            characterColor: '#4fc3f7',
+            gold: 250,
+            tokens: 5,
+            maxUnlockedStage: 1,
+            completedPhysicsStages: [],
+            physicsNoTimer: false,
+            // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
+            equippedSlots: ['extra_hint_1', null, null],
+            ownedAbilities: ['extra_hint_1'],
+            inventory: {
+                books: [
+                    'book_math_basics',
+                    'book_algebra_mystery',
+                    'book_physics_f1',
+                    'book_physics_f2',
+                    'book_physics_f3'
+                ],
+                tools: ['item_calculator']
+            }
+        };
+    }
+
+    let playerState = createDefaultState();
+
+    function ensureFreePhysicsBooksInBag() {
+        if (!playerState.inventory) playerState.inventory = { books: [], tools: ['item_calculator'] };
+        if (!Array.isArray(playerState.inventory.books)) playerState.inventory.books = [];
+        getPhysicsBooks().forEach(book => {
+            if (!book.locked && !playerState.inventory.books.includes(book.id)) {
+                playerState.inventory.books.push(book.id);
+            }
+        });
+    }
 
     function loadSave() {
+        const base = createDefaultState();
         try {
             const raw = localStorage.getItem('numeria_save_p09');
             if (raw) {
                 const parsed = JSON.parse(raw);
-                playerState = Object.assign({}, defaultState, parsed);
+                playerState = Object.assign({}, base, parsed);
+                playerState.inventory = {
+                    books: Array.isArray(parsed?.inventory?.books) ? [...parsed.inventory.books] : [...base.inventory.books],
+                    tools: Array.isArray(parsed?.inventory?.tools) ? [...parsed.inventory.tools] : [...base.inventory.tools]
+                };
+                if (!Array.isArray(playerState.equippedSlots)) playerState.equippedSlots = [...base.equippedSlots];
+                if (!Array.isArray(playerState.ownedAbilities)) playerState.ownedAbilities = [...base.ownedAbilities];
+                if (!Array.isArray(playerState.completedPhysicsStages)) playerState.completedPhysicsStages = [];
+                playerState.physicsNoTimer = Boolean(playerState.physicsNoTimer);
+            } else {
+                playerState = base;
             }
         } catch (e) {
             console.warn('Gagal memuat save, menggunakan default:', e);
+            playerState = base;
         }
+        ensureFreePhysicsBooksInBag();
     }
 
     function saveGame() {
@@ -1361,10 +1416,31 @@
     // 6. PERPUSTAKAAN (LIBRARY) CONTROLLER
     // -------------------------------------------------------------
     const LibraryManager = {
-        open() {
+        activeCategory: 'all',
+        returnToBag: false,
+
+        open(options = {}) {
+            this.returnToBag = Boolean(options.fromBag);
             openModal('modal-library');
-            this.renderBooks();
+
+            document.getElementById('library-intro-text').style.display = 'block';
+            document.getElementById('library-tabs').style.display = 'flex';
+            document.getElementById('library-book-list').style.display = 'grid';
             document.getElementById('book-reader-view').style.display = 'none';
+
+            document.querySelectorAll('[data-lib-cat]').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.libCat === this.activeCategory);
+            });
+
+            this.renderBooks();
+        },
+
+        setCategory(category) {
+            this.activeCategory = category || 'all';
+            document.querySelectorAll('[data-lib-cat]').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.libCat === this.activeCategory);
+            });
+            this.renderBooks();
         },
 
         renderBooks() {
@@ -1374,24 +1450,55 @@
             const char = getActiveCharacter();
             const isElena = char.id === 'elena';
 
-            window.GAME_DATA.libraryBooks.forEach(book => {
-                let locked = book.locked;
-                // Elena's passive can unlock tier 1 locked book
-                if (locked && isElena && book.requiredStage <= 2) {
-                    locked = false;
-                }
-                // If already unlocked by stage completion or bought
-                if (playerState.maxUnlockedStage >= (book.requiredStage || 1) || playerState.inventory.books.includes(book.id)) {
-                    locked = false;
+            const mathBooks = (window.GAME_DATA.libraryBooks || []).map(b => Object.assign({ _track: 'math' }, b));
+            const physicsBooks = getPhysicsBooks().map(b => Object.assign({ _track: 'physics' }, b));
+
+            let booksToShow = [];
+            if (this.activeCategory === 'math') {
+                booksToShow = mathBooks;
+            } else if (this.activeCategory === 'physics') {
+                booksToShow = physicsBooks;
+            } else {
+                booksToShow = [...mathBooks, ...physicsBooks];
+            }
+
+            booksToShow.forEach(book => {
+                const isPhysics = book._track === 'physics' || book.track === 'physics';
+                let locked = isPhysics ? false : Boolean(book.locked);
+
+                if (!isPhysics) {
+                    // Elena's passive can unlock tier 1 locked book
+                    if (locked && isElena && book.requiredStage <= 2) {
+                        locked = false;
+                    }
+                    // If already unlocked by stage completion or bought
+                    if (playerState.maxUnlockedStage >= (book.requiredStage || 1) || playerState.inventory.books.includes(book.id)) {
+                        locked = false;
+                    }
                 }
 
+                const inBag = playerState.inventory.books.includes(book.id);
                 const card = document.createElement('div');
-                card.className = `book-card ${locked ? 'locked' : ''}`;
+                card.className = `book-card ${locked ? 'locked' : ''} ${isPhysics ? 'physics-book' : ''}`.trim();
+
+                const iconChar = locked ? '🔒' : (isPhysics ? '⚛️' : '📖');
+                const badgesHtml = isPhysics
+                    ? `<div class="book-badges-row">
+                            <span class="book-tag-pill">${escapeHtml(book.category || 'Fisika 1 — CLO 1')}</span>
+                            <span class="book-tag-pill free">Gratis</span>
+                            ${inBag ? '<span class="book-tag-pill owned">✓ Di Tas</span>' : ''}
+                       </div>`
+                    : `<div class="book-badges-row">
+                            <span class="book-tag-pill">${escapeHtml(book.category)}</span>
+                            ${inBag ? '<span class="book-tag-pill owned">✓ Di Tas</span>' : ''}
+                       </div>`;
+
                 card.innerHTML = `
-                    <div style="font-size:32px;">${locked ? '🔒' : '📖'}</div>
-                    <div>
-                        <h4 style="font-size:15px; color:#fff; margin-bottom:4px;">${book.title}</h4>
-                        <p style="font-size:12px; color:var(--text-muted);">${locked ? `[Terkunci] Selesaikan Stage ${book.requiredStage} atau beli di Pasar!` : book.desc}</p>
+                    <div style="font-size:32px; flex-shrink:0;">${iconChar}</div>
+                    <div style="flex:1;">
+                        <h4 style="font-size:15px; color:#fff; margin-bottom:4px;">${escapeHtml(book.title)}</h4>
+                        <p style="font-size:12px; color:var(--text-muted); line-height:1.45;">${locked ? `[Terkunci] Selesaikan Stage ${book.requiredStage} atau beli di Pasar!` : escapeHtml(book.desc)}</p>
+                        ${badgesHtml}
                     </div>
                 `;
 
@@ -1405,16 +1512,67 @@
             });
         },
 
+        enhanceReaderFormatting(contentEl) {
+            if (!contentEl) return;
+            contentEl.querySelectorAll('p').forEach(p => {
+                const txt = p.textContent.trim();
+                if (txt.startsWith('Kamus Simbol')) {
+                    p.classList.add('reader-label-kamus');
+                } else if (txt.startsWith('Pemrosesan') || txt.startsWith('Perhitungan Bertahap')) {
+                    p.classList.add('reader-label-rumus');
+                }
+            });
+            contentEl.querySelectorAll('div').forEach(div => {
+                div.classList.add('reader-example-box');
+            });
+        },
+
         readBook(book) {
+            if (!book) return;
+            document.getElementById('library-intro-text').style.display = 'none';
+            document.getElementById('library-tabs').style.display = 'none';
+            document.getElementById('library-book-list').style.display = 'none';
+
             const readerEl = document.getElementById('book-reader-view');
+            const contentEl = document.getElementById('reader-content');
+            const closeBtn = document.getElementById('btn-close-reader');
+
             readerEl.style.display = 'block';
+            readerEl.scrollTop = 0;
+
             document.getElementById('reader-category').innerText = `Kategori: ${book.category}`;
-            document.getElementById('reader-content').innerHTML = book.content;
+            document.getElementById('reader-title').innerText = book.title;
+            contentEl.innerHTML = book.content;
+            this.enhanceReaderFormatting(contentEl);
+
+            closeBtn.innerText = this.returnToBag ? '⬅️ Kembali ke Tas' : '⬅️ Kembali ke Daftar Buku';
 
             if (!playerState.inventory.books.includes(book.id)) {
                 playerState.inventory.books.push(book.id);
                 saveGame();
             }
+        },
+
+        closeReader() {
+            AudioEngine.playClick();
+            if (this.returnToBag) {
+                this.returnToBag = false;
+                closeModal('modal-library');
+                BagManager.open();
+                return;
+            }
+            document.getElementById('book-reader-view').style.display = 'none';
+            document.getElementById('library-intro-text').style.display = 'block';
+            document.getElementById('library-tabs').style.display = 'flex';
+            document.getElementById('library-book-list').style.display = 'grid';
+            this.renderBooks();
+        },
+
+        openBookById(bookId, options = {}) {
+            const book = getAllBooks().find(b => b.id === bookId);
+            if (!book) return;
+            this.open(options);
+            this.readBook(book);
         }
     };
 
@@ -1766,19 +1924,24 @@
         renderBooks() {
             const listEl = document.getElementById('bag-books-list');
             listEl.innerHTML = '';
+            ensureFreePhysicsBooksInBag();
+            const allBooks = getAllBooks();
+
             playerState.inventory.books.forEach(bId => {
-                const book = window.GAME_DATA.libraryBooks.find(b => b.id === bId);
+                const book = allBooks.find(b => b.id === bId);
                 if (!book) return;
+                const isPhysics = book.track === 'physics';
                 const card = document.createElement('div');
-                card.className = 'bag-card';
+                card.className = `bag-card ${isPhysics ? 'physics-book' : ''}`.trim();
                 card.innerHTML = `
-                    <div style="font-size:26px;">📖</div>
-                    <b style="font-size:14px; color:#fff;">${book.title}</b>
-                    <small style="color:var(--accent-cyan); font-size:11px;">${book.category}</small>
+                    <div style="font-size:26px;">${isPhysics ? '⚛️' : '📖'}</div>
+                    <b style="font-size:14px; color:#fff;">${escapeHtml(book.title)}</b>
+                    <small style="color:var(--accent-cyan); font-size:11px;">${escapeHtml(book.category)}</small>
+                    <small style="color:var(--text-muted); font-size:11px;">Klik untuk baca materi</small>
                 `;
                 card.addEventListener('click', () => {
                     closeModal('modal-bag');
-                    LibraryManager.open();
+                    LibraryManager.open({ fromBag: true });
                     LibraryManager.readBook(book);
                 });
                 listEl.appendChild(card);
@@ -1850,6 +2013,7 @@
     // 10. STAGE PUZZLE / GUESSING ARENA CONTROLLER
     // -------------------------------------------------------------
     const StageManager = {
+        activeTrack: 'math',
         currentStage: null,
         targetNumber: 0,
         guessesLeft: 7,
@@ -1864,9 +2028,134 @@
         deepLeft: 1,
         timeStopsLeft: 1,
 
+        // State khusus Jalur Fisika (CLO 1)
+        isPhysicsMode: false,
+        physicsNoTimer: false,
+        physicsQuestionIndex: 0,
+        physicsCorrectCount: 0,
+        physicsWrongCount: 0,
+        physicsAwaitingNext: false,
+        physicsHistory: [],
+
+        cleanupStage() {
+            clearInterval(this.timerInterval);
+            clearTimeout(this.timeStopTimeout);
+            this.timerInterval = null;
+            this.timeStopTimeout = null;
+            this.isTimeStopped = false;
+            this.physicsAwaitingNext = false;
+
+            const timerBox = document.getElementById('stage-timer-display');
+            if (timerBox) {
+                timerBox.classList.remove('time-stopped', 'analysis-mode');
+            }
+            const analysisPanel = document.getElementById('physics-analysis-panel');
+            if (analysisPanel) analysisPanel.style.display = 'none';
+            const battleCenter = document.getElementById('stage-battle-center');
+            if (battleCenter) battleCenter.style.display = 'flex';
+        },
+
         openStageSelector() {
+            document.querySelectorAll('[data-stage-track]').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.stageTrack === this.activeTrack);
+            });
+
+            const noTimerCheckbox = document.getElementById('toggle-physics-notimer');
+            if (noTimerCheckbox) {
+                noTimerCheckbox.checked = Boolean(playerState.physicsNoTimer);
+            }
+
+            this.updatePhysicsModeBar();
+            this.renderStageSelector();
+            openModal('modal-stage-select');
+        },
+
+        setTrack(track) {
+            this.activeTrack = track === 'physics' ? 'physics' : 'math';
+            document.querySelectorAll('[data-stage-track]').forEach(tab => {
+                tab.classList.toggle('active', tab.dataset.stageTrack === this.activeTrack);
+            });
+            this.updatePhysicsModeBar();
+            this.renderStageSelector();
+        },
+
+        updatePhysicsModeBar() {
+            const bar = document.getElementById('physics-mode-bar');
+            const desc = document.getElementById('physics-mode-desc');
+            if (!bar) return;
+
+            if (this.activeTrack !== 'physics') {
+                bar.style.display = 'none';
+                return;
+            }
+
+            bar.style.display = 'flex';
+            const noTimer = Boolean(playerState.physicsNoTimer);
+            bar.classList.toggle('active-notimer', noTimer);
+            if (desc) {
+                desc.innerText = noTimer
+                    ? 'Mode Analisis AKTIF — Kerjakan soal fisika dengan santai tanpa batas waktu (♾️).'
+                    : 'Timer aktif sesuai bawaan stage (180–240 detik). Aktifkan untuk mengerjakan soal fisika dengan santai tanpa batas waktu.';
+            }
+        },
+
+        renderStageSelector() {
             const listEl = document.getElementById('stage-select-list');
             listEl.innerHTML = '';
+
+            if (this.activeTrack === 'physics') {
+                const physicsStages = getPhysicsStages();
+                const noTimer = Boolean(playerState.physicsNoTimer);
+
+                physicsStages.forEach(st => {
+                    const isCompleted = Array.isArray(playerState.completedPhysicsStages) &&
+                        playerState.completedPhysicsStages.includes(st.id);
+                    const totalQ = Array.isArray(st.questions) ? st.questions.length : 0;
+
+                    const card = document.createElement('div');
+                    card.className = 'stage-select-card physics-card';
+                    card.innerHTML = `
+                        <div style="flex:1;">
+                            <div style="font-weight:800; font-size:16px; color:#fff; display:flex; align-items:center; gap:8px;">
+                                ⚛️ ${escapeHtml(st.name)}
+                            </div>
+                            <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${escapeHtml(st.desc)}</div>
+                            <div class="stage-meta-row">
+                                <span class="stage-meta-pill">📝 ${totalQ} Soal</span>
+                                <span class="stage-meta-pill ${noTimer ? 'notimer' : ''}">
+                                    ${noTimer ? '♾️ Tanpa Timer (Mode Analisis)' : `⏱️ ${st.timeLimit} detik`}
+                                </span>
+                                ${isCompleted ? '<span class="stage-meta-pill completed">✅ Selesai</span>' : ''}
+                            </div>
+                            <div style="font-size:12px; color:var(--accent-gold); margin-top:6px;">
+                                Hadiah: 🪙 ${st.rewardGold} Koin &bull; 🎟️ ${st.rewardTokens} Token Spin
+                            </div>
+                        </div>
+                        <div class="stage-card-actions">
+                            ${st.relatedBookId ? '<button type="button" class="hud-btn stage-guide-btn">📖 Guidebook</button>' : ''}
+                            <button type="button" class="menu-btn primary stage-start-btn" style="padding:10px 18px; font-size:14px; width:auto;">
+                                Mulai Stage ➡️
+                            </button>
+                        </div>
+                    `;
+
+                    const guideBtn = card.querySelector('.stage-guide-btn');
+                    if (guideBtn) {
+                        guideBtn.addEventListener('click', () => {
+                            closeModal('modal-stage-select');
+                            LibraryManager.openBookById(st.relatedBookId);
+                        });
+                    }
+
+                    card.querySelector('.stage-start-btn').addEventListener('click', () => {
+                        closeModal('modal-stage-select');
+                        this.startPhysicsStage(st.id);
+                    });
+
+                    listEl.appendChild(card);
+                });
+                return;
+            }
 
             window.GAME_DATA.stages.forEach(st => {
                 const isLocked = st.id > playerState.maxUnlockedStage;
@@ -1895,13 +2184,32 @@
                 }
                 listEl.appendChild(card);
             });
-
-            openModal('modal-stage-select');
         },
 
         startStage(stageId = 1) {
             const stage = window.GAME_DATA.stages.find(s => s.id === stageId) || window.GAME_DATA.stages[0];
+            this.cleanupStage();
+            this.isPhysicsMode = false;
             this.currentStage = stage;
+
+            const topicBadge = document.getElementById('stage-physics-topic-badge');
+            if (topicBadge) topicBadge.style.display = 'none';
+            const unitBadge = document.getElementById('stage-unit-badge');
+            if (unitBadge) unitBadge.style.display = 'none';
+            const bookBtn = document.getElementById('btn-stage-physics-book');
+            if (bookBtn) bookBtn.style.display = 'none';
+
+            const inputEl = document.getElementById('stage-guess-input');
+            inputEl.type = 'number';
+            inputEl.setAttribute('step', '1');
+            inputEl.removeAttribute('inputmode');
+            inputEl.placeholder = '00';
+            inputEl.disabled = false;
+            inputEl.classList.remove('physics-input');
+
+            const submitBtn = document.getElementById('btn-submit-guess');
+            submitBtn.innerText = 'Tebak! 🎯';
+            submitBtn.disabled = false;
 
             const char = getActiveCharacter();
 
@@ -1921,9 +2229,103 @@
             this.renderArenaHUD();
             this.startTimer();
 
-            document.getElementById('stage-guess-input').value = '';
-            document.getElementById('stage-guess-input').focus();
+            inputEl.value = '';
+            inputEl.focus();
             document.getElementById('stage-history-log').innerText = 'Riwayat: Belum ada tebakan.';
+        },
+
+        startPhysicsStage(stageId) {
+            const physicsStages = getPhysicsStages();
+            const stage = physicsStages.find(s => s.id === stageId) || physicsStages[0];
+            if (!stage || !Array.isArray(stage.questions) || stage.questions.length === 0) return;
+
+            this.cleanupStage();
+            this.isPhysicsMode = true;
+            this.currentStage = stage;
+            this.physicsNoTimer = Boolean(playerState.physicsNoTimer);
+            this.physicsQuestionIndex = 0;
+            this.physicsCorrectCount = 0;
+            this.physicsWrongCount = 0;
+            this.physicsAwaitingNext = false;
+            this.physicsHistory = [];
+
+            const char = getActiveCharacter();
+            this.timeLeft = stage.timeLimit || 180;
+            this.guessesLeft = stage.maxGuesses || 5;
+
+            this.hintsLeft = playerState.equippedSlots.includes('extra_hint_1') ? 3 : 2;
+            this.deepLeft = 2;
+            this.timeStopsLeft = (char.id === 'ren') ? 2 : 1;
+
+            const inputEl = document.getElementById('stage-guess-input');
+            inputEl.type = 'text';
+            inputEl.removeAttribute('step');
+            inputEl.setAttribute('inputmode', 'decimal');
+            inputEl.placeholder = 'cth: 34.17';
+            inputEl.classList.add('physics-input');
+
+            const submitBtn = document.getElementById('btn-submit-guess');
+            submitBtn.innerText = 'Jawab & Analisis 🔬';
+
+            const bookBtn = document.getElementById('btn-stage-physics-book');
+            if (bookBtn) bookBtn.style.display = stage.relatedBookId ? 'flex' : 'none';
+
+            showScreen('screen-stage');
+            this.loadPhysicsQuestion();
+
+            if (!this.physicsNoTimer) {
+                this.startTimer();
+            }
+        },
+
+        loadPhysicsQuestion() {
+            const stage = this.currentStage;
+            const total = stage.questions.length;
+            const q = stage.questions[this.physicsQuestionIndex];
+            if (!q) return;
+
+            this.physicsAwaitingNext = false;
+
+            document.getElementById('physics-analysis-panel').style.display = 'none';
+            document.getElementById('stage-battle-center').style.display = 'flex';
+
+            const avatarMap = { F1: '📏', F2: '🚀', F3: '⚙️' };
+            document.getElementById('guardian-avatar').innerText = avatarMap[stage.id] || '⚛️';
+            document.getElementById('stage-arena-title').innerText = stage.name;
+            document.getElementById('stage-arena-subtitle').innerText = `Soal ${this.physicsQuestionIndex + 1} dari ${total} • ${stage.clo || 'Fisika 1'}`;
+
+            const topicBadge = document.getElementById('stage-physics-topic-badge');
+            topicBadge.style.display = 'inline-block';
+            topicBadge.innerText = `Topik: ${q.topic}`;
+
+            document.getElementById('stage-question-text').innerText = q.question;
+
+            const unitBadge = document.getElementById('stage-unit-badge');
+            if (q.unit) {
+                unitBadge.style.display = 'inline-block';
+                unitBadge.innerText = q.unit;
+            } else {
+                unitBadge.style.display = 'none';
+            }
+
+            const char = getActiveCharacter();
+            const hintFeed = document.getElementById('stage-hint-feed');
+            if (char.id === 'alya') {
+                hintFeed.innerText = `🌸 Formula Sight (Alya): Perhatikan satuan target (${q.unit || 'skalar'}) dan aturan Angka Penting pada soal!`;
+            } else {
+                hintFeed.innerText = '💡 Masukkan angka jawaban (desimal gunakan titik atau koma, negatif pakai -) lalu klik Jawab & Analisis!';
+            }
+
+            const inputEl = document.getElementById('stage-guess-input');
+            inputEl.disabled = false;
+            inputEl.value = '';
+            inputEl.focus();
+
+            document.getElementById('btn-submit-guess').disabled = false;
+            document.getElementById('stage-history-log').innerText =
+                `Soal ${this.physicsQuestionIndex + 1}/${total} • Benar: ${this.physicsCorrectCount} • Salah: ${this.physicsWrongCount}`;
+
+            this.renderArenaHUD();
         },
 
         setupPuzzleData(stage) {
@@ -1980,7 +2382,39 @@
         },
 
         renderArenaHUD() {
-            document.getElementById('stage-seconds-left').innerText = this.timeLeft;
+            const timerBox = document.getElementById('stage-timer-display');
+            const timerIcon = document.getElementById('stage-timer-icon');
+            const secondsEl = document.getElementById('stage-seconds-left');
+            const timerUnit = document.getElementById('stage-timer-unit');
+
+            if (this.isPhysicsMode && this.physicsNoTimer) {
+                if (timerIcon) timerIcon.innerText = '♾️';
+                secondsEl.innerText = 'Tanpa Timer';
+                if (timerUnit) timerUnit.innerText = '';
+                timerBox.classList.add('analysis-mode');
+            } else {
+                if (timerIcon) timerIcon.innerText = '⏱️';
+                secondsEl.innerText = this.timeLeft;
+                if (timerUnit) timerUnit.innerText = 's';
+                timerBox.classList.remove('analysis-mode');
+            }
+
+            if (this.isPhysicsMode) {
+                const total = this.currentStage ? this.currentStage.questions.length : 0;
+                document.getElementById('stage-hearts-display').innerText =
+                    `📝 ${this.physicsQuestionIndex + 1}/${total} • ✅ ${this.physicsCorrectCount}`;
+
+                document.getElementById('count-hint-left').innerText = this.hintsLeft;
+                document.getElementById('count-deep-left').innerText = this.deepLeft;
+                document.getElementById('count-timestop-left').innerText = this.timeStopsLeft;
+
+                document.getElementById('btn-ability-hint').disabled = this.hintsLeft <= 0 || this.physicsAwaitingNext;
+                document.getElementById('btn-ability-deep').disabled = this.deepLeft <= 0 || this.physicsAwaitingNext;
+                document.getElementById('btn-ability-timestop').disabled =
+                    this.physicsNoTimer || this.timeStopsLeft <= 0 || this.physicsAwaitingNext;
+                return;
+            }
+
             let hearts = '';
             for (let i = 0; i < this.guessesLeft; i++) hearts += '❤️';
             document.getElementById('stage-hearts-display').innerText = hearts || '💔';
@@ -2000,7 +2434,7 @@
             const intervalSpeed = (char.id === 'ren') ? 1200 : 1000;
 
             this.timerInterval = setInterval(() => {
-                if (this.isTimeStopped) return;
+                if (this.isTimeStopped || this.physicsAwaitingNext) return;
                 this.timeLeft--;
                 document.getElementById('stage-seconds-left').innerText = this.timeLeft;
 
@@ -2011,6 +2445,11 @@
         },
 
         submitGuess() {
+            if (this.isPhysicsMode) {
+                this.submitPhysicsGuess();
+                return;
+            }
+
             const input = document.getElementById('stage-guess-input');
             const val = parseInt(input.value, 10);
             if (isNaN(val)) return;
@@ -2060,7 +2499,140 @@
             }
         },
 
+        submitPhysicsGuess() {
+            if (this.physicsAwaitingNext || !this.currentStage) return;
+
+            const input = document.getElementById('stage-guess-input');
+            const raw = input.value.trim().replace(',', '.');
+            const hintFeed = document.getElementById('stage-hint-feed');
+
+            if (!/^-?\d+(\.\d+)?$/.test(raw)) {
+                AudioEngine.playWrong();
+                hintFeed.innerText = '⚠️ Masukkan angka yang valid terlebih dahulu (contoh: 34.17 atau -5)!';
+                input.focus();
+                return;
+            }
+
+            const val = parseFloat(raw);
+            if (!Number.isFinite(val)) return;
+
+            const q = this.currentStage.questions[this.physicsQuestionIndex];
+            const tol = typeof q.tolerance === 'number' ? q.tolerance : 0.01;
+            const isCorrect = Math.abs(val - q.answer) <= tol + 1e-9;
+
+            if (isCorrect) {
+                this.physicsCorrectCount++;
+                AudioEngine.playSuccess();
+            } else {
+                this.physicsWrongCount++;
+                AudioEngine.playWrong();
+            }
+
+            this.physicsHistory.push({
+                questionId: q.id,
+                userVal: raw,
+                correct: isCorrect
+            });
+
+            this.physicsAwaitingNext = true;
+            input.disabled = true;
+            document.getElementById('btn-submit-guess').disabled = true;
+
+            const total = this.currentStage.questions.length;
+            document.getElementById('stage-history-log').innerText =
+                `Soal ${this.physicsQuestionIndex + 1}/${total} • Jawabanmu: ${raw}${q.unit ? ' ' + q.unit : ''} (${isCorrect ? 'Benar' : 'Kurang Tepat'})`;
+
+            this.renderArenaHUD();
+            this.showPhysicsAnalysis(q, raw, isCorrect);
+        },
+
+        showPhysicsAnalysis(q, userDisplayVal, isCorrect) {
+            const analysis = q.analysis || {};
+            const unitSuffix = q.unit ? ` ${q.unit}` : '';
+
+            document.getElementById('stage-battle-center').style.display = 'none';
+            const panel = document.getElementById('physics-analysis-panel');
+            panel.style.display = 'flex';
+
+            const banner = document.getElementById('analysis-status-banner');
+            banner.classList.remove('correct', 'wrong');
+            banner.classList.add(isCorrect ? 'correct' : 'wrong');
+
+            document.getElementById('analysis-status-icon').innerText = isCorrect ? '✅' : '❌';
+            document.getElementById('analysis-status-title').innerText = isCorrect
+                ? 'Jawaban Tepat! — Analisis Penyelesaian'
+                : 'Belum Tepat — Pelajari Analisis Penyelesaian';
+            document.getElementById('analysis-topic-label').innerText = `Topik: ${q.topic}`;
+
+            document.getElementById('analysis-user-answer').innerText = `${userDisplayVal}${unitSuffix}`;
+            document.getElementById('analysis-key-answer').innerText = analysis.jawabanAkhir || `${q.answer}${unitSuffix}`;
+
+            document.getElementById('analysis-question-recap').innerHTML =
+                `<b>Soal ${this.physicsQuestionIndex + 1}:</b> ${escapeHtml(q.question)}`;
+
+            const renderList = (elId, items) => {
+                const el = document.getElementById(elId);
+                el.innerHTML = '';
+                (Array.isArray(items) ? items : []).forEach(line => {
+                    const li = document.createElement('li');
+                    li.textContent = line;
+                    el.appendChild(li);
+                });
+            };
+
+            renderList('analysis-diketahui-list', analysis.diketahui);
+            document.getElementById('analysis-ditanyakan-text').textContent = analysis.ditanyakan || '-';
+            renderList('analysis-rumus-list', analysis.pemrosesanRumus);
+            renderList('analysis-perhitungan-list', analysis.perhitunganBertahap);
+            document.getElementById('analysis-jawaban-akhir').textContent =
+                analysis.jawabanAkhir || `${q.answer}${unitSuffix}`;
+
+            const timerNote = document.getElementById('analysis-timer-note');
+            timerNote.innerText = this.physicsNoTimer
+                ? '♾️ Mode Analisis (Tanpa Timer) aktif — pelajari langkahnya dengan santai.'
+                : '⏸️ Timer dijeda sementara kamu membaca Analisis Penyelesaian.';
+
+            const isLast = this.physicsQuestionIndex >= this.currentStage.questions.length - 1;
+            const nextBtn = document.getElementById('btn-physics-next');
+            nextBtn.innerText = isLast ? 'Selesai & Lihat Hasil Stage 🏁' : 'Lanjut Soal Berikutnya ➡️';
+
+            const scrollBody = document.getElementById('analysis-scroll-body');
+            if (scrollBody) scrollBody.scrollTop = 0;
+        },
+
+        nextPhysicsQuestion() {
+            if (!this.isPhysicsMode || !this.physicsAwaitingNext || !this.currentStage) return;
+            AudioEngine.playClick();
+
+            const questions = this.currentStage.questions;
+            if (this.physicsQuestionIndex < questions.length - 1) {
+                this.physicsQuestionIndex++;
+                this.loadPhysicsQuestion();
+                return;
+            }
+
+            const total = questions.length;
+            const passMin = Math.ceil(total * 0.6);
+            const won = this.physicsCorrectCount >= passMin;
+            const msg = won
+                ? `Hebat! Kamu menjawab benar ${this.physicsCorrectCount} dari ${total} soal di ${this.currentStage.name} (minimal lulus ${passMin} benar).`
+                : `Skor akhir: ${this.physicsCorrectCount} dari ${total} soal benar (minimal ${passMin} benar untuk lulus). Pelajari kembali Guidebook & analisisnya!`;
+
+            this.endStage(won, msg);
+        },
+
         useHint() {
+            if (this.isPhysicsMode) {
+                if (this.physicsAwaitingNext || this.hintsLeft <= 0 || !this.currentStage) return;
+                const q = this.currentStage.questions[this.physicsQuestionIndex];
+                if (!q) return;
+                this.hintsLeft--;
+                AudioEngine.playClick();
+                document.getElementById('stage-hint-feed').innerText = `💡 Petunjuk Fisika: ${q.hint}`;
+                this.renderArenaHUD();
+                return;
+            }
+
             if (this.hintsLeft <= 0) return;
             this.hintsLeft--;
             AudioEngine.playClick();
@@ -2070,6 +2642,20 @@
         },
 
         useDeepAnalysis() {
+            if (this.isPhysicsMode) {
+                if (this.physicsAwaitingNext || this.deepLeft <= 0 || !this.currentStage) return;
+                const q = this.currentStage.questions[this.physicsQuestionIndex];
+                if (!q) return;
+                this.deepLeft--;
+                AudioEngine.playSuccess();
+                const steps = (q.analysis && Array.isArray(q.analysis.pemrosesanRumus)) ? q.analysis.pemrosesanRumus : [];
+                const preview = steps.slice(0, 2).join(' → ');
+                document.getElementById('stage-hint-feed').innerText =
+                    `🔬 Deep Analysis Rumus: ${preview || q.hint}`;
+                this.renderArenaHUD();
+                return;
+            }
+
             if (this.deepLeft <= 0) return;
             this.deepLeft--;
             AudioEngine.playSuccess();
@@ -2087,6 +2673,7 @@
         },
 
         useTimeStop() {
+            if (this.isPhysicsMode && (this.physicsNoTimer || this.physicsAwaitingNext)) return;
             if (this.timeStopsLeft <= 0 || this.isTimeStopped) return;
             this.timeStopsLeft--;
             this.isTimeStopped = true;
@@ -2107,9 +2694,7 @@
         },
 
         endStage(won, message) {
-            clearInterval(this.timerInterval);
-            clearTimeout(this.timeStopTimeout);
-            this.isTimeStopped = false;
+            this.cleanupStage();
 
             const modal = document.getElementById('modal-stage-result');
             const icon = document.getElementById('result-icon');
@@ -2140,7 +2725,14 @@
                 playerState.gold += goldWon;
                 playerState.tokens += tokensWon;
 
-                if (this.currentStage.id >= playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
+                if (this.isPhysicsMode) {
+                    if (!Array.isArray(playerState.completedPhysicsStages)) {
+                        playerState.completedPhysicsStages = [];
+                    }
+                    if (!playerState.completedPhysicsStages.includes(this.currentStage.id)) {
+                        playerState.completedPhysicsStages.push(this.currentStage.id);
+                    }
+                } else if (this.currentStage.id >= playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
                     playerState.maxUnlockedStage++;
                 }
 
@@ -2232,16 +2824,55 @@
             });
         });
 
-        // Library close reader
+        // Stage Track Tabs & Mode Analisis (Tanpa Timer)
+        document.querySelectorAll('[data-stage-track]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                AudioEngine.playClick();
+                StageManager.setTrack(tab.dataset.stageTrack);
+            });
+        });
+
+        const noTimerToggle = document.getElementById('toggle-physics-notimer');
+        if (noTimerToggle) {
+            noTimerToggle.addEventListener('change', (e) => {
+                AudioEngine.playClick();
+                playerState.physicsNoTimer = Boolean(e.target.checked);
+                saveGame();
+                StageManager.updatePhysicsModeBar();
+                StageManager.renderStageSelector();
+            });
+        }
+
+        // Library Category Tabs & Close Reader
+        document.querySelectorAll('[data-lib-cat]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                AudioEngine.playClick();
+                LibraryManager.setCategory(tab.dataset.libCat);
+            });
+        });
+
         document.getElementById('btn-close-reader').addEventListener('click', () => {
-            document.getElementById('book-reader-view').style.display = 'none';
+            LibraryManager.closeReader();
         });
 
         // Stage Input & Abilities
         document.getElementById('btn-submit-guess').addEventListener('click', () => StageManager.submitGuess());
         document.getElementById('stage-guess-input').addEventListener('keydown', (e) => {
+            e.stopPropagation();
             if (e.key === 'Enter') StageManager.submitGuess();
         });
+
+        document.getElementById('btn-physics-next').addEventListener('click', () => StageManager.nextPhysicsQuestion());
+
+        const stagePhysicsBookBtn = document.getElementById('btn-stage-physics-book');
+        if (stagePhysicsBookBtn) {
+            stagePhysicsBookBtn.addEventListener('click', () => {
+                if (StageManager.isPhysicsMode && StageManager.currentStage && StageManager.currentStage.relatedBookId) {
+                    AudioEngine.playClick();
+                    LibraryManager.openBookById(StageManager.currentStage.relatedBookId);
+                }
+            });
+        }
 
         document.getElementById('btn-ability-hint').addEventListener('click', () => StageManager.useHint());
         document.getElementById('btn-ability-deep').addEventListener('click', () => StageManager.useDeepAnalysis());
@@ -2254,7 +2885,7 @@
 
         document.getElementById('btn-forfeit-stage').addEventListener('click', () => {
             if (confirm('Kembali ke kota Numeria?')) {
-                clearInterval(StageManager.timerInterval);
+                StageManager.cleanupStage();
                 showScreen('screen-overworld');
             }
         });
@@ -2272,7 +2903,7 @@
         document.getElementById('btn-reset-save').addEventListener('click', () => {
             if (confirm('Reset ulang data game? Progres koin, token, buku, dan stage akan kembali ke awal.')) {
                 localStorage.removeItem('numeria_save_p09');
-                playerState = Object.assign({}, defaultState);
+                playerState = createDefaultState();
                 updateHUD();
                 closeModal('modal-settings');
                 alert('Data berhasil di-reset!');

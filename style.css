@@ -1451,3 +1451,662 @@ body {
 ::-webkit-scrollbar-thumb:hover {
     background: var(--accent-cyan);
 }
+
+/* ----------------------------------------------------
+   JALUR FISIKA (CLO 1), TOGGLE ANALISIS & GUIDEBOOK
+   ---------------------------------------------------- */
+.stage-track-tabs,
+.library-tabs {
+    display: flex;
+    gap: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #2b3557;
+    padding-bottom: 12px;
+    flex-wrap: wrap;
+}
+
+.physics-mode-bar {
+    background: linear-gradient(135deg, #161d36, #1c2442);
+    border: 1px solid #354778;
+    border-radius: 12px;
+    padding: 12px 16px;
+    margin-bottom: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+
+.physics-mode-bar.active-notimer {
+    border-color: rgba(0, 230, 118, 0.6);
+    background: linear-gradient(135deg, #122634, #172d3d);
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.14);
+}
+
+.physics-mode-info {
+    flex: 1;
+}
+
+.physics-mode-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    margin-bottom: 3px;
+}
+
+.physics-mode-bar.active-notimer .physics-mode-title {
+    color: var(--accent-green);
+}
+
+.physics-mode-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.45;
+}
+
+.toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+    cursor: pointer;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    inset: 0;
+    background: #283254;
+    border: 1px solid #45568a;
+    border-radius: 28px;
+    transition: all 0.25s ease;
+}
+
+.toggle-slider::before {
+    content: "";
+    position: absolute;
+    height: 20px;
+    width: 20px;
+    left: 3px;
+    top: 3px;
+    background: #dbe6ff;
+    border-radius: 50%;
+    transition: transform 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275), background 0.25s ease;
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #00c853, #00d2ff);
+    border-color: #79ffd0;
+    box-shadow: 0 0 14px rgba(0, 230, 118, 0.5);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(24px);
+    background: #ffffff;
+}
+
+.stage-select-card.physics-card {
+    border-color: #3a4f8a;
+    background: linear-gradient(135deg, #171f3b, #1d2546);
+    gap: 16px;
+}
+
+.stage-select-card.physics-card:hover {
+    border-color: var(--accent-cyan);
+}
+
+.stage-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 8px;
+}
+
+.stage-meta-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: #12172b;
+    border: 1px solid #32406b;
+    color: var(--text-main);
+}
+
+.stage-meta-pill.notimer {
+    color: var(--accent-green);
+    border-color: rgba(0, 230, 118, 0.45);
+    background: rgba(0, 230, 118, 0.1);
+}
+
+.stage-meta-pill.completed {
+    color: var(--accent-gold);
+    border-color: rgba(255, 209, 82, 0.5);
+    background: rgba(255, 209, 82, 0.12);
+}
+
+.stage-card-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+}
+
+.stage-guide-btn {
+    padding: 10px 12px;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+/* Stage Fisika HUD & Input */
+.timer-box.analysis-mode {
+    color: var(--accent-green);
+    border-color: rgba(0, 230, 118, 0.55);
+    background: rgba(0, 230, 118, 0.1);
+    font-size: 16px;
+}
+
+.physics-topic-badge {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(79, 195, 247, 0.12);
+    border: 1px solid rgba(79, 195, 247, 0.4);
+    border-radius: 20px;
+    padding: 3px 12px;
+    margin-bottom: 10px;
+}
+
+.guess-input-wrapper {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.guess-number-input.physics-input {
+    width: 190px;
+    font-size: 24px;
+}
+
+.stage-unit-badge {
+    background: #192240;
+    border: 1px solid #3a4a7a;
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+    font-size: 16px;
+    font-weight: 800;
+    padding: 12px 14px;
+    border-radius: 12px;
+}
+
+/* Panel Analisis Penyelesaian */
+.physics-analysis-panel {
+    flex: 1;
+    min-height: 0;
+    margin: 12px 0;
+    background: rgba(15, 20, 36, 0.96);
+    border: 2px solid #394878;
+    border-radius: 16px;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: text;
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.55);
+}
+
+.analysis-status-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid #2b365a;
+    background: #161d34;
+    flex-shrink: 0;
+}
+
+.analysis-status-banner.correct {
+    background: linear-gradient(90deg, rgba(0, 230, 118, 0.18), rgba(0, 210, 255, 0.1));
+    border-bottom-color: rgba(0, 230, 118, 0.45);
+}
+
+.analysis-status-banner.wrong {
+    background: linear-gradient(90deg, rgba(255, 101, 132, 0.2), rgba(179, 136, 255, 0.1));
+    border-bottom-color: rgba(255, 101, 132, 0.45);
+}
+
+.analysis-status-main {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.analysis-status-icon {
+    font-size: 28px;
+    line-height: 1;
+}
+
+.analysis-status-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.analysis-status-banner.correct .analysis-status-title {
+    color: var(--accent-green);
+}
+
+.analysis-status-banner.wrong .analysis-status-title {
+    color: var(--accent-pink);
+}
+
+.analysis-topic-label {
+    font-size: 12px;
+    color: var(--accent-cyan);
+    font-weight: 600;
+    margin-top: 2px;
+}
+
+.analysis-answer-compare {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.analysis-compare-pill {
+    font-size: 12px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #0f1426;
+    border: 1px solid #32406b;
+    color: var(--text-muted);
+}
+
+.analysis-compare-pill b {
+    color: #fff;
+    font-family: var(--font-mono);
+}
+
+.analysis-compare-pill.correct-ans {
+    border-color: rgba(0, 230, 118, 0.45);
+}
+
+.analysis-compare-pill.correct-ans b {
+    color: var(--accent-green);
+}
+
+.analysis-scroll-body {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding: 16px 22px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    user-select: text;
+}
+
+.analysis-question-recap {
+    background: #11172b;
+    border: 1px solid #2b365a;
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-size: 13px;
+    color: #dce6ff;
+    line-height: 1.5;
+}
+
+.analysis-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.analysis-card {
+    background: #141a30;
+    border: 1px solid #2d385e;
+    border-left: 4px solid var(--accent-cyan);
+    border-radius: 10px;
+    padding: 12px 16px;
+    font-size: 13px;
+    line-height: 1.55;
+    color: #e6eeff;
+}
+
+.analysis-card h5 {
+    font-size: 13px;
+    font-weight: 800;
+    margin-bottom: 6px;
+    color: var(--accent-cyan);
+}
+
+.analysis-card.card-diketahui {
+    border-left-color: #4fc3f7;
+}
+
+.analysis-card.card-ditanyakan {
+    border-left-color: #ffd152;
+}
+
+.analysis-card.card-ditanyakan h5 {
+    color: #ffd152;
+}
+
+.analysis-card.card-rumus {
+    border-left-color: #b388ff;
+}
+
+.analysis-card.card-rumus h5 {
+    color: #b388ff;
+}
+
+.analysis-card.card-perhitungan {
+    border-left-color: #00d2ff;
+}
+
+.analysis-card.card-perhitungan h5 {
+    color: #00d2ff;
+}
+
+.analysis-card ul,
+.analysis-card ol {
+    padding-left: 20px;
+    margin-top: 6px;
+}
+
+.analysis-card li {
+    margin-bottom: 4px;
+    line-height: 1.55;
+}
+
+.analysis-card.card-rumus li,
+.analysis-card.card-perhitungan li {
+    font-family: var(--font-mono);
+    font-size: 12.5px;
+}
+
+.analysis-final-box {
+    background: linear-gradient(90deg, rgba(255, 209, 82, 0.14), rgba(0, 230, 118, 0.14));
+    border: 1px solid rgba(255, 209, 82, 0.55);
+    border-radius: 10px;
+    padding: 12px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.analysis-final-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--accent-gold);
+}
+
+.analysis-final-value {
+    font-size: 18px;
+    font-weight: 900;
+    font-family: var(--font-mono);
+    color: var(--accent-green);
+}
+
+.analysis-footer {
+    flex-shrink: 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 20px;
+    border-top: 1px solid #2b365a;
+    background: #101526;
+}
+
+.analysis-timer-note {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: 600;
+}
+
+.analysis-next-btn {
+    padding: 11px 22px;
+    font-size: 15px;
+    width: auto;
+}
+
+/* Perpustakaan & Tas — Tampilan Buku Guidebook Fisika */
+.book-card.physics-book,
+.bag-card.physics-book {
+    border-color: #3f5799;
+    background: linear-gradient(135deg, #171f3b, #1c2445);
+}
+
+.book-card.physics-book:hover,
+.bag-card.physics-book:hover {
+    border-color: var(--accent-cyan);
+}
+
+.book-badges-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 8px;
+}
+
+.book-tag-pill {
+    font-size: 10px;
+    font-weight: 800;
+    padding: 2px 8px;
+    border-radius: 12px;
+    background: #101528;
+    border: 1px solid #364575;
+    color: var(--accent-cyan);
+}
+
+.book-tag-pill.free {
+    color: var(--accent-green);
+    border-color: rgba(0, 230, 118, 0.45);
+    background: rgba(0, 230, 118, 0.1);
+}
+
+.book-tag-pill.owned {
+    color: var(--accent-gold);
+    border-color: rgba(255, 209, 82, 0.45);
+    background: rgba(255, 209, 82, 0.1);
+}
+
+.book-reader-view {
+    max-height: 62vh;
+    user-select: text;
+    padding: 22px 26px;
+}
+
+.book-reader-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    padding-bottom: 12px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid #2b3557;
+}
+
+.reader-category-pill {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(79, 195, 247, 0.12);
+    border: 1px solid rgba(79, 195, 247, 0.35);
+    border-radius: 14px;
+    padding: 2px 10px;
+}
+
+.reader-book-title {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+    margin-top: 6px;
+}
+
+.reader-content {
+    user-select: text;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #e6eeff;
+}
+
+.reader-content h3 {
+    color: var(--accent-gold);
+    padding-bottom: 8px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid #2b3557;
+}
+
+.reader-content h4 {
+    color: var(--accent-cyan);
+    background: rgba(79, 195, 247, 0.08);
+    border-left: 4px solid var(--accent-cyan);
+    padding: 7px 12px;
+    margin: 18px 0 10px;
+    border-radius: 0 8px 8px 0;
+    font-size: 15px;
+}
+
+.reader-content p {
+    margin-bottom: 8px;
+    line-height: 1.65;
+}
+
+.reader-content blockquote {
+    background: linear-gradient(135deg, #161d36, #1d2342);
+    border: 1px solid #354270;
+    border-left: 4px solid var(--accent-gold);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin: 14px 0 10px;
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+    color: #fff6d6;
+    line-height: 1.6;
+}
+
+.reader-content ul {
+    background: #12172b;
+    border: 1px solid #273257;
+    border-radius: 8px;
+    padding: 10px 14px 10px 28px;
+    margin-bottom: 12px;
+}
+
+.reader-content ul li {
+    margin-bottom: 5px;
+    line-height: 1.6;
+}
+
+.reader-content ul li b {
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+}
+
+.reader-content ol {
+    background: rgba(179, 136, 255, 0.07);
+    border: 1px solid #31345e;
+    border-left: 3px solid var(--accent-purple);
+    border-radius: 8px;
+    padding: 10px 16px 10px 30px;
+    margin-bottom: 14px;
+}
+
+.reader-content ol li {
+    margin-bottom: 5px;
+    line-height: 1.6;
+}
+
+.reader-content table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    background: #12172b;
+    border: 1px solid #2d385c;
+}
+
+.reader-content th,
+.reader-content td {
+    padding: 7px 10px;
+    border: 1px solid #2d385c;
+    text-align: left;
+}
+
+.reader-content tr:nth-child(even) td {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.reader-content sub,
+.reader-content sup {
+    font-size: 75%;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+}
+
+.reader-content sup {
+    top: -0.4em;
+}
+
+.reader-content sub {
+    bottom: -0.25em;
+}
+
+.reader-label-kamus {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-cyan);
+    background: rgba(79, 195, 247, 0.12);
+    border: 1px solid rgba(79, 195, 247, 0.35);
+    border-radius: 6px;
+    padding: 2px 10px;
+    margin: 6px 0 !important;
+}
+
+.reader-label-rumus {
+    display: inline-block;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--accent-purple);
+    background: rgba(179, 136, 255, 0.12);
+    border: 1px solid rgba(179, 136, 255, 0.35);
+    border-radius: 6px;
+    padding: 2px 10px;
+    margin: 6px 0 !important;
+}
+
+.reader-example-box {
+    padding: 14px 16px !important;
+    margin-top: 10px;
+    border-color: rgba(79, 195, 247, 0.45) !important;
+}
+
+@media (max-width: 760px) {
+    .analysis-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .stage-select-card.physics-card {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .stage-card-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}

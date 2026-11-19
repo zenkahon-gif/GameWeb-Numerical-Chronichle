@@ -210,7 +210,7 @@
 
                 <div class="stage-timer-heart-wrap">
                     <div class="timer-box" id="stage-timer-display">
-                        <span>⏱️</span> <span id="stage-seconds-left">45</span>s
+                        <span id="stage-timer-icon">⏱️</span> <span id="stage-seconds-left">45</span><span id="stage-timer-unit">s</span>
                     </div>
                     <div class="hearts-box" id="stage-hearts-display">
                         ❤️❤️❤️❤️❤️❤️❤️
@@ -221,10 +221,11 @@
             </div>
 
             <!-- Arena Tengah: Monster Puzzle & Soal -->
-            <div class="battle-center">
+            <div class="battle-center" id="stage-battle-center">
                 <div class="guardian-monster-avatar" id="guardian-avatar">👾</div>
 
                 <div class="puzzle-question-card">
+                    <div id="stage-physics-topic-badge" class="physics-topic-badge" style="display: none;"></div>
                     <div class="puzzle-question-text" id="stage-question-text">
                         "Aku memikirkan angka antara 1 dan 50. Berapakah angkaku?"
                     </div>
@@ -235,8 +236,65 @@
 
                 <!-- Input Tebakan -->
                 <div class="stage-input-area">
-                    <input type="number" id="stage-guess-input" class="guess-number-input" placeholder="00" autofocus>
+                    <div class="guess-input-wrapper">
+                        <input type="number" id="stage-guess-input" class="guess-number-input" placeholder="00" autofocus>
+                        <span id="stage-unit-badge" class="stage-unit-badge" style="display: none;"></span>
+                    </div>
                     <button id="btn-submit-guess" class="btn-guess">Tebak! 🎯</button>
+                </div>
+            </div>
+
+            <!-- Panel Analisis Penyelesaian (Khusus Stage Fisika) -->
+            <div id="physics-analysis-panel" class="physics-analysis-panel" style="display: none;">
+                <div id="analysis-status-banner" class="analysis-status-banner">
+                    <div class="analysis-status-main">
+                        <span id="analysis-status-icon" class="analysis-status-icon">✅</span>
+                        <div>
+                            <div id="analysis-status-title" class="analysis-status-title">Analisis Penyelesaian</div>
+                            <div id="analysis-topic-label" class="analysis-topic-label"></div>
+                        </div>
+                    </div>
+                    <div class="analysis-answer-compare">
+                        <span class="analysis-compare-pill user-ans">Jawabanmu: <b id="analysis-user-answer">-</b></span>
+                        <span class="analysis-compare-pill correct-ans">Kunci: <b id="analysis-key-answer">-</b></span>
+                    </div>
+                </div>
+
+                <div id="analysis-scroll-body" class="analysis-scroll-body">
+                    <div class="analysis-question-recap" id="analysis-question-recap"></div>
+
+                    <div class="analysis-grid">
+                        <div class="analysis-card card-diketahui">
+                            <h5>📋 Diketahui</h5>
+                            <ul id="analysis-diketahui-list"></ul>
+                        </div>
+                        <div class="analysis-card card-ditanyakan">
+                            <h5>❓ Ditanyakan</h5>
+                            <p id="analysis-ditanyakan-text"></p>
+                        </div>
+                    </div>
+
+                    <div class="analysis-card card-rumus">
+                        <h5>📐 Pemrosesan Rumus</h5>
+                        <ol id="analysis-rumus-list"></ol>
+                    </div>
+
+                    <div class="analysis-card card-perhitungan">
+                        <h5>🧮 Perhitungan Bertahap</h5>
+                        <ol id="analysis-perhitungan-list"></ol>
+                    </div>
+
+                    <div class="analysis-final-box">
+                        <span class="analysis-final-label">🎯 Jawaban Akhir:</span>
+                        <span id="analysis-jawaban-akhir" class="analysis-final-value"></span>
+                    </div>
+                </div>
+
+                <div class="analysis-footer">
+                    <span id="analysis-timer-note" class="analysis-timer-note"></span>
+                    <button id="btn-physics-next" class="menu-btn primary analysis-next-btn">
+                        Lanjut Soal Berikutnya ➡️
+                    </button>
                 </div>
             </div>
 
@@ -255,6 +313,9 @@
                     <button id="btn-toggle-stage-calc" class="ability-action-btn" style="background:#1d384d;">
                         <span>🧮</span> Kalkulator Mini
                     </button>
+                    <button id="btn-stage-physics-book" class="ability-action-btn" style="display:none; background:#1c3152; border-color:#4fc3f7;">
+                        <span>📖</span> Guidebook
+                    </button>
                 </div>
 
                 <div class="history-log-preview" id="stage-history-log">
@@ -267,11 +328,30 @@
         <!-- MODAL: PEMILIHAN STAGE (GERBANG UJIAN)         -->
         <!-- ============================================== -->
         <div id="modal-stage-select" class="modal-overlay">
-            <div class="modal-box" style="max-width: 750px;">
+            <div class="modal-box" style="max-width: 780px;">
                 <div class="modal-header">
                     <h3 class="modal-title"><span>🏛️</span> Gerbang Ujian: Pilih Stage Tantangan</h3>
                     <button class="close-btn" data-close="modal-stage-select">&times;</button>
                 </div>
+
+                <div class="stage-track-tabs">
+                    <button class="tab-btn active" data-stage-track="math">📐 Jalur Matematika</button>
+                    <button class="tab-btn" data-stage-track="physics">⚛️ Jalur Fisika (CLO 1)</button>
+                </div>
+
+                <div id="physics-mode-bar" class="physics-mode-bar" style="display: none;">
+                    <div class="physics-mode-info">
+                        <div class="physics-mode-title">🧪 Mode Analisis (Tanpa Timer)</div>
+                        <div class="physics-mode-desc" id="physics-mode-desc">
+                            Timer aktif sesuai bawaan stage (180–240 detik). Aktifkan untuk mengerjakan soal fisika dengan santai tanpa batas waktu.
+                        </div>
+                    </div>
+                    <label class="toggle-switch" for="toggle-physics-notimer" title="Mode Analisis (Tanpa Timer)">
+                        <input type="checkbox" id="toggle-physics-notimer">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
                 <div class="stage-select-grid" id="stage-select-list">
                     <!-- Diisi lewat js/game.js -->
                 </div>
@@ -282,25 +362,34 @@
         <!-- MODAL: PERPUSTAKAAN (LIBRARY)                  -->
         <!-- ============================================== -->
         <div id="modal-library" class="modal-overlay">
-            <div class="modal-box" style="max-width: 800px;">
+            <div class="modal-box" style="max-width: 860px;">
                 <div class="modal-header">
                     <h3 class="modal-title"><span>📚</span> Perpustakaan Kerajaan (The Grand Archives)</h3>
                     <button class="close-btn" data-close="modal-library">&times;</button>
                 </div>
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+                <p id="library-intro-text" style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
                     Membaca buku di sini akan otomatis memasukkan materinya ke dalam <b>Tas / Inventory</b> milikmu untuk dibaca kapan saja!
                 </p>
+
+                <div class="library-tabs" id="library-tabs">
+                    <button class="tab-btn active" data-lib-cat="all">📚 Semua Buku</button>
+                    <button class="tab-btn" data-lib-cat="math">📐 Matematika</button>
+                    <button class="tab-btn" data-lib-cat="physics">⚛️ Fisika 1 (CLO 1)</button>
+                </div>
 
                 <!-- Daftar Buku -->
                 <div class="library-grid" id="library-book-list"></div>
 
                 <!-- Tampilan Pembaca Buku -->
                 <div id="book-reader-view" class="book-reader-view">
-                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
-                        <span style="font-size: 12px; color: var(--accent-cyan); font-weight:700;" id="reader-category">Kategori: Matematika</span>
-                        <button id="btn-close-reader" class="hud-btn" style="padding: 4px 10px; font-size: 12px;">Tutup Bacaan</button>
+                    <div class="book-reader-header">
+                        <div>
+                            <div id="reader-category" class="reader-category-pill">Kategori: Matematika</div>
+                            <div id="reader-title" class="reader-book-title"></div>
+                        </div>
+                        <button id="btn-close-reader" class="hud-btn" style="padding: 6px 12px; font-size: 12px;">⬅️ Kembali ke Daftar Buku</button>
                     </div>
-                    <div id="reader-content"></div>
+                    <div id="reader-content" class="reader-content"></div>
                 </div>
             </div>
         </div>
