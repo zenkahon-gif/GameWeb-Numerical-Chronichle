@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div id="app-container">
+        <!-- PATCH BADGE (Sesuai Permintaan User) -->
+        <div class="patch-badge">PATCH 0.9 BETA TEST</div>
+
+        <!-- ============================================== -->
+        <!-- 1. SCREEN: LOBBY / MAIN MENU                   -->
+        <!-- ============================================== -->
+        <div id="screen-lobby" class="screen active">
+            <div class="lobby-header">
+                <h1 class="game-title">Numeria Chronicles</h1>
+                <p class="game-subtitle">The Arithmancy & Mystery of Numbers RPG</p>
+            </div>
+
+            <div class="lobby-menu">
+                <button id="btn-lobby-start" class="menu-btn primary">
+                    <span>⚔️</span> Mulai Petualangan
+                </button>
+                <button id="btn-lobby-roster" class="menu-btn">
+                    <span>👗</span> Pilihan & Kostum Karakter
+                </button>
+                <button id="btn-lobby-settings" class="menu-btn">
+                    <span>⚙️</span> Pengaturan (Settings)
+                </button>
+                <button id="btn-lobby-credits" class="menu-btn">
+                    <span>📜</span> Kredit & Informasi
+                </button>
+            </div>
+
+            <div class="lobby-current-hero">
+                <div class="lobby-hero-avatar" id="lobby-hero-avatar">🌸</div>
+                <div style="text-align: left;">
+                    <div style="font-size: 11px; color: var(--text-muted);">Karakter Aktif:</div>
+                    <div style="font-weight: 700; color: #fff;" id="lobby-hero-name">Alya Von Leibniz</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 2. SCREEN: CHARACTER SELECTION & CUSTOMIZATION -->
+        <!-- ============================================== -->
+        <div id="screen-roster" class="screen">
+            <div class="modal-header" style="border:none; margin-bottom:12px;">
+                <h2 class="modal-title"><span>👗</span> Pemilihan & Kustomisasi Karakter Anime (5 Pilihan)</h2>
+                <button id="btn-roster-back" class="hud-btn">⬅️ Kembali ke Menu</button>
+            </div>
+
+            <div class="roster-layout">
+                <!-- Daftar 5 Karakter -->
+                <div class="roster-list" id="roster-char-list"></div>
+
+                <!-- Detail & Kustomisasi -->
+                <div class="char-details-panel" id="char-details-panel">
+                    <div class="char-hero-header">
+                        <div class="big-avatar" id="detail-avatar">🌸</div>
+                        <div class="char-meta">
+                            <h2 id="detail-name">Alya Von Leibniz</h2>
+                            <div class="char-title-tag" id="detail-title">The Math Prodigy (Sang Jenius Logika)</div>
+                            <p style="font-size: 13px; color: var(--text-muted); margin-top: 4px;" id="detail-desc"></p>
+                        </div>
+                    </div>
+
+                    <!-- Stat Bars -->
+                    <div>
+                        <h4 style="font-size: 13px; color: var(--accent-cyan); margin-bottom: 8px;">📊 STAT DASAR KARAKTER:</h4>
+                        <div class="stat-bars-container">
+                            <div class="stat-row">
+                                <div class="stat-label-wrap">
+                                    <span>🧠 Intelektual (Logika/Analisa)</span>
+                                    <span id="stat-val-int">95</span>
+                                </div>
+                                <div class="stat-progress-bar"><div class="stat-fill" id="stat-bar-int" style="width: 95%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-label-wrap">
+                                    <span>🧘 Fokus / Mental (Ketahanan Waktu)</span>
+                                    <span id="stat-val-fok">70</span>
+                                </div>
+                                <div class="stat-progress-bar"><div class="stat-fill" id="stat-bar-fok" style="width: 70%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-label-wrap">
+                                    <span>⚡ Kecepatan (Gerak Overworld)</span>
+                                    <span id="stat-val-spd">65</span>
+                                </div>
+                                <div class="stat-progress-bar"><div class="stat-fill" id="stat-bar-spd" style="width: 65%;"></div></div>
+                            </div>
+                            <div class="stat-row">
+                                <div class="stat-label-wrap">
+                                    <span>🍀 Intuisi & Hoki (Drop Rate/Bonus)</span>
+                                    <span id="stat-val-intui">60</span>
+                                </div>
+                                <div class="stat-progress-bar"><div class="stat-fill" id="stat-bar-intui" style="width: 60%;"></div></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Ability Bawaan (Umum & Khusus) -->
+                    <div class="abilities-section">
+                        <h4 style="font-size: 13px; color: var(--accent-cyan);">✨ KEMAMPUAN BAWAAN (INNATE ABILITIES):</h4>
+                        <div class="ability-badge-card">
+                            <div class="ability-badge-header">
+                                <span class="ability-badge-name" id="detail-innate-common-name">Formula Sight</span>
+                                <span class="ability-type-tag">Bawaan Umum (Pasif)</span>
+                            </div>
+                            <div class="ability-badge-desc" id="detail-innate-common-desc">Otomatis mendeteksi ganjil/genap dan kelipatan 5.</div>
+                        </div>
+                        <div class="ability-badge-card" style="border-color: var(--accent-purple);">
+                            <div class="ability-badge-header">
+                                <span class="ability-badge-name" style="color:var(--accent-purple);" id="detail-innate-spec-name">Deep Analysis</span>
+                                <span class="ability-type-tag" style="background:#55286f;">Bawaan Khusus (Aktif)</span>
+                            </div>
+                            <div class="ability-badge-desc" id="detail-innate-spec-desc">Menganalisa soal mendalam & mengeliminasi 50% kesalahan.</div>
+                        </div>
+                    </div>
+
+                    <!-- Kustomisasi Warna Aura & Aksesoris -->
+                    <div class="customization-row">
+                        <div>
+                            <div style="font-size: 13px; font-weight: 700;">Warna Aura Karakter:</div>
+                            <div style="font-size: 11px; color: var(--text-muted);">Pilih aura bercahaya saat menjelajah</div>
+                        </div>
+                        <div class="color-options" id="color-picker-list">
+                            <div class="color-dot active" style="background: #4fc3f7;" data-color="#4fc3f7"></div>
+                            <div class="color-dot" style="background: #b388ff;" data-color="#b388ff"></div>
+                            <div class="color-dot" style="background: #ffd152;" data-color="#ffd152"></div>
+                            <div class="color-dot" style="background: #00e676;" data-color="#00e676"></div>
+                            <div class="color-dot" style="background: #ff6584;" data-color="#ff6584"></div>
+                        </div>
+                    </div>
+
+                    <div style="display: flex; gap: 15px; margin-top: auto;">
+                        <button id="btn-select-character" class="menu-btn primary" style="flex: 1;">
+                            ✨ Pilih & Konfirmasi Karakter Ini
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 3. SCREEN: MINI OPEN-WORLD OVERWORLD           -->
+        <!-- ============================================== -->
+        <div id="screen-overworld" class="screen">
+            <!-- Top HUD Bar -->
+            <div class="overworld-top-hud">
+                <div class="hud-char-info">
+                    <div class="hud-avatar" id="hud-avatar">🌸</div>
+                    <div>
+                        <div style="font-weight: 800; font-size: 15px;" id="hud-name">Alya</div>
+                        <div style="font-size: 12px; color: var(--accent-cyan);" id="hud-district-label">📍 Alun-Alun Pusat</div>
+                    </div>
+                </div>
+
+                <div class="hud-currencies">
+                    <div class="currency-badge">
+                        <span>🪙</span> <span class="gold-text" id="hud-gold">250</span> Koin
+                    </div>
+                    <div class="currency-badge">
+                        <span>🎟️</span> <span class="token-text" id="hud-tokens">5</span> Token
+                    </div>
+                    <div class="currency-badge" style="border-color: var(--accent-purple);">
+                        <span>🏆</span> Stage Terbuka: <span style="color:var(--accent-purple); margin-left:4px;" id="hud-stage-tracker">Stage 1</span>
+                    </div>
+                </div>
+
+                <div class="hud-quick-actions">
+                    <button id="btn-open-bag" class="hud-btn"><span>🎒</span> Tas / Bag</button>
+                    <button id="btn-open-altar" class="hud-btn" style="background:#3b2d61;"><span>🔮</span> Altar Ability</button>
+                    <button id="btn-world-lobby" class="hud-btn"><span>🏠</span> Lobby</button>
+                </div>
+            </div>
+
+            <!-- Canvas Tempat Jalan-jalan Top-Down Mini Open World -->
+            <div id="world-canvas-container">
+                <canvas id="world-canvas"></canvas>
+
+                <!-- Tooltip Interaksi -->
+                <div id="interact-tooltip" class="interact-tooltip">
+                    <span class="key-badge">E</span>
+                    <span id="interact-tooltip-text">Tekan E untuk Berinteraksi</span>
+                </div>
+
+                <!-- Petunjuk Kontrol -->
+                <div class="controls-hint">
+                    🎮 <b>Kontrol Gerak:</b> Tombol <b>W A S D</b> / <b>Panah</b> atau <b>Klik Pada Peta</b> untuk berjalan ke lokasi.
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- 4. SCREEN: STAGE PUZZLE / GUESSING ARENA       -->
+        <!-- ============================================== -->
+        <div id="screen-stage" class="screen">
+            <!-- Stage Top HUD -->
+            <div class="stage-header-hud">
+                <div class="stage-title-info">
+                    <h3 id="stage-arena-title">Stage 1: Hutan Pemula</h3>
+                    <p id="stage-arena-subtitle">Tebak angka rahasia antara 1 sampai 50!</p>
+                </div>
+
+                <div class="stage-timer-heart-wrap">
+                    <div class="timer-box" id="stage-timer-display">
+                        <span>⏱️</span> <span id="stage-seconds-left">45</span>s
+                    </div>
+                    <div class="hearts-box" id="stage-hearts-display">
+                        ❤️❤️❤️❤️❤️❤️❤️
+                    </div>
+                </div>
+
+                <button id="btn-forfeit-stage" class="hud-btn" style="background:#541b27;">🏳️ Kembali ke Kota</button>
+            </div>
+
+            <!-- Arena Tengah: Monster Puzzle & Soal -->
+            <div class="battle-center">
+                <div class="guardian-monster-avatar" id="guardian-avatar">👾</div>
+
+                <div class="puzzle-question-card">
+                    <div class="puzzle-question-text" id="stage-question-text">
+                        "Aku memikirkan angka antara 1 dan 50. Berapakah angkaku?"
+                    </div>
+                    <div class="puzzle-hint-feed" id="stage-hint-feed">
+                        💡 Petunjuk: Masukkan tebakan pertamamu di bawah!
+                    </div>
+                </div>
+
+                <!-- Input Tebakan -->
+                <div class="stage-input-area">
+                    <input type="number" id="stage-guess-input" class="guess-number-input" placeholder="00" autofocus>
+                    <button id="btn-submit-guess" class="btn-guess">Tebak! 🎯</button>
+                </div>
+            </div>
+
+            <!-- Bar Ability Aktif Bawah -->
+            <div class="stage-abilities-bottom">
+                <div class="active-ability-buttons">
+                    <button id="btn-ability-hint" class="ability-action-btn">
+                        <span>💡</span> Hint Ekstra (<span id="count-hint-left">1</span>)
+                    </button>
+                    <button id="btn-ability-deep" class="ability-action-btn">
+                        <span>🔬</span> Deep Analysis (<span id="count-deep-left">1</span>)
+                    </button>
+                    <button id="btn-ability-timestop" class="ability-action-btn">
+                        <span>⏳</span> Time Stop 5s (<span id="count-timestop-left">1</span>)
+                    </button>
+                    <button id="btn-toggle-stage-calc" class="ability-action-btn" style="background:#1d384d;">
+                        <span>🧮</span> Kalkulator Mini
+                    </button>
+                </div>
+
+                <div class="history-log-preview" id="stage-history-log">
+                    Riwayat: Belum ada tebakan.
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: PEMILIHAN STAGE (GERBANG UJIAN)         -->
+        <!-- ============================================== -->
+        <div id="modal-stage-select" class="modal-overlay">
+            <div class="modal-box" style="max-width: 750px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🏛️</span> Gerbang Ujian: Pilih Stage Tantangan</h3>
+                    <button class="close-btn" data-close="modal-stage-select">&times;</button>
+                </div>
+                <div class="stage-select-grid" id="stage-select-list">
+                    <!-- Diisi lewat js/game.js -->
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: PERPUSTAKAAN (LIBRARY)                  -->
+        <!-- ============================================== -->
+        <div id="modal-library" class="modal-overlay">
+            <div class="modal-box" style="max-width: 800px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📚</span> Perpustakaan Kerajaan (The Grand Archives)</h3>
+                    <button class="close-btn" data-close="modal-library">&times;</button>
+                </div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 15px;">
+                    Membaca buku di sini akan otomatis memasukkan materinya ke dalam <b>Tas / Inventory</b> milikmu untuk dibaca kapan saja!
+                </p>
+
+                <!-- Daftar Buku -->
+                <div class="library-grid" id="library-book-list"></div>
+
+                <!-- Tampilan Pembaca Buku -->
+                <div id="book-reader-view" class="book-reader-view">
+                    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                        <span style="font-size: 12px; color: var(--accent-cyan); font-weight:700;" id="reader-category">Kategori: Matematika</span>
+                        <button id="btn-close-reader" class="hud-btn" style="padding: 4px 10px; font-size: 12px;">Tutup Bacaan</button>
+                    </div>
+                    <div id="reader-content"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: PASAR / TOKO (BAZAAR)                   -->
+        <!-- ============================================== -->
+        <div id="modal-shop" class="modal-overlay">
+            <div class="modal-box" style="max-width: 760px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🏪</span> Pasar & Toko Perkakas Numeria</h3>
+                    <button class="close-btn" data-close="modal-shop">&times;</button>
+                </div>
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                    <p style="font-size: 13px; color: var(--text-muted);">
+                        Beli buku langka, alat bantu hitung, ramuan fokus, dan tiket spin altar!
+                    </p>
+                    <div class="currency-badge">
+                        <span>🪙</span> <span class="gold-text" id="shop-gold-display">250</span> Koin
+                    </div>
+                </div>
+
+                <div class="shop-grid" id="shop-item-list"></div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: ALTAR KEMAMPUAN & GACHA SPIN            -->
+        <!-- ============================================== -->
+        <div id="modal-altar" class="modal-overlay">
+            <div class="modal-box" style="max-width: 820px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🔮</span> Altar Kemampuan & Gacha Kristal</h3>
+                    <button class="close-btn" data-close="modal-altar">&times;</button>
+                </div>
+
+                <!-- Navigasi Tab Altar -->
+                <div class="altar-tabs">
+                    <button class="tab-btn active" data-altar-tab="slots">🎒 Kelola Slot Ability (Max 5)</button>
+                    <button class="tab-btn" data-altar-tab="spin">🎰 Spin Gacha Kemampuan</button>
+                </div>
+
+                <!-- TAB 1: KELOLA 5 SLOT ABILITY -->
+                <div id="altar-tab-slots" class="altar-tab-content">
+                    <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                        Karakter membawa <b>2 Kemampuan Bawaan</b> + <b>3 Slot Kemampuan Tambahan</b> yang bisa dibeli / didapat dari Spin!
+                    </p>
+
+                    <div class="slots-container">
+                        <div class="equipped-slots-grid" id="equipped-slots-grid"></div>
+
+                        <h4 style="font-size: 14px; color: var(--accent-cyan); margin-top: 15px; margin-bottom: 8px;">📦 KOLEKSI ABILITY YANG DIMILIKI:</h4>
+                        <div id="owned-abilities-picker" style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px; max-height: 180px; overflow-y: auto;"></div>
+                    </div>
+                </div>
+
+                <!-- TAB 2: SPIN GACHA MESIN (1x vs 10x Diskon) -->
+                <div id="altar-tab-spin" class="altar-tab-content" style="display: none;">
+                    <div class="spin-machine-wrapper">
+                        <div class="spin-orb" id="spin-orb">💎</div>
+                        <div>
+                            <h3 style="font-size: 22px; color: #fff;">Altar Kristal Numeria</h3>
+                            <p style="font-size: 13px; color: var(--text-muted); max-width: 480px; margin-top: 4px;">
+                                Putar kristal untuk mendapatkan ability langka! Menyelesaikan stage memberikan token gratis.
+                            </p>
+                        </div>
+
+                        <div class="currency-badge">
+                            <span>🎟️</span> Token Tersedia: <b class="token-text" id="spin-token-display">5</b>
+                        </div>
+
+                        <div class="spin-actions">
+                            <button id="btn-spin-1x" class="spin-btn single">
+                                <span>1x Spin</span>
+                                <small style="font-size: 11px;">(Butuh 1 Token)</small>
+                            </button>
+                            <button id="btn-spin-10x" class="spin-btn multi">
+                                <span class="spin-discount-tag">HEMAT 50%!</span>
+                                <span>10x Spin</span>
+                                <small style="font-size: 11px;">(HANYA 5 Token!)</small>
+                            </button>
+                        </div>
+
+                        <div id="spin-result-box" style="margin-top: 15px; font-size: 14px; color: var(--accent-gold); min-height: 30px; width: 100%;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: TAS / INVENTORY                         -->
+        <!-- ============================================== -->
+        <div id="modal-bag" class="modal-overlay">
+            <div class="modal-box" style="max-width: 780px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🎒</span> Tas Perlengkapan & Buku (Inventory)</h3>
+                    <button class="close-btn" data-close="modal-bag">&times;</button>
+                </div>
+
+                <div class="bag-tabs">
+                    <button class="tab-btn active" data-bag-tab="books">📖 Buku Materi Perpustakaan</button>
+                    <button class="tab-btn" data-bag-tab="tools">🧮 Tools & Perkakas</button>
+                    <button class="tab-btn" data-bag-tab="abilities">✨ Daftar Ability</button>
+                </div>
+
+                <div id="bag-tab-books" class="bag-tab-content">
+                    <div class="bag-item-list" id="bag-books-list"></div>
+                </div>
+
+                <div id="bag-tab-tools" class="bag-tab-content" style="display: none;">
+                    <div class="bag-item-list" id="bag-tools-list"></div>
+                    <!-- Mini Calculator Container -->
+                    <div id="bag-calc-container" style="margin-top: 18px;">
+                        <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px;">🧮 Kalkulator Saku:</h4>
+                        <div class="mini-calc-box">
+                            <input type="text" id="calc-screen" class="calc-display" readonly value="0">
+                            <div class="calc-grid">
+                                <button class="calc-btn" data-c="7">7</button>
+                                <button class="calc-btn" data-c="8">8</button>
+                                <button class="calc-btn" data-c="9">9</button>
+                                <button class="calc-btn" data-c="/" style="background:#4b276b;">/</button>
+                                <button class="calc-btn" data-c="4">4</button>
+                                <button class="calc-btn" data-c="5">5</button>
+                                <button class="calc-btn" data-c="6">6</button>
+                                <button class="calc-btn" data-c="*" style="background:#4b276b;">*</button>
+                                <button class="calc-btn" data-c="1">1</button>
+                                <button class="calc-btn" data-c="2">2</button>
+                                <button class="calc-btn" data-c="3">3</button>
+                                <button class="calc-btn" data-c="-" style="background:#4b276b;">-</button>
+                                <button class="calc-btn" data-c="C" style="background:#8b1a34;">C</button>
+                                <button class="calc-btn" data-c="0">0</button>
+                                <button class="calc-btn" data-c="=" style="background:#00c853;">=</button>
+                                <button class="calc-btn" data-c="+" style="background:#4b276b;">+</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="bag-tab-abilities" class="bag-tab-content" style="display: none;">
+                    <div class="bag-item-list" id="bag-abilities-list"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: SETTINGS & CREDITS                      -->
+        <!-- ============================================== -->
+        <div id="modal-settings" class="modal-overlay">
+            <div class="modal-box" style="max-width: 500px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>⚙️</span> Pengaturan Permainan</h3>
+                    <button class="close-btn" data-close="modal-settings">&times;</button>
+                </div>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Efek Suara Audio / SFX</span>
+                        <input type="checkbox" id="setting-sfx" checked style="transform: scale(1.4);">
+                    </div>
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Animasi Tampilan Halus & Partikel</span>
+                        <input type="checkbox" id="setting-particles" checked style="transform: scale(1.4);">
+                    </div>
+                    <hr style="border: 0; border-top: 1px solid #2d3858; margin: 10px 0;">
+                    <button id="btn-reset-save" class="menu-btn" style="background:#6b1928; font-size:13px;">
+                        ⚠️ Reset Ulang Data Permainan
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="modal-credits" class="modal-overlay">
+            <div class="modal-box" style="max-width: 520px; text-align: center;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📜</span> Kredit Pengembang</h3>
+                    <button class="close-btn" data-close="modal-credits">&times;</button>
+                </div>
+                <div style="line-height: 1.8; font-size: 14px;">
+                    <h2 style="color: var(--accent-cyan); font-size: 22px;">Numeria Chronicles</h2>
+                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 0.9 Beta Edition</p>
+                    <p style="color: var(--text-muted); margin: 12px 0;">
+                        Konsep Game: Perpaduan Tebak Angka, Petualangan RPG Mini Open-World, Pembelajaran Matematika & Karakter Anime.
+                    </p>
+                    <p>Didesain dengan performa tinggi & zero latency, berjalan langsung di browser tanpa perlu server!</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: VICTORY / DEFEAT RESULT                 -->
+        <!-- ============================================== -->
+        <div id="modal-stage-result" class="modal-overlay">
+            <div class="modal-box" style="max-width: 500px; text-align: center;">
+                <div id="result-icon" style="font-size: 68px; margin-bottom: 10px;">🎉</div>
+                <h2 id="result-title" style="font-size: 26px; color: var(--accent-green); margin-bottom: 8px;">Kemenangan Luar Biasa!</h2>
+                <p id="result-desc" style="font-size: 14px; color: var(--text-muted); margin-bottom: 20px;">
+                    Kamu berhasil memecahkan angka rahasia!
+                </p>
+
+                <div id="result-rewards" style="background: #111526; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: center; gap: 20px; border: 1px solid #283354;">
+                    <div style="font-weight: 800; font-size: 16px; color: var(--accent-gold);">+<span id="reward-gold-val">100</span> Koin 🪙</div>
+                    <div style="font-weight: 800; font-size: 16px; color: #ff6584;">+<span id="reward-tokens-val">2</span> Token Spin 🎟️</div>
+                </div>
+
+                <button id="btn-result-continue" class="menu-btn primary" style="width: 100%;">
+                    Lanjutkan Petualangan ➡️
+                </button>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
+    <script src="js/data.js"></script>
+    <script src="js/game.js"></script>
+</body>
+</html>
