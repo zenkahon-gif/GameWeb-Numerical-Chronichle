@@ -14,6 +14,7 @@ window.GAME_DATA = {
             role: 'Intelektual Tinggi / Analyst',
             color: '#4fc3f7',
             avatar: '🌸', // Chibi anime aesthetic placeholder / icon
+            portrait: 'Assets Alya/asset_alya.jpg.jpg',
             description: 'Murid teladan Akademi Numeria. Memiliki kemampuan analisis formula matematika di luar nalar manusia biasa.',
             stats: {
                 intelektual: 95, // Mempengaruhi kekuatan hint & analisa
@@ -44,6 +45,7 @@ window.GAME_DATA = {
             role: 'Fokus Tinggi / Time Manipulator',
             color: '#ba68c8',
             avatar: '⏳',
+            portrait: 'Assets Ren/asset_ren.jpg.jpg',
             description: 'Penyihir muda dari menara waktu. Mampu memanipulasi detak jam saat memecahkan teka-teki rumit.',
             stats: {
                 intelektual: 75,
@@ -74,6 +76,7 @@ window.GAME_DATA = {
             role: 'Intuisi Ekstrem / Token Harvester',
             color: '#ffd54f',
             avatar: '🎰',
+            portrait: 'Assets Kanna/asset_kanna.jpg.jpg',
             description: 'Gadis periang pemilik kasino angka. Mengandalkan firasat tajam dan keberuntungan luar biasa.',
             stats: {
                 intelektual: 60,
@@ -104,6 +107,7 @@ window.GAME_DATA = {
             role: 'Kecepatan Maksimal / Rapid Guesser',
             color: '#81c784',
             avatar: '⚡',
+            portrait: 'Assets Daisuke/asset_daisuke.jpg.jpg',
             description: 'Ninja pengelana yang terlatih berpikir secepat kilat. Gerakannya di overworld sangat lincah.',
             stats: {
                 intelektual: 68,
@@ -134,6 +138,7 @@ window.GAME_DATA = {
             role: 'Keseimbangan / Book Master',
             color: '#ff8a80',
             avatar: '📖',
+            portrait: 'Assets Elena/asset_elena.jpg.jpg',
             description: 'Pustakawan agung kerajaan yang hafal seluruh buku matematika kuno dan rumus kalkulus dasar.',
             stats: {
                 intelektual: 88,

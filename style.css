@@ -229,39 +229,44 @@ body {
     justify-content: center;
     border: 2px solid var(--accent-cyan);
     box-shadow: 0 0 12px rgba(79, 195, 247, 0.4);
+    overflow: hidden;
+    position: relative;
+    padding: 0;
+    flex-shrink: 0;
 }
 
 /* ----------------------------------------------------
    2. ROSTER / CHARACTER SELECTION & CUSTOMIZATION
    ---------------------------------------------------- */
 #screen-roster {
-    padding: 24px 30px;
+    padding: 20px 26px;
     background: #0f1322;
 }
 
 .roster-layout {
     display: grid;
-    grid-template-columns: 380px 1fr;
-    gap: 25px;
-    height: calc(100% - 60px);
+    grid-template-columns: 270px 268px 1fr;
+    gap: 18px;
+    height: calc(100% - 58px);
+    min-height: 0;
 }
 
 .roster-list {
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 10px;
     overflow-y: auto;
-    padding-right: 8px;
+    padding-right: 6px;
 }
 
 .char-card-item {
     background: #171d33;
     border: 2px solid #2e395d;
     border-radius: 14px;
-    padding: 14px;
+    padding: 11px 12px;
     display: flex;
     align-items: center;
-    gap: 15px;
+    gap: 12px;
     cursor: pointer;
     transition: all 0.2s ease;
 }
@@ -275,8 +280,8 @@ body {
 }
 
 .char-card-avatar {
-    width: 52px;
-    height: 52px;
+    width: 56px;
+    height: 56px;
     border-radius: 50%;
     background: #2a3559;
     font-size: 28px;
@@ -285,41 +290,45 @@ body {
     justify-content: center;
     border: 2px solid #4a5c8e;
     flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    padding: 0;
 }
 
 .char-card-info h4 {
-    font-size: 16px;
+    font-size: 14px;
     color: #fff;
     margin-bottom: 3px;
 }
 
 .char-card-info p {
-    font-size: 12px;
+    font-size: 11px;
     color: var(--text-muted);
+    line-height: 1.35;
 }
 
 .char-details-panel {
     background: #151a2e;
     border: 2px solid #313d66;
     border-radius: 16px;
-    padding: 24px;
+    padding: 20px 22px;
     display: flex;
     flex-direction: column;
-    gap: 20px;
+    gap: 16px;
     overflow-y: auto;
 }
 
 .char-hero-header {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 16px;
 }
 
 .big-avatar {
-    font-size: 68px;
-    width: 95px;
-    height: 95px;
-    border-radius: 20px;
+    font-size: 46px;
+    width: 78px;
+    height: 78px;
+    border-radius: 16px;
     background: linear-gradient(135deg, #232c4e, #36447a);
     border: 3px solid var(--accent-cyan);
     display: flex;
@@ -327,6 +336,9 @@ body {
     justify-content: center;
     box-shadow: 0 0 25px rgba(0, 210, 255, 0.35);
     flex-shrink: 0;
+    overflow: hidden;
+    position: relative;
+    padding: 0;
 }
 
 .char-meta h2 {
@@ -2108,5 +2120,211 @@ body {
     .stage-card-actions {
         width: 100%;
         justify-content: flex-end;
+    }
+}
+
+/* ----------------------------------------------------
+   UPGRADE VISUAL KARAKTER (PORTRAIT VN & PREVIEW PANEL)
+   ---------------------------------------------------- */
+.hud-avatar {
+    overflow: hidden;
+    position: relative;
+    padding: 0;
+    flex-shrink: 0;
+}
+
+.char-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 18%;
+    display: block;
+}
+
+.vn-portrait-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 14%;
+    display: block;
+    transition: transform 0.35s ease;
+}
+
+.vn-portrait-frame:hover .vn-portrait-img {
+    transform: scale(1.04);
+}
+
+.portrait-fallback-emoji {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    height: 100%;
+    line-height: 1;
+}
+
+.char-preview-panel {
+    background: linear-gradient(180deg, #161d34 0%, #111629 100%);
+    border: 2px solid #313d66;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    overflow-y: auto;
+    min-height: 0;
+}
+
+.vn-portrait-frame {
+    width: 100%;
+    aspect-ratio: 4 / 4.3;
+    max-height: 278px;
+    border-radius: 14px;
+    border: 3px solid var(--accent-cyan);
+    overflow: hidden;
+    background: radial-gradient(circle at 50% 25%, #232d52, #0d1122);
+    position: relative;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 86px;
+    transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.vn-portrait-frame::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, transparent 64%, rgba(9, 12, 24, 0.55) 100%);
+    pointer-events: none;
+}
+
+.vn-portrait-meta {
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 5px;
+}
+
+.vn-char-name {
+    font-size: 16px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.vn-role-pill {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 10px;
+    border-radius: 14px;
+    background: #101528;
+    border: 1px solid #354575;
+    color: var(--accent-cyan);
+}
+
+.sprite-preview-card {
+    background: #0e1324;
+    border: 1px solid #2b375d;
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-top: auto;
+}
+
+.sprite-preview-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+}
+
+.sprite-flip-btn {
+    background: #1f2847;
+    border: 1px solid #3d4f82;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 7px;
+    cursor: pointer;
+    transition: all 0.18s ease;
+}
+
+.sprite-flip-btn:hover {
+    background: var(--accent-blue);
+    color: #09101f;
+    border-color: #fff;
+}
+
+.sprite-canvas-stage {
+    width: 100%;
+    height: 126px;
+    border-radius: 10px;
+    overflow: hidden;
+    border: 1px solid #32416d;
+    background: #13221a;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#roster-sprite-canvas {
+    width: 180px;
+    height: 126px;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+}
+
+.sprite-preview-caption {
+    font-size: 11px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.4;
+}
+
+@media (max-width: 1020px) {
+    .roster-layout {
+        grid-template-columns: 230px 1fr;
+        overflow-y: auto;
+        height: calc(100% - 58px);
+    }
+
+    .char-preview-panel,
+    .char-details-panel {
+        grid-column: 2;
+        overflow-y: visible;
+    }
+}
+
+@media (max-width: 740px) {
+    #screen-roster {
+        padding: 16px;
+    }
+
+    .roster-layout {
+        grid-template-columns: 1fr;
+        overflow-y: auto;
+    }
+
+    .char-preview-panel,
+    .char-details-panel {
+        grid-column: 1;
+        overflow-y: visible;
+    }
+
+    .vn-portrait-frame {
+        max-width: 240px;
+        margin: 0 auto;
+    }
+
+    .stat-bars-container {
+        grid-template-columns: 1fr;
     }
 }
