@@ -14,7 +14,7 @@ window.GAME_DATA = {
             role: 'Intelektual Tinggi / Analyst',
             color: '#4fc3f7',
             avatar: '🌸', // Chibi anime aesthetic placeholder / icon
-            portrait: 'Assets Alya/asset_alya.jpg.jpg',
+            portrait: 'Assets/characters/Assets Alya/asset_alya.jpg.jpg',
             description: 'Murid teladan Akademi Numeria. Memiliki kemampuan analisis formula matematika di luar nalar manusia biasa.',
             stats: {
                 intelektual: 95, // Mempengaruhi kekuatan hint & analisa
@@ -45,7 +45,7 @@ window.GAME_DATA = {
             role: 'Fokus Tinggi / Time Manipulator',
             color: '#ba68c8',
             avatar: '⏳',
-            portrait: 'Assets Ren/asset_ren.jpg.jpg',
+            portrait: 'Assets/characters/Assets Ren/asset_ren.jpg.jpg',
             description: 'Penyihir muda dari menara waktu. Mampu memanipulasi detak jam saat memecahkan teka-teki rumit.',
             stats: {
                 intelektual: 75,
@@ -76,7 +76,7 @@ window.GAME_DATA = {
             role: 'Intuisi Ekstrem / Token Harvester',
             color: '#ffd54f',
             avatar: '🎰',
-            portrait: 'Assets Kanna/asset_kanna.jpg.jpg',
+            portrait: 'Assets/characters/Assets Kanna/asset_kanna.jpg.jpg',
             description: 'Gadis periang pemilik kasino angka. Mengandalkan firasat tajam dan keberuntungan luar biasa.',
             stats: {
                 intelektual: 60,
@@ -107,7 +107,7 @@ window.GAME_DATA = {
             role: 'Kecepatan Maksimal / Rapid Guesser',
             color: '#81c784',
             avatar: '⚡',
-            portrait: 'Assets Daisuke/asset_daisuke.jpg.jpg',
+            portrait: 'Assets/characters/Assets Daisuke/asset_daisuke.jpg.jpg',
             description: 'Ninja pengelana yang terlatih berpikir secepat kilat. Gerakannya di overworld sangat lincah.',
             stats: {
                 intelektual: 68,
@@ -138,7 +138,7 @@ window.GAME_DATA = {
             role: 'Keseimbangan / Book Master',
             color: '#ff8a80',
             avatar: '📖',
-            portrait: 'Assets Elena/asset_elena.jpg.jpg',
+            portrait: 'Assets/characters/Assets Elena/asset_elena.jpg.jpg',
             description: 'Pustakawan agung kerajaan yang hafal seluruh buku matematika kuno dan rumus kalkulus dasar.',
             stats: {
                 intelektual: 88,
@@ -1385,8 +1385,8 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
     prologueScripts: {
         alya: {
             classroom: "Kelas 2-A Logika",
-            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
-            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
+            bgMorning: "Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg",
             lines: [
                 { phase: 1, speakerType: "character", speaker: "Alya Von Leibniz", mood: "happy", text: "Huff... akhirnya kelar juga! Rangkuman turunan, persamaan linear, sampai konversi satuan SI... semuanya udah rapi di satu buku catatan." },
                 { phase: 1, speakerType: "character", speaker: "Alya Von Leibniz", mood: "thinking", text: "Hmm... tinggal ngecek aturan angka penting. Kalau perkalian, ikut A.P. yang paling sedikit, kan? ...Iya, iya. Aku yakin bener." },
@@ -1399,8 +1399,8 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
         },
         ren: {
             classroom: "Kelas 2-B Fokus",
-            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
-            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
+            bgMorning: "Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg",
             lines: [
                 { phase: 1, speakerType: "character", speaker: "Ren Chronos", mood: "idle", text: "...Jam dinding kelas ini telat dua menit lagi. Hmm. Biar sajalah." },
                 { phase: 1, speakerType: "character", speaker: "Ren Chronos", mood: "thinking", text: "Ujian Akhir, ya... Asal kepala tetap dingin, sisa waktu berapa pun cukup. Panik itu cuma buang-buang detik." },
@@ -1413,8 +1413,8 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
         },
         kanna: {
             classroom: "Kelas 1-C Santai",
-            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
-            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
+            bgMorning: "Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg",
             lines: [
                 { phase: 1, speakerType: "character", speaker: "Kanna Fortuna", mood: "happy", text: "Yaaay~ pagi yang cerah! Jepit klover empat daunku hari ini kinclong banget. Ini pertanda baik, pasti!" },
                 { phase: 1, speakerType: "character", speaker: "Kanna Fortuna", mood: "thinking", text: "Hmm... aku belum sempat ngapalin semua rumus, sih. Tapi tenang! Aku udah \"ramal\" soalnya—nomor tiga pasti jawabannya genap. Hehe~" },
@@ -1427,8 +1427,8 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
         },
         daisuke: {
             classroom: "Kelas 2-D Taktik",
-            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
-            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
+            bgMorning: "Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg",
             lines: [
                 { phase: 1, speakerType: "character", speaker: "Daisuke Hayate", mood: "determined", text: "Hup! Pemanasan tangan beres, refleks siap. Ayo dong, buruan mulai ujiannya... kakiku udah gatel pengen lari!" },
                 { phase: 1, speakerType: "character", speaker: "Daisuke Hayate", mood: "idle", text: "Strategiku gampang kok: baca polanya, coret jawaban yang mustahil, langsung sikat. Sepuluh menit kelar, abis itu kabur ke kantin!" },
@@ -1441,8 +1441,8 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
         },
         elena: {
             classroom: "Kelas 3-A Pustaka",
-            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
-            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
+            bgMorning: "Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg",
             lines: [
                 { phase: 1, speakerType: "character", speaker: "Elena Bibliotheca", mood: "idle", text: "Hmm~ catatan aljabar di sini, kalkulus di sana, mekanika fisika di rak paling kanan... Nah, rapi." },
                 { phase: 1, speakerType: "character", speaker: "Elena Bibliotheca", mood: "thinking", text: "Setiap rumus itu sebenarnya seperti cerita kecil, ya... Kalau kita paham awalnya, akhirnya pasti ketemu." },

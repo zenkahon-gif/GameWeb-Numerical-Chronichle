@@ -3705,9 +3705,9 @@
             PROLOGUE_MOODS.forEach(m => charFrame.classList.remove(`mood-${m}`));
 
             document.getElementById('prologue-bg-morning').src =
-                encodeURI(script.bgMorning || 'Assets background kelas pagi/background_kelas pagi.jpg');
+                encodeURI(script.bgMorning || 'Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg');
             document.getElementById('prologue-bg-labyrinth').src =
-                encodeURI(script.bgTransform || 'Assets background kelas sore/background_kelas sore.jpg');
+                encodeURI(script.bgTransform || 'Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg');
 
             this.renderPrologueSprite(charFrame, char);
 
