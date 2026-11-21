@@ -638,6 +638,58 @@
 
     </div>
 
+    <!-- ============================================== -->
+    <!-- OVERLAY: PROLOG VISUAL NOVEL (FULLSCREEN)      -->
+    <!-- ============================================== -->
+    <div id="prologue-overlay" class="prologue-overlay" aria-hidden="true">
+        <div id="prologue-stage" class="prologue-stage">
+            <!-- Dua Lapisan Latar untuk Cross-Fade -->
+            <img id="prologue-bg-morning" class="prologue-bg-layer bg-morning" alt="Latar Ruang Kelas Pagi">
+            <img id="prologue-bg-labyrinth" class="prologue-bg-layer bg-labyrinth" alt="Latar Transformasi Labirin Numerik">
+            <div class="prologue-vignette"></div>
+            <div id="prologue-flash" class="prologue-flash"></div>
+
+            <!-- Bar Atas: Lokasi Kelas, Indikator Interkom, & Tombol Skip -->
+            <div class="prologue-top-bar">
+                <div id="prologue-location-badge" class="prologue-location-badge">
+                    <span id="prologue-location-icon">🏫</span>
+                    <span id="prologue-location-text">Kelas 2-A Logika</span>
+                </div>
+
+                <div id="prologue-intercom-box" class="prologue-intercom-box" style="display: none;">
+                    <span class="intercom-live-dot"></span>
+                    <span class="intercom-title">📢 INTERKOM AKADEMI</span>
+                    <div class="intercom-audio-wave" aria-hidden="true">
+                        <span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+                    </div>
+                </div>
+
+                <button type="button" id="btn-skip-prologue" class="prologue-skip-btn">
+                    ⏭️ Skip Prolog
+                </button>
+            </div>
+
+            <!-- Portrait Karakter Visual Novel -->
+            <div id="prologue-char-wrap" class="prologue-char-wrap">
+                <div id="prologue-char-frame" class="prologue-char-frame"></div>
+            </div>
+
+            <!-- Kotak Dialog Visual Novel (Typewriter) -->
+            <div class="prologue-dialogue-container">
+                <div id="prologue-speaker-name" class="prologue-speaker-tag">Alya Von Leibniz</div>
+                <div class="prologue-dialogue-box">
+                    <div class="prologue-dialogue-text-wrap">
+                        <span id="prologue-dialogue-text"></span><span id="prologue-type-cursor" class="prologue-type-cursor">▌</span>
+                    </div>
+                    <div class="prologue-dialogue-footer">
+                        <span id="prologue-progress" class="prologue-progress">1 / 7 • Fase 1</span>
+                        <span id="prologue-next-hint" class="prologue-next-hint">Klik layar atau tekan [SPASI] untuk lanjut ▼</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js"></script>
     <script src="js/game.js"></script>

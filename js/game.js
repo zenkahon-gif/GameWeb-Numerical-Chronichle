@@ -60,6 +60,23 @@
             for (let i = 0; i < 7; i++) {
                 setTimeout(() => this.playTone(420 + i * 85, 'sine', 0.08, 0.18), i * 65);
             }
+        },
+        playIntercomBell() {
+            const notes = [659.25, 523.25, 587.33, 392.00];
+            notes.forEach((freq, idx) => {
+                setTimeout(() => this.playTone(freq, 'sine', 0.28, 0.18), idx * 210);
+            });
+        },
+        playLabyrinthTransform() {
+            this.playTone(95, 'sawtooth', 0.55, 0.2);
+            setTimeout(() => this.playTone(62, 'triangle', 0.6, 0.22), 140);
+            const shimmer = [392.00, 523.25, 659.25, 783.99, 1046.50];
+            shimmer.forEach((freq, idx) => {
+                setTimeout(() => this.playTone(freq, 'sine', 0.22, 0.14), 220 + idx * 90);
+            });
+        },
+        playTypeTick() {
+            this.playTone(720, 'triangle', 0.025, 0.025);
         }
     };
 
@@ -3508,14 +3525,294 @@
     };
 
     // -------------------------------------------------------------
+    // 10B. PROLOG VISUAL NOVEL BERANIMASI (5 KARAKTER)
+    // -------------------------------------------------------------
+    const PrologueManager = {
+        isActive: false,
+        isFinishing: false,
+        isTyping: false,
+        currentChar: null,
+        currentScript: null,
+        lineIndex: 0,
+        fullLineText: '',
+        typedChars: 0,
+        typeTimer: null,
+        shakeTimeout: null,
+        fadeTimeout: null,
+
+        clearTimers() {
+            clearInterval(this.typeTimer);
+            clearTimeout(this.shakeTimeout);
+            clearTimeout(this.fadeTimeout);
+            this.typeTimer = null;
+            this.shakeTimeout = null;
+            this.fadeTimeout = null;
+        },
+
+        start(characterId) {
+            const chars = window.GAME_DATA.characters || [];
+            const char = chars.find(c => c.id === characterId) || chars[0];
+            const scripts = window.PROLOGUE_SCRIPTS || window.GAME_DATA.prologueScripts || {};
+            const script = scripts[char.id] || scripts.alya;
+
+            if (!script || !Array.isArray(script.lines) || script.lines.length === 0) {
+                showScreen('screen-overworld');
+                return;
+            }
+
+            this.clearTimers();
+            this.currentChar = char;
+            this.currentScript = script;
+            this.lineIndex = 0;
+            this.isActive = true;
+            this.isFinishing = false;
+            this.isTyping = false;
+
+            const overlay = document.getElementById('prologue-overlay');
+            const stageEl = document.getElementById('prologue-stage');
+            const flashEl = document.getElementById('prologue-flash');
+            const locBadge = document.getElementById('prologue-location-badge');
+            const intercomBox = document.getElementById('prologue-intercom-box');
+            const charFrame = document.getElementById('prologue-char-frame');
+
+            stageEl.classList.remove('labyrinth-active', 'screen-shake');
+            flashEl.classList.remove('flash-trigger');
+            locBadge.classList.remove('labyrinth-loc');
+            intercomBox.style.display = 'none';
+            charFrame.classList.remove('char-slide-in', 'char-bounce', 'char-listening');
+
+            document.getElementById('prologue-bg-morning').src =
+                encodeURI(script.bgMorning || 'Assets background kelas pagi/background_kelas pagi.jpg');
+            document.getElementById('prologue-bg-labyrinth').src =
+                encodeURI(script.bgTransform || 'Assets background kelas sore/background_kelas sore.jpg');
+
+            const glow = char.color || '#4fc3f7';
+            renderCharacterPortrait(charFrame, char, {
+                borderColor: glow,
+                boxShadow: `0 0 28px ${glow}99, inset 0 0 18px ${glow}33`,
+                imgClass: 'vn-portrait-img'
+            });
+
+            overlay.classList.remove('fade-out');
+            overlay.style.display = 'block';
+            void overlay.offsetWidth;
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+
+            void charFrame.offsetWidth;
+            charFrame.classList.add('char-slide-in');
+
+            this.renderCurrentLine(true);
+        },
+
+        renderCurrentLine(isFirstLine = false) {
+            const line = this.currentScript.lines[this.lineIndex];
+            if (!line) {
+                this.finishToOverworld();
+                return;
+            }
+
+            const total = this.currentScript.lines.length;
+            const char = this.currentChar;
+            const charColor = char.color || '#4fc3f7';
+
+            const locBadge = document.getElementById('prologue-location-badge');
+            const locIcon = document.getElementById('prologue-location-icon');
+            const locText = document.getElementById('prologue-location-text');
+            const intercomBox = document.getElementById('prologue-intercom-box');
+            const charFrame = document.getElementById('prologue-char-frame');
+            const speakerTag = document.getElementById('prologue-speaker-name');
+            const dialogueBox = document.querySelector('#prologue-overlay .prologue-dialogue-box');
+
+            if (line.phase >= 3) {
+                locIcon.innerText = '🌌';
+                locText.innerText = 'Labirin Numerik • Ujian Lapangan';
+                locBadge.classList.add('labyrinth-loc');
+            } else {
+                locIcon.innerText = '🏫';
+                locText.innerText = `${this.currentScript.classroom} • Pagi`;
+                locBadge.classList.remove('labyrinth-loc');
+            }
+
+            speakerTag.classList.remove('speaker-intercom', 'speaker-narrator');
+            speakerTag.style.borderColor = '';
+            speakerTag.style.color = '';
+
+            if (line.speakerType === 'intercom') {
+                intercomBox.style.display = 'inline-flex';
+                charFrame.classList.add('char-listening');
+                speakerTag.classList.add('speaker-intercom');
+                speakerTag.innerText = line.speaker || 'Kepala Sekolah Akademi Numeria';
+                if (dialogueBox) dialogueBox.style.borderColor = 'rgba(255, 209, 82, 0.72)';
+            } else if (line.speakerType === 'narrator') {
+                intercomBox.style.display = 'none';
+                charFrame.classList.remove('char-listening');
+                speakerTag.classList.add('speaker-narrator');
+                speakerTag.innerText = line.speaker || 'Narasi';
+                if (dialogueBox) dialogueBox.style.borderColor = 'rgba(179, 136, 255, 0.72)';
+            } else {
+                intercomBox.style.display = 'none';
+                charFrame.classList.remove('char-listening');
+                speakerTag.innerText = line.speaker || char.name;
+                speakerTag.style.borderColor = charColor;
+                speakerTag.style.color = '#ffffff';
+                if (dialogueBox) dialogueBox.style.borderColor = `${charColor}99`;
+
+                if (!isFirstLine) {
+                    charFrame.classList.remove('char-slide-in', 'char-bounce');
+                    void charFrame.offsetWidth;
+                    charFrame.classList.add('char-bounce');
+                }
+            }
+
+            if (line.effect === 'intercom_bell') {
+                AudioEngine.playIntercomBell();
+            } else if (line.effect === 'transform_labyrinth') {
+                this.triggerLabyrinthTransform();
+            }
+
+            document.getElementById('prologue-progress').innerText =
+                `${this.lineIndex + 1} / ${total} • Fase ${line.phase}`;
+
+            const isLast = this.lineIndex >= total - 1;
+            document.getElementById('prologue-next-hint').innerText = isLast
+                ? 'Klik layar atau tekan [SPASI] untuk masuk ke Dunia Numeria ▶'
+                : 'Klik layar atau tekan [SPASI] untuk lanjut ▼';
+
+            this.startTypewriter(line.text);
+        },
+
+        triggerLabyrinthTransform() {
+            const stageEl = document.getElementById('prologue-stage');
+            const flashEl = document.getElementById('prologue-flash');
+
+            AudioEngine.playLabyrinthTransform();
+            stageEl.classList.add('labyrinth-active');
+
+            flashEl.classList.remove('flash-trigger');
+            stageEl.classList.remove('screen-shake');
+            void flashEl.offsetWidth;
+            flashEl.classList.add('flash-trigger');
+            stageEl.classList.add('screen-shake');
+
+            clearTimeout(this.shakeTimeout);
+            this.shakeTimeout = setTimeout(() => {
+                stageEl.classList.remove('screen-shake');
+                flashEl.classList.remove('flash-trigger');
+            }, 950);
+        },
+
+        startTypewriter(text) {
+            clearInterval(this.typeTimer);
+            this.fullLineText = String(text || '');
+            this.typedChars = 0;
+            this.isTyping = true;
+
+            const textEl = document.getElementById('prologue-dialogue-text');
+            const cursorEl = document.getElementById('prologue-type-cursor');
+            textEl.textContent = '';
+            if (cursorEl) cursorEl.style.display = 'inline';
+
+            this.typeTimer = setInterval(() => {
+                this.typedChars++;
+                textEl.textContent = this.fullLineText.slice(0, this.typedChars);
+
+                if (this.typedChars % 3 === 0) {
+                    AudioEngine.playTypeTick();
+                }
+
+                if (this.typedChars >= this.fullLineText.length) {
+                    this.finishTypingCurrentLine();
+                }
+            }, 24);
+        },
+
+        finishTypingCurrentLine() {
+            clearInterval(this.typeTimer);
+            this.typeTimer = null;
+            this.isTyping = false;
+            document.getElementById('prologue-dialogue-text').textContent = this.fullLineText;
+            const cursorEl = document.getElementById('prologue-type-cursor');
+            if (cursorEl) cursorEl.style.display = 'none';
+        },
+
+        handleAdvance() {
+            if (!this.isActive || this.isFinishing) return;
+
+            if (this.isTyping) {
+                AudioEngine.playClick();
+                this.finishTypingCurrentLine();
+                return;
+            }
+
+            AudioEngine.playClick();
+            if (this.lineIndex < this.currentScript.lines.length - 1) {
+                this.lineIndex++;
+                this.renderCurrentLine(false);
+            } else {
+                this.finishToOverworld();
+            }
+        },
+
+        skip() {
+            if (!this.isActive || this.isFinishing) return;
+            AudioEngine.playClick();
+            this.finishToOverworld();
+        },
+
+        finishToOverworld() {
+            if (this.isFinishing) return;
+            this.isFinishing = true;
+            this.clearTimers();
+            this.isTyping = false;
+
+            showScreen('screen-overworld');
+
+            const overlay = document.getElementById('prologue-overlay');
+            overlay.classList.add('fade-out');
+
+            this.fadeTimeout = setTimeout(() => {
+                overlay.classList.remove('active', 'fade-out');
+                overlay.style.display = '';
+                overlay.setAttribute('aria-hidden', 'true');
+                this.isActive = false;
+                this.isFinishing = false;
+            }, 650);
+        }
+    };
+
+    // -------------------------------------------------------------
     // 11. BIND EVENT LISTENERS & BOOTSTRAP
     // -------------------------------------------------------------
     function bindEvents() {
         // Lobby
         document.getElementById('btn-lobby-start').addEventListener('click', () => {
             AudioEngine.playClick();
-            showScreen('screen-overworld');
+            PrologueManager.start(playerState.characterId);
         });
+
+        // Prolog Visual Novel Controls
+        document.getElementById('prologue-overlay').addEventListener('click', () => {
+            PrologueManager.handleAdvance();
+        });
+
+        document.getElementById('btn-skip-prologue').addEventListener('click', (e) => {
+            e.stopPropagation();
+            PrologueManager.skip();
+        });
+
+        window.addEventListener('keydown', (e) => {
+            if (!PrologueManager.isActive) return;
+            if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                PrologueManager.handleAdvance();
+            } else if (e.key === 'Escape') {
+                e.preventDefault();
+                e.stopImmediatePropagation();
+                PrologueManager.skip();
+            }
+        }, true);
 
         document.getElementById('btn-lobby-roster').addEventListener('click', () => {
             AudioEngine.playClick();
