@@ -1384,258 +1384,73 @@ Hasil Penurunan: a = F / (m<sub>A</sub> + m<sub>B</sub>) &nbsp;&nbsp;dan&nbsp;&n
     // -------------------------------------------------------------
     prologueScripts: {
         alya: {
-            classroom: 'Kelas 2-A Logika',
-            bgMorning: 'Assets background kelas pagi/background_kelas pagi.jpg',
-            bgTransform: 'Assets background kelas sore/background_kelas sore.jpg',
+            classroom: "Kelas 2-A Logika",
+            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
             lines: [
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Alya Von Leibniz',
-                    text: 'Hm... seluruh catatan turunan, persamaan linear, hingga konversi satuan SI sudah kurangkum rapi sesuai silabus Kelas 2-A Logika.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Alya Von Leibniz',
-                    text: 'Sebentar lagi Ujian Akhir Akademi Numeria dimulai. Dengan latihan probabilitas semalam, kurasa soal tertulis kali ini tidak akan terlalu sulit...'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Alya Von Leibniz',
-                    text: 'Tinggal memeriksa ulang ketelitian angka penting sebelum pengawas membagikan lembar—eh, suara apa itu?'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    effect: 'intercom_bell',
-                    text: 'Kriiing—! Perhatian untuk seluruh siswa-siswi Akademi Numeria. Mohon hentikan sejenak aktivitas membaca di kelas masing-masing.'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    text: 'Dewan Guru resmi membatalkan ujian tulis! Ujian Akhir semester ini diganti dengan Metode Ujian Lapangan: Labirin Numerik. Persiapkan logika dan intuisi kalian sekarang!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'narrator',
-                    speaker: 'Narasi',
-                    effect: 'transform_labyrinth',
-                    text: 'BRUUUM...! Lantai Kelas 2-A Logika tiba-tiba bergetar hebat! Dinding kelas dan deretan bangku berpendar biru, menyusun ulang dirinya menjadi gerbang dimensi Labirin Numerik!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'character',
-                    speaker: 'Alya Von Leibniz',
-                    text: 'Ujian Lapangan di dalam Labirin Numerik?! Menarik sekali... Baiklah, tak ada variabel yang tak bisa kupetakan. Ayo kita pecahkan semua teka-tekinya!'
-                }
+                { phase: 1, speakerType: "character", speaker: "Alya Von Leibniz", mood: "happy", text: "Huff... akhirnya kelar juga! Rangkuman turunan, persamaan linear, sampai konversi satuan SI... semuanya udah rapi di satu buku catatan." },
+                { phase: 1, speakerType: "character", speaker: "Alya Von Leibniz", mood: "thinking", text: "Hmm... tinggal ngecek aturan angka penting. Kalau perkalian, ikut A.P. yang paling sedikit, kan? ...Iya, iya. Aku yakin bener." },
+                { phase: 1, speakerType: "character", speaker: "Alya Von Leibniz", mood: "idle", text: "Pokoknya Ujian Akhir kali ini harus lancar. Habis itu aku mau tidur siang yang panjaaang—" },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "surprised", effect: "intercom_bell", text: "Ting-tong-ting-tong~ ...Selamat pagi, anak-anak Akademi Numeria. Ini Kepala Sekolah. Maaf mengganggu, dengarkan sebentar, ya." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "thinking", text: "Ujian tulis semester ini... kami batalkan. Gantinya, kalian ikut Metode Ujian Lapangan: Labirin Numerik. Semangat—dan jangan sampai nyasar, ya. Hohoho~" },
+                { phase: 3, speakerType: "narrator", speaker: "Narasi", mood: "surprised", effect: "transform_labyrinth", text: "Belum sempat ada yang protes, lantai kelas mendadak bergetar. Papan tulis berpendar, bangku-bangku memudar... dan Kelas 2-A berubah jadi lorong labirin penuh rumus bercahaya." },
+                { phase: 3, speakerType: "character", speaker: "Alya Von Leibniz", mood: "determined", text: "Eh?! Ujian... lapangan?! ...Oke, oke, tarik napas dulu. Labirin juga cuma soal pola, kan? Kalau gitu—aku pasti bisa memecahkannya!" }
             ]
         },
         ren: {
-            classroom: 'Kelas 2-B Fokus',
-            bgMorning: 'Assets background kelas pagi/background_kelas pagi.jpg',
-            bgTransform: 'Assets background kelas sore/background_kelas sore.jpg',
+            classroom: "Kelas 2-B Fokus",
+            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
             lines: [
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Ren Chronos',
-                    text: 'Detik demi detik menuju Ujian Akhir... Suasana Kelas 2-B Fokus pagi ini terasa lebih sunyi dari biasanya.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Ren Chronos',
-                    text: 'Kunci menghadapi ujian bukanlah seberapa cepat membaca soal, melainkan menjaga pikiran tetap tenang ketika waktu terus menyusut.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Ren Chronos',
-                    text: 'Jam saku sudah kusinkronkan. Tinggal menunggu bel ujian—tunggu, kenapa pengeras suara menyala mendadak?'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    effect: 'intercom_bell',
-                    text: 'Kriiing—! Pengumuman darurat bagi seluruh murid Akademi Numeria. Sistem evaluasi akhir tahun ini mengalami perubahan total.'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    text: 'Ujian tulis resmi ditiadakan dan diganti menjadi Metode Ujian Lapangan: Labirin Numerik! Hadapi tantangan di bawah tekanan waktu yang sesungguhnya!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'narrator',
-                    speaker: 'Narasi',
-                    effect: 'transform_labyrinth',
-                    text: 'GDERRR...! Ruangan Kelas 2-B Fokus bergetar kencang! Cahaya arloji kuno menyapu jendela, mengubah ruang kelas menjadi koridor misterius Labirin Numerik!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'character',
-                    speaker: 'Ren Chronos',
-                    text: 'Labirin yang menguji ketahanan di bawah kendali waktu... Tak masalah. Selama fokusku tak goyah, waktu justru berada di pihakku.'
-                }
+                { phase: 1, speakerType: "character", speaker: "Ren Chronos", mood: "idle", text: "...Jam dinding kelas ini telat dua menit lagi. Hmm. Biar sajalah." },
+                { phase: 1, speakerType: "character", speaker: "Ren Chronos", mood: "thinking", text: "Ujian Akhir, ya... Asal kepala tetap dingin, sisa waktu berapa pun cukup. Panik itu cuma buang-buang detik." },
+                { phase: 1, speakerType: "character", speaker: "Ren Chronos", mood: "idle", text: "Huff... masih tujuh menit sebelum bel. Cukup buat merem sebentar..." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "surprised", effect: "intercom_bell", text: "Ting-tong-ting-tong~ Perhatian, seluruh siswa. Ini Kepala Sekolah. Simpan dulu alat tulis kalian... ada sedikit perubahan rencana." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "thinking", text: "Ujian Akhir tahun ini diganti dengan Metode Ujian Lapangan: Labirin Numerik. Waktu kalian terbatas, jadi pakai sebaik mungkin. Ohoho~ semoga beruntung." },
+                { phase: 3, speakerType: "narrator", speaker: "Narasi", mood: "surprised", effect: "transform_labyrinth", text: "Jarum jam dinding tiba-tiba berputar mundur, makin lama makin cepat. Lantai Kelas 2-B bergemuruh, lalu dindingnya terlipat jadi koridor labirin biru yang sunyi." },
+                { phase: 3, speakerType: "character", speaker: "Ren Chronos", mood: "determined", text: "...Hm. Jadi bukan ujian tulis. Labirin yang berpacu dengan waktu, ya? Menarik. Kebetulan... waktu itu keahlianku." }
             ]
         },
         kanna: {
-            classroom: 'Kelas 1-C Santai',
-            bgMorning: 'Assets background kelas pagi/background_kelas pagi.jpg',
-            bgTransform: 'Assets background kelas sore/background_kelas sore.jpg',
+            classroom: "Kelas 1-C Santai",
+            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
             lines: [
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Kanna Fortuna',
-                    text: 'Hoaaam~ Pagi di Kelas 1-C Santai rasanya adem banget buat santai dulu sebelum Ujian Akhir dimulai!'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Kanna Fortuna',
-                    text: 'Sebenarnya aku belum sempat menghafal semua rumus panjang sih... tapi koin keberuntungan dan jepit klover empat daunku hari ini berkilau cerah banget, nih!'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Kanna Fortuna',
-                    text: 'Hehe, paling tidak kalau soalnya pilihan angka, firasatku pasti—eh?! Kok interkomnya bunyi kenceng banget?'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    effect: 'intercom_bell',
-                    text: 'Kriiing—! Perhatian seluruh murid dari Kelas 1 hingga Kelas 3. Simpan kembali alat tulis dan buku catatan ujian kalian.'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    text: 'Ujian Akhir semester ini diganti dengan Metode Ujian Lapangan: Labirin Numerik! Jelajahi distrik ujian dan buktikan kecerdikan kalian di lapangan!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'narrator',
-                    speaker: 'Narasi',
-                    effect: 'transform_labyrinth',
-                    text: 'DRRRTTT...! Meja-meja di Kelas 1-C Santai bergetar hebat! Kilatan cahaya menyilaukan menyulap seluruh ruang kelas menjadi lorong Labirin Numerik!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'character',
-                    speaker: 'Kanna Fortuna',
-                    text: 'Waaah, keren banget!! Ujian Lapangan malah terdengar seperti berburu harta karun! Ayo kita cari jackpot koin dan token sebanyak-banyaknya!'
-                }
+                { phase: 1, speakerType: "character", speaker: "Kanna Fortuna", mood: "happy", text: "Yaaay~ pagi yang cerah! Jepit klover empat daunku hari ini kinclong banget. Ini pertanda baik, pasti!" },
+                { phase: 1, speakerType: "character", speaker: "Kanna Fortuna", mood: "thinking", text: "Hmm... aku belum sempat ngapalin semua rumus, sih. Tapi tenang! Aku udah \"ramal\" soalnya—nomor tiga pasti jawabannya genap. Hehe~" },
+                { phase: 1, speakerType: "character", speaker: "Kanna Fortuna", mood: "happy", text: "Kalau nilaiku bagus, aku mau traktir diri sendiri parfait stroberi tiga tingkat! Pokoknya hari ini aku lagi hoki banget—" },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "surprised", effect: "intercom_bell", text: "Ting-tong-ting-tong~ Halo, halo! Selamat pagi, murid-murid Akademi Numeria. Ini Kepala Sekolah. Simpan bukunya sebentar, ya." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "thinking", text: "Ujian tulis kita ganti! Semester ini kalian ikut Metode Ujian Lapangan: Labirin Numerik. Jelajahi, pecahkan teka-tekinya, kumpulkan hadiahnya. Hohoho~" },
+                { phase: 3, speakerType: "narrator", speaker: "Narasi", mood: "surprised", effect: "transform_labyrinth", text: "DRRRT! Meja-meja Kelas 1-C mendadak bergoyang heboh. Kilatan cahaya menyambar, dan kelas yang tadinya santai berubah jadi lorong labirin yang berkilauan." },
+                { phase: 3, speakerType: "character", speaker: "Kanna Fortuna", mood: "determined", text: "Waaah?! Kelasnya berubah?! I-ini kan kayak berburu harta karun! Oke, firasatku bilang jackpot ada di depan sana—ayo, Kanna, gas!" }
             ]
         },
         daisuke: {
-            classroom: 'Kelas 2-D Taktik',
-            bgMorning: 'Assets background kelas pagi/background_kelas pagi.jpg',
-            bgTransform: 'Assets background kelas sore/background_kelas sore.jpg',
+            classroom: "Kelas 2-D Taktik",
+            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
             lines: [
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Daisuke Hayate',
-                    text: 'Hup! Pemanasan tangan dan refleks di Kelas 2-D Taktik sudah beres! Duduk diam menunggu Ujian Akhir mulai bikin kakiku gatal rasanya.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Daisuke Hayate',
-                    text: 'Rencanaku simpel: baca pola soal secepat kilat, eliminasi angka yang mustahil, lalu sikat habis poinnya sebelum waktu habis!'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Daisuke Hayate',
-                    text: 'Tinggal tunggu tanda masuk ujian... Hah? Tumben banget interkom berbunyi di jam segini!'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    effect: 'intercom_bell',
-                    text: 'Kriiing—! Perhatian seluruh pelajar Akademi Numeria. Kepala Sekolah menyampaikan instruksi khusus terkait pelaksanaan Ujian Akhir.'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    text: 'Mulai detik ini, ujian kertas dibatalkan dan diganti dengan Metode Ujian Lapangan: Labirin Numerik! Kelincahan taktik kalian akan diuji secara langsung!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'narrator',
-                    speaker: 'Narasi',
-                    effect: 'transform_labyrinth',
-                    text: 'BRAKKK...! Lantai Kelas 2-D Taktik berguncang keras! Simbol-simbol energi muncul di udara dan merombak ruangan menjadi arena Labirin Numerik!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'character',
-                    speaker: 'Daisuke Hayate',
-                    text: 'Haha! Akhirnya ujian yang butuh gerakan cepat dan taktik nyata! Bersiaplah, Labirin Numerik—aku akan melesat melewatinya dalam sekejap!'
-                }
+                { phase: 1, speakerType: "character", speaker: "Daisuke Hayate", mood: "determined", text: "Hup! Pemanasan tangan beres, refleks siap. Ayo dong, buruan mulai ujiannya... kakiku udah gatel pengen lari!" },
+                { phase: 1, speakerType: "character", speaker: "Daisuke Hayate", mood: "idle", text: "Strategiku gampang kok: baca polanya, coret jawaban yang mustahil, langsung sikat. Sepuluh menit kelar, abis itu kabur ke kantin!" },
+                { phase: 1, speakerType: "character", speaker: "Daisuke Hayate", mood: "thinking", text: "...Hmm? Tapi kok pengawasnya belum dateng juga, ya? Jangan-jangan—" },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "surprised", effect: "intercom_bell", text: "Ting-tong-ting-tong~ Perhatian, siswa-siswi Akademi Numeria! Ini Kepala Sekolah. Duduk yang tenang dulu, ya... terutama yang dari tadi gelisah." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "happy", text: "Ujian kertas dibatalkan! Gantinya, Metode Ujian Lapangan: Labirin Numerik. Kecepatan dan taktik kalian diuji langsung. Hohoho, tapi jangan lari-lari di lorong, ya!" },
+                { phase: 3, speakerType: "narrator", speaker: "Narasi", mood: "surprised", effect: "transform_labyrinth", text: "BRAKK! Lantai Kelas 2-D berguncang keras. Simbol-simbol energi kuning beterbangan di udara, merombak ruang kelas jadi arena labirin yang luas." },
+                { phase: 3, speakerType: "character", speaker: "Daisuke Hayate", mood: "determined", text: "Hah! Akhirnya ujian yang butuh gerak! Oke, Labirin Numerik—siap-siap aja, aku bakal melesat sampai ujung duluan!" }
             ]
         },
         elena: {
-            classroom: 'Kelas 3-A Pustaka',
-            bgMorning: 'Assets background kelas pagi/background_kelas pagi.jpg',
-            bgTransform: 'Assets background kelas sore/background_kelas sore.jpg',
+            classroom: "Kelas 3-A Pustaka",
+            bgMorning: "Assets background kelas pagi/background_kelas pagi.jpg",
+            bgTransform: "Assets background kelas sore/background_kelas sore.jpg",
             lines: [
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Elena Bibliotheca',
-                    text: 'Di Kelas 3-A Pustaka ini, aku baru saja selesai menyusun arsip referensi aljabar, kalkulus, serta mekanika Fisika untuk menghadapi Ujian Akhir.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Elena Bibliotheca',
-                    text: 'Setiap formula selalu menyimpan pola tersembunyi di balik simbol-simbolnya. Jika dipahami dari akar konsepnya, soal sesulit apa pun pasti ada jawabannya.'
-                },
-                {
-                    phase: 1,
-                    speakerType: 'character',
-                    speaker: 'Elena Bibliotheca',
-                    text: 'Biar kurapikan kacamata dan kitab panduan ini sebentar... Loh, ada siaran mendadak dari ruang Kepala Sekolah?'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    effect: 'intercom_bell',
-                    text: 'Kriiing—! Perhatian bagi seluruh siswa Akademi Numeria, terutama tingkat akhir. Mohon dengarkan maklumat resmi ujian semester ini.'
-                },
-                {
-                    phase: 2,
-                    speakerType: 'intercom',
-                    speaker: 'Kepala Sekolah Akademi Numeria',
-                    text: 'Ujian Akhir konvensional diganti dengan Metode Ujian Lapangan: Labirin Numerik! Manfaatkan Perpustakaan Agung, perkakas, dan seluruh ilmu yang kalian kuasai!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'narrator',
-                    speaker: 'Narasi',
-                    effect: 'transform_labyrinth',
-                    text: 'WUUUSSSH...! Getaran mendalam mengguncang Kelas 3-A Pustaka! Aksara rumus kuno berpendar di papan tulis dan lantai, mengubah kelas menjadi lorong Labirin Numerik!'
-                },
-                {
-                    phase: 3,
-                    speakerType: 'character',
-                    speaker: 'Elena Bibliotheca',
-                    text: 'Labirin Numerik kuno benar-benar diaktifkan sebagai ujian lapangan... Menakjubkan! Dengan buku panduan dan arsip ilmu di tangan, mari kita buka semua rahasianya.'
-                }
+                { phase: 1, speakerType: "character", speaker: "Elena Bibliotheca", mood: "idle", text: "Hmm~ catatan aljabar di sini, kalkulus di sana, mekanika fisika di rak paling kanan... Nah, rapi." },
+                { phase: 1, speakerType: "character", speaker: "Elena Bibliotheca", mood: "thinking", text: "Setiap rumus itu sebenarnya seperti cerita kecil, ya... Kalau kita paham awalnya, akhirnya pasti ketemu." },
+                { phase: 1, speakerType: "character", speaker: "Elena Bibliotheca", mood: "happy", text: "Huff... teh hangatku keburu dingin. Tak apa. Ujian Akhir tinggal sebentar lagi, dan rasanya aku cukup siap." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "surprised", effect: "intercom_bell", text: "Ting-tong-ting-tong~ Selamat pagi, seluruh siswa. Ini Kepala Sekolah. Untuk kelas tiga... maaf ya, ada kejutan kecil di semester terakhir kalian." },
+                { phase: 2, speakerType: "intercom", speaker: "Kepala Sekolah Akademi Numeria", mood: "thinking", text: "Ujian Akhir kali ini diganti dengan Metode Ujian Lapangan: Labirin Numerik. Manfaatkan perpustakaan, perkakas, dan semua ilmu kalian. Hohoho~ kalian pasti bisa." },
+                { phase: 3, speakerType: "narrator", speaker: "Narasi", mood: "surprised", effect: "transform_labyrinth", text: "Aksara rumus kuno tiba-tiba menyala di papan tulis dan lantai Kelas 3-A. Rak-rak buku bergeser pelan... lalu seluruh ruangan larut jadi lorong labirin yang hening dan bercahaya." },
+                { phase: 3, speakerType: "character", speaker: "Elena Bibliotheca", mood: "determined", text: "Eh?! Labirin Numerik itu... ternyata bukan cuma dongeng di buku tua. Fufu~ baiklah. Mari kita baca labirin ini, halaman demi halaman." }
             ]
         }
     }

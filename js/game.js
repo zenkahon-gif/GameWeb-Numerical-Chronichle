@@ -3527,6 +3527,8 @@
     // -------------------------------------------------------------
     // 10B. PROLOG VISUAL NOVEL BERANIMASI (5 KARAKTER)
     // -------------------------------------------------------------
+    const PROLOGUE_MOODS = ['idle', 'thinking', 'happy', 'surprised', 'determined'];
+
     const PrologueManager = {
         isActive: false,
         isFinishing: false,
@@ -3547,6 +3549,125 @@
             this.typeTimer = null;
             this.shakeTimeout = null;
             this.fadeTimeout = null;
+        },
+
+        hexToRgbString(hex, fallback = '79, 195, 247') {
+            if (typeof hex !== 'string') return fallback;
+            let cleaned = hex.trim().replace('#', '');
+            if (cleaned.length === 3) {
+                cleaned = cleaned.split('').map(ch => ch + ch).join('');
+            }
+            if (!/^[0-9a-fA-F]{6}$/.test(cleaned)) return fallback;
+            const r = parseInt(cleaned.slice(0, 2), 16);
+            const g = parseInt(cleaned.slice(2, 4), 16);
+            const b = parseInt(cleaned.slice(4, 6), 16);
+            return `${r}, ${g}, ${b}`;
+        },
+
+        renderPrologueSprite(charFrame, char) {
+            if (!charFrame || !char) return;
+            const color = char.color || '#4fc3f7';
+            charFrame.innerHTML = '';
+            charFrame.style.borderColor = '';
+            charFrame.style.boxShadow = '';
+            charFrame.style.setProperty('--char-color', color);
+            charFrame.style.setProperty('--char-color-rgb', this.hexToRgbString(color));
+
+            const focusLayer = document.createElement('div');
+            focusLayer.className = 'vn-char-focus-layer';
+
+            const breathLayer = document.createElement('div');
+            breathLayer.className = 'vn-char-breath-layer';
+
+            const auraGlow = document.createElement('div');
+            auraGlow.className = 'vn-char-aura-glow';
+            auraGlow.setAttribute('aria-hidden', 'true');
+
+            const moodLayer = document.createElement('div');
+            moodLayer.className = 'vn-char-mood-layer';
+
+            const showFallback = () => {
+                moodLayer.innerHTML = '';
+                const span = document.createElement('span');
+                span.className = 'vn-char-fallback-emoji';
+                span.textContent = char.avatar || '✨';
+                moodLayer.appendChild(span);
+            };
+
+            if (char.portrait) {
+                const img = document.createElement('img');
+                img.className = 'vn-char-sprite';
+                if (/\.(jpe?g)(\?|$)/i.test(char.portrait)) {
+                    img.classList.add('is-jpg-sprite');
+                }
+                img.src = encodeURI(char.portrait);
+                img.alt = char.name;
+                img.decoding = 'async';
+                img.addEventListener('error', showFallback, { once: true });
+                moodLayer.appendChild(img);
+            } else {
+                showFallback();
+            }
+
+            breathLayer.appendChild(auraGlow);
+            breathLayer.appendChild(moodLayer);
+            focusLayer.appendChild(breathLayer);
+
+            const emoteAnchor = document.createElement('div');
+            emoteAnchor.className = 'vn-emote-anchor';
+            emoteAnchor.setAttribute('aria-hidden', 'true');
+
+            charFrame.appendChild(focusLayer);
+            charFrame.appendChild(emoteAnchor);
+        },
+
+        applyCharacterMood(charFrame, mood, line = {}) {
+            if (!charFrame) return;
+            const resolvedMood = PROLOGUE_MOODS.includes(mood) ? mood : 'idle';
+
+            PROLOGUE_MOODS.forEach(m => charFrame.classList.remove(`mood-${m}`));
+
+            const emoteAnchor = charFrame.querySelector('.vn-emote-anchor');
+            if (emoteAnchor) {
+                emoteAnchor.innerHTML = '';
+            }
+
+            // Force reflow agar animasi mood yang berurutan tetap terpicu ulang
+            void charFrame.offsetWidth;
+            charFrame.classList.add(`mood-${resolvedMood}`);
+
+            if (!emoteAnchor) return;
+
+            if (resolvedMood === 'surprised') {
+                const emote = document.createElement('div');
+                emote.className = 'vn-emote vn-emote-surprised';
+                emote.innerHTML =
+                    '<span class="vn-emote-bang">!</span>' +
+                    '<span class="vn-emote-ray ray-1"></span>' +
+                    '<span class="vn-emote-ray ray-2"></span>';
+                emoteAnchor.appendChild(emote);
+            } else if (resolvedMood === 'thinking') {
+                const useQuestion = (line.text && line.text.includes('?')) || line.speakerType === 'intercom';
+                const emote = document.createElement('div');
+                if (useQuestion) {
+                    emote.className = 'vn-emote vn-emote-thinking vn-emote-question';
+                    emote.innerHTML =
+                        '<span class="vn-emote-qmark">?</span>' +
+                        '<div class="vn-emote-mini-dots"><span></span><span></span></div>';
+                } else {
+                    emote.className = 'vn-emote vn-emote-thinking vn-emote-ellipsis';
+                    emote.innerHTML = '<span></span><span></span><span></span>';
+                }
+                emoteAnchor.appendChild(emote);
+            } else if (resolvedMood === 'happy') {
+                const emote = document.createElement('div');
+                emote.className = 'vn-emote vn-emote-happy';
+                emote.innerHTML =
+                    '<span class="vn-sparkle sp-1">✨</span>' +
+                    '<span class="vn-sparkle sp-2">✦</span>' +
+                    '<span class="vn-sparkle sp-3">✨</span>';
+                emoteAnchor.appendChild(emote);
+            }
         },
 
         start(characterId) {
@@ -3579,19 +3700,16 @@
             flashEl.classList.remove('flash-trigger');
             locBadge.classList.remove('labyrinth-loc');
             intercomBox.style.display = 'none';
-            charFrame.classList.remove('char-slide-in', 'char-bounce', 'char-listening');
+            intercomBox.classList.remove('intercom-active');
+            charFrame.classList.remove('char-slide-in', 'is-listening');
+            PROLOGUE_MOODS.forEach(m => charFrame.classList.remove(`mood-${m}`));
 
             document.getElementById('prologue-bg-morning').src =
                 encodeURI(script.bgMorning || 'Assets background kelas pagi/background_kelas pagi.jpg');
             document.getElementById('prologue-bg-labyrinth').src =
                 encodeURI(script.bgTransform || 'Assets background kelas sore/background_kelas sore.jpg');
 
-            const glow = char.color || '#4fc3f7';
-            renderCharacterPortrait(charFrame, char, {
-                borderColor: glow,
-                boxShadow: `0 0 28px ${glow}99, inset 0 0 18px ${glow}33`,
-                imgClass: 'vn-portrait-img'
-            });
+            this.renderPrologueSprite(charFrame, char);
 
             overlay.classList.remove('fade-out');
             overlay.style.display = 'block';
@@ -3602,10 +3720,10 @@
             void charFrame.offsetWidth;
             charFrame.classList.add('char-slide-in');
 
-            this.renderCurrentLine(true);
+            this.renderCurrentLine();
         },
 
-        renderCurrentLine(isFirstLine = false) {
+        renderCurrentLine() {
             const line = this.currentScript.lines[this.lineIndex];
             if (!line) {
                 this.finishToOverworld();
@@ -3640,30 +3758,29 @@
 
             if (line.speakerType === 'intercom') {
                 intercomBox.style.display = 'inline-flex';
-                charFrame.classList.add('char-listening');
+                intercomBox.classList.add('intercom-active');
+                charFrame.classList.add('is-listening');
                 speakerTag.classList.add('speaker-intercom');
                 speakerTag.innerText = line.speaker || 'Kepala Sekolah Akademi Numeria';
                 if (dialogueBox) dialogueBox.style.borderColor = 'rgba(255, 209, 82, 0.72)';
             } else if (line.speakerType === 'narrator') {
                 intercomBox.style.display = 'none';
-                charFrame.classList.remove('char-listening');
+                intercomBox.classList.remove('intercom-active');
+                charFrame.classList.remove('is-listening');
                 speakerTag.classList.add('speaker-narrator');
                 speakerTag.innerText = line.speaker || 'Narasi';
                 if (dialogueBox) dialogueBox.style.borderColor = 'rgba(179, 136, 255, 0.72)';
             } else {
                 intercomBox.style.display = 'none';
-                charFrame.classList.remove('char-listening');
+                intercomBox.classList.remove('intercom-active');
+                charFrame.classList.remove('is-listening');
                 speakerTag.innerText = line.speaker || char.name;
                 speakerTag.style.borderColor = charColor;
                 speakerTag.style.color = '#ffffff';
                 if (dialogueBox) dialogueBox.style.borderColor = `${charColor}99`;
-
-                if (!isFirstLine) {
-                    charFrame.classList.remove('char-slide-in', 'char-bounce');
-                    void charFrame.offsetWidth;
-                    charFrame.classList.add('char-bounce');
-                }
             }
+
+            this.applyCharacterMood(charFrame, line.mood || 'idle', line);
 
             if (line.effect === 'intercom_bell') {
                 AudioEngine.playIntercomBell();
@@ -3748,7 +3865,7 @@
             AudioEngine.playClick();
             if (this.lineIndex < this.currentScript.lines.length - 1) {
                 this.lineIndex++;
-                this.renderCurrentLine(false);
+                this.renderCurrentLine();
             } else {
                 this.finishToOverworld();
             }
