@@ -262,16 +262,31 @@
     // -------------------------------------------------------------
     let previewCharId = 'alya';
 
+    const PREVIEW_FACING_ORDER = ['down', 'right', 'up', 'left'];
+    const PREVIEW_FACING_LABELS = {
+        down: '🔄 Bawah',
+        right: '🔄 Kanan',
+        up: '🔄 Atas',
+        left: '🔄 Kiri'
+    };
+
     const RosterPreview = {
         running: false,
         animFrameId: null,
-        facing: 'right',
+        facing: 'down',
         walkTimer: 0,
+        idleTimer: 0,
+        modeTimer: 0,
+        trailParticles: [],
+        trailSpawnCounter: 0,
+        lastCharId: null,
 
         start() {
             Overworld.buildPixelAssets();
             if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
             this.running = true;
+            this.trailParticles = [];
+            this.updateFlipButtonLabel();
             const loop = () => {
                 if (!this.running) return;
                 this.render();
@@ -288,8 +303,16 @@
             }
         },
 
+        updateFlipButtonLabel() {
+            const btn = document.getElementById('btn-preview-flip');
+            if (btn) btn.innerText = PREVIEW_FACING_LABELS[this.facing] || '🔄 Hadap';
+        },
+
         toggleFacing() {
-            this.facing = this.facing === 'right' ? 'left' : 'right';
+            const idx = PREVIEW_FACING_ORDER.indexOf(this.facing);
+            this.facing = PREVIEW_FACING_ORDER[(idx + 1) % PREVIEW_FACING_ORDER.length];
+            this.modeTimer = 0;
+            this.updateFlipButtonLabel();
         },
 
         render() {
@@ -313,52 +336,79 @@
             }
 
             const char = window.GAME_DATA.characters.find(c => c.id === previewCharId) || window.GAME_DATA.characters[0];
-            const frames = s.chars[char.id] || s.chars.alya;
-            this.walkTimer += 0.11;
-            const frameIdx = Math.floor(this.walkTimer) % frames.length;
-            const sprite = frames[frameIdx] || frames[0];
-            const tick = Math.floor(Date.now() / 160);
+            if (this.lastCharId !== char.id) {
+                this.trailParticles = [];
+                this.lastCharId = char.id;
+            }
 
+            // Alternate smoothly between walk cycle (~3s) and idle breathing (~1.8s)
+            this.modeTimer = (this.modeTimer + 1) % 290;
+            const isMoving = this.modeTimer < 180;
+            if (isMoving) {
+                this.walkTimer += 0.14;
+            } else {
+                this.walkTimer = 0;
+                this.idleTimer += 0.06;
+            }
+
+            const walkFrame = Math.floor(this.walkTimer) % 4;
+            const tick = Math.floor(Date.now() / 160);
             const px = Math.floor(w / 2);
-            const py = Math.floor(h * 0.72);
+            const py = Math.floor(h * 0.85);
             const auraColor = playerState.characterColor || char.color || '#4fc3f7';
 
-            // Ground aura box & shadow
-            ctx.fillStyle = `${auraColor}38`;
-            ctx.fillRect(px - 22, py + 6, 44, 14);
-            ctx.strokeStyle = auraColor;
-            ctx.lineWidth = 2;
-            ctx.strokeRect(px - 22, py + 6, 44, 14);
+            const dirVectors = {
+                down: [0, 1],
+                up: [0, -1],
+                right: [1, 0],
+                left: [-1, 0]
+            };
+            const [vx, vy] = dirVectors[this.facing] || [0, 1];
+            this.trailSpawnCounter = Overworld.updateTrailParticles(
+                this.trailParticles,
+                this.trailSpawnCounter,
+                px,
+                py,
+                vx,
+                vy,
+                char.color,
+                isMoving
+            );
 
-            ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-            ctx.fillRect(px - 15, py + 9, 30, 8);
+            const particlesToggle = document.getElementById('setting-particles');
+            const showParticles = !particlesToggle || particlesToggle.checked;
 
-            // Draw 20x24 Chibi Sprite @ 3x (60x72)
-            ctx.save();
-            ctx.translate(px, py - 20);
-            if (this.facing === 'left') {
-                ctx.scale(-1, 1);
-            }
-            ctx.drawImage(sprite, -30, -36, 60, 72);
-            ctx.restore();
+            Overworld.drawCharacterEntity(ctx, {
+                char,
+                px,
+                py,
+                facing: this.facing,
+                isMoving,
+                walkFrame,
+                idleTimer: this.idleTimer,
+                auraColor,
+                tick,
+                trailParticles: this.trailParticles,
+                showParticles,
+                showNameTag: false
+            });
 
-            Overworld.drawCharAccentSpark(ctx, char.id, px, py - 20, tick);
-
-            // Mini nameplate
+            // Mini nameplate & status pill at top
             const firstName = char.name.split(' ')[0];
+            const label = `${firstName} • ${isMoving ? 'Jalan' : 'Idle'}`;
             ctx.font = 'bold 11px Consolas, "Courier New", monospace';
-            const nw = ctx.measureText(firstName).width + 12;
+            const nw = ctx.measureText(label).width + 12;
             const tagX = Math.floor(px - nw / 2);
-            const tagY = 8;
+            const tagY = 6;
             ctx.fillStyle = 'rgba(12, 16, 28, 0.88)';
-            ctx.fillRect(tagX, tagY, nw, 17);
+            ctx.fillRect(tagX, tagY, nw, 16);
             ctx.strokeStyle = char.color || auraColor;
             ctx.lineWidth = 1.5;
-            ctx.strokeRect(tagX, tagY, nw, 17);
+            ctx.strokeRect(tagX, tagY, nw, 16);
             ctx.textAlign = 'center';
             ctx.textBaseline = 'middle';
             ctx.fillStyle = '#ffffff';
-            ctx.fillText(firstName, px, tagY + 9);
+            ctx.fillText(label, px, tagY + 8);
         }
     };
 
@@ -499,6 +549,41 @@
         rect(ctx, x, y, w, h, color) {
             ctx.fillStyle = color;
             ctx.fillRect(Math.floor(x), Math.floor(y), Math.floor(w), Math.floor(h));
+        },
+        applyOutline(canvas, outlineColor = '#14111f') {
+            const ctx = canvas.getContext('2d');
+            const w = canvas.width;
+            const h = canvas.height;
+            const imgData = ctx.getImageData(0, 0, w, h);
+            const data = imgData.data;
+            const origAlpha = new Uint8Array(w * h);
+            for (let i = 0; i < w * h; i++) {
+                origAlpha[i] = data[i * 4 + 3];
+            }
+            const hex = outlineColor.replace('#', '');
+            const r = parseInt(hex.slice(0, 2), 16);
+            const g = parseInt(hex.slice(2, 4), 16);
+            const b = parseInt(hex.slice(4, 6), 16);
+
+            for (let y = 0; y < h; y++) {
+                for (let x = 0; x < w; x++) {
+                    const idx = y * w + x;
+                    if (origAlpha[idx] !== 0) continue;
+                    const hasSolidNeighbor =
+                        (x > 0 && origAlpha[idx - 1] > 128) ||
+                        (x < w - 1 && origAlpha[idx + 1] > 128) ||
+                        (y > 0 && origAlpha[idx - w] > 128) ||
+                        (y < h - 1 && origAlpha[idx + w] > 128);
+                    if (hasSolidNeighbor) {
+                        const p = idx * 4;
+                        data[p] = r;
+                        data[p + 1] = g;
+                        data[p + 2] = b;
+                        data[p + 3] = 255;
+                    }
+                }
+            }
+            ctx.putImageData(imgData, 0, 0);
         }
     };
 
@@ -518,7 +603,7 @@
             targetY: 400,
             speed: 4.5,
             bob: 0,
-            facing: 'right',
+            facing: 'down',
             isMoving: false,
             walkFrame: 0,
             walkTimer: 0,
@@ -527,6 +612,8 @@
 
         targetMarker: null,
         particles: [],
+        trailParticles: [],
+        trailSpawnTimer: 0,
         lamps: [],
         plazaCenter: { x: 550, y: 350 },
 
@@ -876,267 +963,637 @@
                 s.altar = canvas;
             }
 
-            // 13. 5 Distinct Anime Chibi Sprites (20x24, 4 walk frames each)
+            // 13. 5 Distinct HoloCure-style Anime Chibi Sprites (24x28, 4-dir idle & walk, 2-level shading + dark outline)
             s.chars = {};
             const charConfigs = {
                 alya: {
-                    hair: '#ff9ec7', hairDark: '#d46a99', hairHi: '#ffd4e8',
-                    skin: '#ffe3d3', cheek: '#ff96aa', eye: '#00e5ff',
-                    outfit: '#1d2847', outfitDark: '#12192e', accent: '#00e5ff',
-                    accent2: '#0097a7', skirt: '#161f38', boot: '#28365c', clip: '#ff6fa8'
+                    hair: '#ff9ec7', hairDark: '#cf5f91', hairHi: '#ffd9eb',
+                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#00e5ff',
+                    outfit: '#1e2c4f', outfitLight: '#314678', outfitDark: '#121a33',
+                    accent: '#00e5ff', accent2: '#0097a7',
+                    skirt: '#182442', skirtDark: '#0f162b',
+                    boot: '#2c3d69', bootDark: '#192340', clip: '#ff6fa8'
                 },
                 ren: {
-                    hair: '#5a4382', hairDark: '#382757', hairHi: '#9577c9',
-                    skin: '#ffe3d3', cheek: '#ff96aa', eye: '#ffd152',
-                    outfit: '#1e2442', outfitDark: '#13162b', accent: '#b388ff',
-                    accent2: '#ffd152', skirt: '#181c36', boot: '#2b2754', clip: '#ffd152'
+                    hair: '#5c4485', hairDark: '#362554', hairHi: '#997cd1',
+                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#ffd152',
+                    outfit: '#202647', outfitLight: '#343e70', outfitDark: '#13162b',
+                    accent: '#b388ff', accent2: '#ffd152',
+                    skirt: '#191e3a', skirtDark: '#101326',
+                    boot: '#2c2959', bootDark: '#181636', clip: '#ffd152'
                 },
                 kanna: {
-                    hair: '#f58c38', hairDark: '#c25c12', hairHi: '#ffbe73',
-                    skin: '#ffe3d3', cheek: '#ff8a9e', eye: '#00e676',
-                    outfit: '#1f2847', outfitDark: '#13192e', accent: '#00e676',
-                    accent2: '#ffd152', skirt: '#182136', boot: '#34415e', clip: '#00e676'
+                    hair: '#f58c38', hairDark: '#bd5711', hairHi: '#ffc780',
+                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8599', eye: '#00e676',
+                    outfit: '#202b4a', outfitLight: '#344473', outfitDark: '#131a30',
+                    accent: '#00e676', accent2: '#ffd152',
+                    skirt: '#19233b', skirtDark: '#101729',
+                    boot: '#364566', bootDark: '#1f283d', clip: '#00e676'
                 },
                 daisuke: {
-                    hair: '#ffe033', hairDark: '#cca300', hairHi: '#fff699',
-                    skin: '#ffe0cc', cheek: '#ff96aa', eye: '#546e7a',
-                    outfit: '#1b243b', outfitDark: '#141926', accent: '#ffe033',
-                    accent2: '#00e5ff', skirt: '#161c29', boot: '#253145', clip: '#ffe033'
+                    hair: '#ffe033', hairDark: '#c99c00', hairHi: '#fff8ad',
+                    skin: '#ffe0cc', skinDark: '#e6ba9e', cheek: '#ff8da3', eye: '#546e7a',
+                    outfit: '#1d2740', outfitLight: '#2f3f63', outfitDark: '#121829',
+                    accent: '#ffe033', accent2: '#00e5ff',
+                    skirt: '#171f33', skirtDark: '#0e1321',
+                    boot: '#27354d', bootDark: '#161e2e', clip: '#ffe033'
                 },
                 elena: {
-                    hair: '#bd2f44', hairDark: '#851b2c', hairHi: '#eb6579',
-                    skin: '#ffe3d3', cheek: '#ff96aa', eye: '#ffab00',
-                    outfit: '#1e2845', outfitDark: '#13192e', accent: '#d93848',
-                    accent2: '#ffd152', skirt: '#2b1929', boot: '#3d2424', clip: '#ffd152'
+                    hair: '#c73248', hairDark: '#871b2d', hairHi: '#f06e82',
+                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#ffab00',
+                    outfit: '#212b4a', outfitLight: '#344473', outfitDark: '#13192e',
+                    accent: '#e03a4c', accent2: '#ffd152',
+                    skirt: '#2e1a2b', skirtDark: '#1c0f1a',
+                    boot: '#422828', bootDark: '#261515', clip: '#ffd152'
                 }
+            };
+
+            const buildCharSpriteFrame = (charId, cfg, dir, pose, f) => {
+                const { canvas, ctx } = PixelArt.makeCanvas(24, 28);
+                const pal = {
+                    O: '#1b1929',
+                    H: cfg.hair, D: cfg.hairDark, L: cfg.hairHi,
+                    S: cfg.skin, N: cfg.skinDark, K: cfg.cheek,
+                    E: cfg.eye, W: '#ffffff',
+                    C: cfg.outfit, V: cfg.outfitLight, U: cfg.outfitDark,
+                    A: cfg.accent, G: cfg.accent2,
+                    P: cfg.skirt, Q: cfg.skirtDark,
+                    B: cfg.boot, R: cfg.bootDark,
+                    X: cfg.clip
+                };
+
+                const isIdle = pose === 'idle';
+                const bodyY = isIdle ? (f === 1 ? 1 : 0) : ((f === 1 || f === 3) ? -1 : 0);
+                const headY = bodyY;
+                const tailSwing = isIdle ? (f === 1 ? 1 : 0) : (f === 1 ? -1 : (f === 3 ? 1 : 0));
+
+                const drawLegsFrontBack = () => {
+                    if (isIdle) {
+                        PixelArt.rect(ctx, 8, 19, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 13, 19, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 8, 21, 3, 4, pal.B);
+                        PixelArt.rect(ctx, 13, 21, 3, 4, pal.B);
+                        PixelArt.rect(ctx, 8, 24, 3, 1, pal.R);
+                        PixelArt.rect(ctx, 13, 24, 3, 1, pal.R);
+                        return;
+                    }
+                    if (f === 0) {
+                        // Left forward, Right back
+                        PixelArt.rect(ctx, 8, 18, 3, 2, pal.S);
+                        PixelArt.rect(ctx, 8, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 8, 23, 3, 1, pal.R);
+                        PixelArt.rect(ctx, 13, 19, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 13, 21, 3, 3, pal.R);
+                        PixelArt.rect(ctx, 13, 24, 3, 1, pal.R);
+                    } else if (f === 2) {
+                        // Right forward, Left back
+                        PixelArt.rect(ctx, 8, 19, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 8, 21, 3, 3, pal.R);
+                        PixelArt.rect(ctx, 8, 24, 3, 1, pal.R);
+                        PixelArt.rect(ctx, 13, 18, 3, 2, pal.S);
+                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                    } else {
+                        // Passing bounce
+                        PixelArt.rect(ctx, 8, 18, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 8, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 8, 23, 3, 1, pal.R);
+                        PixelArt.rect(ctx, 13, 18, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                    }
+                };
+
+                const drawLegsSide = () => {
+                    if (isIdle) {
+                        PixelArt.rect(ctx, 9, 19, 4, 2, pal.N);
+                        PixelArt.rect(ctx, 9, 21, 2, 4, pal.R);
+                        PixelArt.rect(ctx, 11, 21, 3, 4, pal.B);
+                        PixelArt.rect(ctx, 11, 24, 3, 1, pal.R);
+                        return;
+                    }
+                    if (f === 0) {
+                        // Back leg left, Front leg right
+                        PixelArt.rect(ctx, 7, 19, 2, 2, pal.N);
+                        PixelArt.rect(ctx, 6, 21, 3, 4, pal.R);
+                        PixelArt.rect(ctx, 13, 18, 2, 2, pal.S);
+                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                    } else if (f === 2) {
+                        // Opposite stride
+                        PixelArt.rect(ctx, 7, 19, 2, 2, pal.S);
+                        PixelArt.rect(ctx, 6, 21, 3, 4, pal.B);
+                        PixelArt.rect(ctx, 6, 24, 3, 1, pal.R);
+                        PixelArt.rect(ctx, 13, 18, 2, 2, pal.N);
+                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.R);
+                    } else {
+                        // Passing center
+                        PixelArt.rect(ctx, 10, 18, 3, 2, pal.N);
+                        PixelArt.rect(ctx, 10, 20, 3, 3, pal.B);
+                        PixelArt.rect(ctx, 10, 23, 3, 1, pal.R);
+                    }
+                };
+
+                const drawArmsFrontBack = () => {
+                    const armBase = (charId === 'elena') ? pal.A : pal.C;
+                    const armHi = (charId === 'elena') ? '#f56776' : pal.V;
+                    const armShade = (charId === 'elena') ? pal.D : pal.U;
+                    let leftArmY = 12 + bodyY;
+                    let rightArmY = 12 + bodyY;
+                    let leftIsBack = false;
+                    let rightIsBack = false;
+
+                    if (!isIdle) {
+                        if (f === 0) {
+                            leftArmY = 13 + bodyY;
+                            rightArmY = 11 + bodyY;
+                            leftIsBack = true;
+                        } else if (f === 2) {
+                            leftArmY = 11 + bodyY;
+                            rightArmY = 13 + bodyY;
+                            rightIsBack = true;
+                        }
+                    }
+
+                    // Left arm
+                    PixelArt.rect(ctx, 6, leftArmY, 2, 4, leftIsBack ? armShade : armBase);
+                    PixelArt.rect(ctx, 7, leftArmY, 1, 2, leftIsBack ? armBase : armHi);
+                    PixelArt.rect(ctx, 6, leftArmY + 4, 2, 1, leftIsBack ? pal.N : pal.S);
+
+                    // Right arm
+                    PixelArt.rect(ctx, 16, rightArmY, 2, 4, rightIsBack ? armShade : armBase);
+                    PixelArt.rect(ctx, 16, rightArmY, 1, 2, rightIsBack ? armBase : armHi);
+                    PixelArt.rect(ctx, 16, rightArmY + 4, 2, 1, rightIsBack ? pal.N : pal.S);
+                };
+
+                if (dir === 'down') {
+                    // Back hair / cape behind body
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 5, 6 + headY, 2, 8, pal.H);
+                        PixelArt.rect(ctx, 17, 6 + headY, 2, 8, pal.H);
+                        PixelArt.rect(ctx, 5, 11 + headY, 2, 3, pal.D);
+                        PixelArt.rect(ctx, 17, 11 + headY, 2, 3, pal.D);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 3, 9, pal.H);
+                        PixelArt.rect(ctx, 18, 6 + headY - tailSwing, 3, 9, pal.H);
+                        PixelArt.rect(ctx, 3, 12 + headY + tailSwing, 3, 3, pal.D);
+                        PixelArt.rect(ctx, 18, 12 + headY - tailSwing, 3, 3, pal.D);
+                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 1, 4, pal.L);
+                        PixelArt.rect(ctx, 19, 6 + headY - tailSwing, 1, 4, pal.L);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 5, 6 + headY, 2, 13, pal.D);
+                        PixelArt.rect(ctx, 17, 6 + headY, 2, 13, pal.D);
+                        PixelArt.rect(ctx, 5, 8 + headY, 1, 9, pal.H);
+                        PixelArt.rect(ctx, 18, 8 + headY, 1, 9, pal.H);
+                        // Small cape back flare
+                        PixelArt.rect(ctx, 5, 13 + bodyY, 14, 5, pal.U);
+                        PixelArt.rect(ctx, 5, 17 + bodyY, 14, 1, pal.G);
+                    }
+
+                    drawLegsFrontBack();
+
+                    // Uniform torso with 2-level shading
+                    const tY = 11 + bodyY;
+                    PixelArt.rect(ctx, 8, tY, 8, 6, pal.C);
+                    PixelArt.rect(ctx, 9, tY + 1, 6, 3, pal.V);
+                    PixelArt.rect(ctx, 8, tY + 5, 8, 1, pal.U);
+                    PixelArt.rect(ctx, 8, tY + 1, 1, 4, pal.U);
+                    PixelArt.rect(ctx, 7, 16 + bodyY, 10, 3, pal.P);
+                    PixelArt.rect(ctx, 7, 18 + bodyY, 10, 1, pal.Q);
+                    PixelArt.rect(ctx, 11, 16 + bodyY, 2, 3, pal.Q);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 10, tY, 4, 2, '#e6efff');
+                        PixelArt.rect(ctx, 8, tY + 1, 1, 3, pal.A);
+                        PixelArt.rect(ctx, 15, tY + 1, 1, 3, pal.A);
+                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.G);
+                        PixelArt.rect(ctx, 11, tY + 1, 2, 2, pal.A);
+                        PixelArt.rect(ctx, 7, 17 + bodyY, 10, 1, pal.A);
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 7, tY - 1, 10, 3, pal.C);
+                        PixelArt.rect(ctx, 8, tY - 1, 8, 1, pal.G);
+                        PixelArt.rect(ctx, 9, tY, 6, 2, pal.A);
+                        PixelArt.rect(ctx, 11, tY + 1, 2, 2, pal.G);
+                        PixelArt.rect(ctx, 9, tY + 2, 1, 4, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 2, 1, 4, pal.A);
+                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
+                        PixelArt.rect(ctx, 15, 16 + bodyY, 1, 4, pal.G);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 8, tY + 1, 2, 3, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 1, 2, 3, pal.G);
+                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.A);
+                        PixelArt.rect(ctx, 11, tY + 1, 2, 1, pal.G);
+                        PixelArt.rect(ctx, 11, tY + 3, 2, 3, pal.G);
+                    } else if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 7, tY, 10, 2, pal.U);
+                        PixelArt.rect(ctx, 8, tY, 8, 1, pal.A);
+                        PixelArt.rect(ctx, 10, tY + 1, 4, 4, '#141824');
+                        PixelArt.rect(ctx, 10, tY + 1, 1, 3, pal.G);
+                        PixelArt.rect(ctx, 13, tY + 1, 1, 3, pal.G);
+                        PixelArt.rect(ctx, 8, tY + 2, 1, 3, pal.A);
+                        PixelArt.rect(ctx, 15, tY + 2, 1, 3, pal.A);
+                        PixelArt.rect(ctx, 7, 16 + bodyY, 10, 1, pal.A);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 6, tY + 1, 12, 4, pal.C);
+                        PixelArt.rect(ctx, 7, tY + 1, 10, 1, pal.V);
+                        PixelArt.rect(ctx, 6, tY + 4, 12, 1, pal.G);
+                        PixelArt.rect(ctx, 8, tY + 2, 1, 2, pal.A);
+                        PixelArt.rect(ctx, 15, tY + 2, 1, 2, pal.A);
+                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.A);
+                    }
+
+                    drawArmsFrontBack();
+
+                    // Head & face (rows 3..10 + headY)
+                    PixelArt.rect(ctx, 7, 4 + headY, 10, 7, pal.S);
+                    PixelArt.rect(ctx, 7, 6 + headY, 10, 1, pal.N); // brow shadow
+                    PixelArt.rect(ctx, 8, 10 + headY, 8, 1, pal.N); // chin shadow
+                    // Cheeks & Eyes
+                    PixelArt.rect(ctx, 8, 9 + headY, 1, 1, pal.K);
+                    PixelArt.rect(ctx, 15, 9 + headY, 1, 1, pal.K);
+                    PixelArt.rect(ctx, 8, 7 + headY, 1, 1, pal.W);
+                    PixelArt.rect(ctx, 9, 7 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 8, 8 + headY, 2, 1, pal.E);
+                    PixelArt.rect(ctx, 14, 7 + headY, 1, 1, pal.W);
+                    PixelArt.rect(ctx, 15, 7 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 14, 8 + headY, 2, 1, pal.E);
+
+                    // Hair crown + 2-level shading + bangs
+                    PixelArt.rect(ctx, 7, 3 + headY, 10, 2, pal.H);
+                    PixelArt.rect(ctx, 8, 3 + headY, 8, 1, pal.L);
+                    PixelArt.rect(ctx, 6, 4 + headY, 12, 2, pal.H);
+                    PixelArt.rect(ctx, 9, 4 + headY, 6, 1, pal.L);
+                    PixelArt.rect(ctx, 6, 6 + headY, 1, 3, pal.D);
+                    PixelArt.rect(ctx, 17, 6 + headY, 1, 3, pal.D);
+                    // Textured bang strands
+                    PixelArt.rect(ctx, 8, 5 + headY, 2, 2, pal.H);
+                    PixelArt.rect(ctx, 11, 5 + headY, 2, 2, pal.D);
+                    PixelArt.rect(ctx, 14, 5 + headY, 2, 2, pal.H);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 14, 5 + headY, 3, 2, pal.X);
+                        PixelArt.rect(ctx, 15, 5 + headY, 1, 1, '#fff3b0');
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 10, 2 + headY, 3, 2, pal.H);
+                        PixelArt.rect(ctx, 11, 2 + headY, 2, 1, pal.L);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 14, 5 + headY, 3, 2, '#00e676');
+                        PixelArt.rect(ctx, 15, 5 + headY, 1, 2, '#00994d');
+                    } else if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 7, 2 + headY, 2, 2, pal.H);
+                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
+                        PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
+                        PixelArt.rect(ctx, 5, 5 + headY, 1, 3, pal.H);
+                        PixelArt.rect(ctx, 18, 5 + headY, 1, 3, pal.H);
+                    } else if (charId === 'elena') {
+                        // Glasses frame
+                        PixelArt.rect(ctx, 7, 7 + headY, 3, 1, '#262b3b');
+                        PixelArt.rect(ctx, 14, 7 + headY, 3, 1, '#262b3b');
+                        PixelArt.rect(ctx, 10, 7 + headY, 4, 1, '#1b1929');
+                    }
+                } else if (dir === 'up') {
+                    drawLegsFrontBack();
+
+                    const tY = 11 + bodyY;
+                    PixelArt.rect(ctx, 8, tY, 8, 6, pal.C);
+                    PixelArt.rect(ctx, 9, tY + 1, 6, 3, pal.V);
+                    PixelArt.rect(ctx, 8, tY + 5, 8, 1, pal.U);
+                    PixelArt.rect(ctx, 7, 16 + bodyY, 10, 3, pal.P);
+                    PixelArt.rect(ctx, 7, 18 + bodyY, 10, 1, pal.Q);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 7, 17 + bodyY, 10, 1, pal.A);
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 7, tY - 1, 10, 3, pal.C);
+                        PixelArt.rect(ctx, 8, tY - 1, 8, 1, pal.G);
+                        PixelArt.rect(ctx, 11, tY + 1, 2, 6, pal.A);
+                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
+                        PixelArt.rect(ctx, 15, 16 + bodyY, 1, 4, pal.G);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 8, tY + 1, 2, 4, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 1, 2, 4, pal.G);
+                    } else if (charId === 'daisuke') {
+                        // Folded hoodie back with bright yellow trim
+                        PixelArt.rect(ctx, 7, tY, 10, 4, pal.U);
+                        PixelArt.rect(ctx, 8, tY + 3, 8, 1, pal.A);
+                        PixelArt.rect(ctx, 11, tY + 4, 2, 2, pal.A);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 6, tY + 1, 12, 5, pal.C);
+                        PixelArt.rect(ctx, 7, tY + 1, 10, 1, pal.V);
+                        PixelArt.rect(ctx, 6, tY + 5, 12, 1, pal.G);
+                    }
+
+                    drawArmsFrontBack();
+
+                    // Full back of head & hair
+                    PixelArt.rect(ctx, 7, 3 + headY, 10, 8, pal.H);
+                    PixelArt.rect(ctx, 6, 4 + headY, 12, 6, pal.H);
+                    PixelArt.rect(ctx, 8, 4 + headY, 8, 2, pal.L);
+                    PixelArt.rect(ctx, 6, 9 + headY, 12, 2, pal.D);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 6, 9 + headY, 12, 5, pal.H);
+                        PixelArt.rect(ctx, 6, 12 + headY, 12, 2, pal.D);
+                        PixelArt.rect(ctx, 15, 6 + headY, 2, 2, pal.X);
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 10, 2 + headY, 3, 2, pal.H);
+                        PixelArt.rect(ctx, 11, 2 + headY, 2, 1, pal.L);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 3, 9, pal.H);
+                        PixelArt.rect(ctx, 18, 6 + headY - tailSwing, 3, 9, pal.H);
+                        PixelArt.rect(ctx, 3, 12 + headY + tailSwing, 3, 3, pal.D);
+                        PixelArt.rect(ctx, 18, 12 + headY - tailSwing, 3, 3, pal.D);
+                        PixelArt.rect(ctx, 15, 5 + headY, 2, 2, '#00e676');
+                    } else if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 7, 2 + headY, 2, 2, pal.H);
+                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
+                        PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 6, 9 + headY, 12, 8, pal.H);
+                        PixelArt.rect(ctx, 7, 14 + headY, 10, 3, pal.D);
+                        PixelArt.rect(ctx, 9, 10 + headY, 6, 3, pal.L);
+                    }
+                } else {
+                    // Side profile view (facing RIGHT; mirrored horizontally for LEFT)
+                    if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 4, 9, pal.D);
+                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 3, 6, pal.H);
+                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 2, 3, pal.L);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 5, 6 + headY, 4, 12, pal.D);
+                        PixelArt.rect(ctx, 6, 7 + headY, 3, 9, pal.H);
+                    } else if (charId === 'alya') {
+                        PixelArt.rect(ctx, 6, 7 + headY, 3, 7, pal.D);
+                        PixelArt.rect(ctx, 7, 7 + headY, 2, 5, pal.H);
+                    }
+
+                    drawLegsSide();
+
+                    const tY = 11 + bodyY;
+                    PixelArt.rect(ctx, 8, tY, 7, 6, pal.C);
+                    PixelArt.rect(ctx, 12, tY + 1, 3, 3, pal.V);
+                    PixelArt.rect(ctx, 8, tY + 1, 2, 5, pal.U);
+                    PixelArt.rect(ctx, 7, 16 + bodyY, 8, 3, pal.P);
+                    PixelArt.rect(ctx, 7, 18 + bodyY, 8, 1, pal.Q);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 14, tY + 1, 2, 2, pal.A);
+                        PixelArt.rect(ctx, 13, tY + 1, 2, 3, pal.G);
+                        PixelArt.rect(ctx, 7, 17 + bodyY, 8, 1, pal.A);
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 7, tY - 1, 9, 3, pal.C);
+                        PixelArt.rect(ctx, 7, tY - 1, 9, 1, pal.G);
+                        PixelArt.rect(ctx, 9, tY, 6, 2, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 1, 1, 2, pal.G);
+                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 13, tY + 1, 2, 3, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 2, 1, 2, pal.G);
+                    } else if (charId === 'daisuke') {
+                        // Folded hood back on left + lightning trim
+                        PixelArt.rect(ctx, 5, tY, 5, 4, pal.U);
+                        PixelArt.rect(ctx, 5, tY, 5, 1, pal.A);
+                        PixelArt.rect(ctx, 13, tY + 1, 2, 4, pal.A);
+                        PixelArt.rect(ctx, 7, 16 + bodyY, 8, 1, pal.A);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 5, tY + 1, 10, 5, pal.C);
+                        PixelArt.rect(ctx, 6, tY + 1, 8, 1, pal.V);
+                        PixelArt.rect(ctx, 5, tY + 5, 10, 1, pal.G);
+                        PixelArt.rect(ctx, 11, tY + 2, 3, 2, pal.A);
+                    }
+
+                    // Side head & profile face
+                    PixelArt.rect(ctx, 8, 4 + headY, 8, 7, pal.S);
+                    PixelArt.rect(ctx, 15, 9 + headY, 2, 1, pal.S); // crisp profile nose
+                    PixelArt.rect(ctx, 9, 10 + headY, 6, 1, pal.N);
+                    PixelArt.rect(ctx, 12, 9 + headY, 1, 1, pal.K);
+                    // Side eye
+                    PixelArt.rect(ctx, 13, 7 + headY, 1, 1, pal.W);
+                    PixelArt.rect(ctx, 14, 7 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 13, 8 + headY, 2, 1, pal.E);
+
+                    // Hair on profile
+                    PixelArt.rect(ctx, 7, 3 + headY, 9, 3, pal.H);
+                    PixelArt.rect(ctx, 8, 3 + headY, 7, 1, pal.L);
+                    PixelArt.rect(ctx, 7, 5 + headY, 4, 5, pal.H);
+                    PixelArt.rect(ctx, 7, 8 + headY, 3, 2, pal.D);
+                    PixelArt.rect(ctx, 13, 5 + headY, 3, 2, pal.H);
+
+                    if (charId === 'alya') {
+                        PixelArt.rect(ctx, 11, 5 + headY, 2, 2, pal.X);
+                    } else if (charId === 'ren') {
+                        PixelArt.rect(ctx, 9, 2 + headY, 4, 2, pal.H);
+                        PixelArt.rect(ctx, 10, 2 + headY, 2, 1, pal.L);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 10, 5 + headY, 2, 2, '#00e676');
+                    } else if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 6, 2 + headY, 3, 2, pal.H);
+                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
+                        PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
+                    } else if (charId === 'elena') {
+                        PixelArt.rect(ctx, 11, 7 + headY, 4, 1, '#262b3b');
+                    }
+
+                    // Foreground arm with clear swing
+                    const armBase = (charId === 'elena') ? pal.A : pal.C;
+                    const armHi = (charId === 'elena') ? '#f56776' : pal.V;
+                    let armX = 10;
+                    let armY = 12 + bodyY;
+                    if (!isIdle) {
+                        if (f === 0) {
+                            armX = 7;
+                            armY = 12 + bodyY;
+                        } else if (f === 2) {
+                            armX = 13;
+                            armY = 11 + bodyY;
+                        }
+                    }
+                    PixelArt.rect(ctx, armX, armY, 2, 3, armBase);
+                    PixelArt.rect(ctx, armX + 1, armY, 1, 2, armHi);
+                    PixelArt.rect(ctx, armX, armY + 3, 2, 1, pal.S);
+                }
+
+                PixelArt.applyOutline(canvas, '#14111f');
+                return canvas;
             };
 
             Object.keys(charConfigs).forEach(charId => {
                 const cfg = charConfigs[charId];
-                s.chars[charId] = [];
-                for (let f = 0; f < 4; f++) {
-                    const { canvas, ctx } = PixelArt.makeCanvas(20, 24);
-                    const pal = {
-                        'O': '#1b1929',
-                        'H': cfg.hair,
-                        'D': cfg.hairDark,
-                        'L': cfg.hairHi,
-                        'S': cfg.skin,
-                        'K': cfg.cheek,
-                        'E': cfg.eye,
-                        'W': '#ffffff',
-                        'C': cfg.outfit,
-                        'U': cfg.outfitDark,
-                        'A': cfg.accent,
-                        'G': cfg.accent2,
-                        'P': cfg.skirt,
-                        'B': cfg.boot,
-                        'X': cfg.clip
+                s.chars[charId] = {};
+                ['down', 'up', 'side'].forEach(dir => {
+                    s.chars[charId][dir] = {
+                        idle: [
+                            buildCharSpriteFrame(charId, cfg, dir, 'idle', 0),
+                            buildCharSpriteFrame(charId, cfg, dir, 'idle', 1)
+                        ],
+                        walk: [
+                            buildCharSpriteFrame(charId, cfg, dir, 'walk', 0),
+                            buildCharSpriteFrame(charId, cfg, dir, 'walk', 1),
+                            buildCharSpriteFrame(charId, cfg, dir, 'walk', 2),
+                            buildCharSpriteFrame(charId, cfg, dir, 'walk', 3)
+                        ]
                     };
-
-                    const headShiftY = (f === 1 || f === 3) ? -1 : 0;
-                    const tailSwing = (f === 1) ? -1 : (f === 3 ? 1 : 0);
-
-                    // Back hair / Cape silhouette drawn behind body
-                    if (charId === 'elena') {
-                        // Long flowing crimson hair + shoulder cape back
-                        PixelArt.rect(ctx, 3, 6 + headShiftY, 2, 12, pal.D);
-                        PixelArt.rect(ctx, 15, 6 + headShiftY, 2, 12, pal.D);
-                        PixelArt.rect(ctx, 4, 7 + headShiftY, 1, 10, pal.H);
-                        PixelArt.rect(ctx, 15, 7 + headShiftY, 1, 10, pal.H);
-                    } else if (charId === 'kanna') {
-                        // Iconic twin-tails swinging slightly on walk frames
-                        PixelArt.rect(ctx, 1, 5 + headShiftY + tailSwing, 3, 9, pal.O);
-                        PixelArt.rect(ctx, 16, 5 + headShiftY - tailSwing, 3, 9, pal.O);
-                        PixelArt.rect(ctx, 1, 6 + headShiftY + tailSwing, 2, 7, pal.H);
-                        PixelArt.rect(ctx, 17, 6 + headShiftY - tailSwing, 2, 7, pal.H);
-                        PixelArt.rect(ctx, 2, 6 + headShiftY + tailSwing, 1, 4, pal.L);
-                        PixelArt.rect(ctx, 17, 6 + headShiftY - tailSwing, 1, 4, pal.L);
-                    } else if (charId === 'alya') {
-                        // Shoulder-length pink bob side locks
-                        PixelArt.rect(ctx, 3, 6 + headShiftY, 2, 7, pal.H);
-                        PixelArt.rect(ctx, 15, 6 + headShiftY, 2, 7, pal.H);
-                        PixelArt.rect(ctx, 3, 10 + headShiftY, 1, 3, pal.D);
-                        PixelArt.rect(ctx, 16, 10 + headShiftY, 1, 3, pal.D);
-                    }
-
-                    // Head & Face base (20px wide, rows 2..10)
-                    const headGrid = [
-                        '......OOOOOOOO......',
-                        '.....OLLLLHHHHO.....',
-                        '....OLHHHHHHHHHO....',
-                        '....OHHDDDDDDHHO....',
-                        '....OHSSSSSSSSHO....',
-                        '....OHSWESSWESHO....',
-                        '....OHSEESSEESHO....',
-                        '....ODSKSSSSKSDO....',
-                        '.....OSSSSSSSSO.....'
-                    ];
-                    PixelArt.drawGrid(ctx, headGrid, pal, 0, 2 + headShiftY);
-
-                    // Character-specific hair silhouette, glasses & headgear
-                    if (charId === 'alya') {
-                        // Sakura hairclip at right temple + cyan hair sheen
-                        PixelArt.rect(ctx, 12, 4 + headShiftY, 3, 2, cfg.clip);
-                        PixelArt.rect(ctx, 13, 4 + headShiftY, 1, 1, '#fff3b0');
-                    } else if (charId === 'ren') {
-                        // Spiky dark indigo top tuft
-                        PixelArt.rect(ctx, 8, 0 + headShiftY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 9, 0 + headShiftY, 2, 1, pal.L);
-                        PixelArt.rect(ctx, 5, 2 + headShiftY, 2, 2, pal.H);
-                        PixelArt.rect(ctx, 13, 2 + headShiftY, 2, 2, pal.H);
-                    } else if (charId === 'kanna') {
-                        // Green 4-leaf clover clip on right side
-                        PixelArt.rect(ctx, 12, 4 + headShiftY, 3, 2, '#00e676');
-                        PixelArt.rect(ctx, 13, 4 + headShiftY, 1, 2, '#00994d');
-                        PixelArt.rect(ctx, 12, 5 + headShiftY, 1, 1, '#a5ffd6');
-                    } else if (charId === 'daisuke') {
-                        // Wild spiky yellow hair peaks & side tufts
-                        PixelArt.rect(ctx, 5, 1 + headShiftY, 2, 2, pal.H);
-                        PixelArt.rect(ctx, 8, 0 + headShiftY, 3, 2, pal.L);
-                        PixelArt.rect(ctx, 12, 1 + headShiftY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 3, 4 + headShiftY, 2, 3, pal.H);
-                        PixelArt.rect(ctx, 15, 4 + headShiftY, 2, 3, pal.H);
-                    } else if (charId === 'elena') {
-                        // Glasses frame across eyes
-                        PixelArt.rect(ctx, 6, 7 + headShiftY, 3, 1, '#262b3b');
-                        PixelArt.rect(ctx, 11, 7 + headShiftY, 3, 1, '#262b3b');
-                        PixelArt.rect(ctx, 9, 7 + headShiftY, 2, 1, '#1b1929');
-                        PixelArt.rect(ctx, 6, 9 + headShiftY, 3, 1, '#3b4257');
-                        PixelArt.rect(ctx, 11, 9 + headShiftY, 3, 1, '#3b4257');
-                    }
-
-                    // Torso + Character-Specific Outfit (rows 11..16)
-                    const torsoY = 11 + headShiftY;
-                    PixelArt.rect(ctx, 5, torsoY, 10, 6, pal.O);
-                    PixelArt.rect(ctx, 6, torsoY, 8, 5, pal.C);
-                    PixelArt.rect(ctx, 6, torsoY + 4, 8, 1, pal.U);
-
-                    if (charId === 'alya') {
-                        // Cyan V-trim blazer & cyan ribbon bow
-                        PixelArt.rect(ctx, 8, torsoY, 4, 2, '#cfd8ec');
-                        PixelArt.rect(ctx, 6, torsoY + 1, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 13, torsoY + 1, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 8, torsoY + 1, 4, 2, pal.G);
-                        PixelArt.rect(ctx, 9, torsoY + 1, 2, 2, pal.A);
-                        PixelArt.rect(ctx, 9, torsoY + 4, 2, 1, pal.A);
-                    } else if (charId === 'ren') {
-                        // High collar (kerah tinggi) purple-gold + long coat lapels
-                        PixelArt.rect(ctx, 5, torsoY - 1, 10, 2, pal.C);
-                        PixelArt.rect(ctx, 6, torsoY - 1, 8, 1, pal.G); // gold collar edge
-                        PixelArt.rect(ctx, 7, torsoY, 6, 2, pal.A);     // purple inner collar
-                        PixelArt.rect(ctx, 9, torsoY + 1, 2, 2, pal.G); // gold brooch
-                        PixelArt.rect(ctx, 7, torsoY + 2, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 12, torsoY + 2, 1, 3, pal.A);
-                    } else if (charId === 'kanna') {
-                        // Green-gold lapel trim & bow
-                        PixelArt.rect(ctx, 6, torsoY + 1, 2, 3, pal.A); // green trim left
-                        PixelArt.rect(ctx, 12, torsoY + 1, 2, 3, pal.G); // gold trim right
-                        PixelArt.rect(ctx, 8, torsoY + 1, 4, 2, pal.A);
-                        PixelArt.rect(ctx, 9, torsoY + 1, 2, 1, pal.G);
-                        PixelArt.rect(ctx, 9, torsoY + 3, 2, 2, pal.G); // gold buttons
-                    } else if (charId === 'daisuke') {
-                        // Dark hoodie with yellow-lightning collar & cyan drawstrings
-                        PixelArt.rect(ctx, 4, torsoY, 12, 2, pal.U);
-                        PixelArt.rect(ctx, 5, torsoY, 10, 1, pal.A);     // yellow hood rim
-                        PixelArt.rect(ctx, 8, torsoY + 1, 4, 4, '#141720');
-                        PixelArt.rect(ctx, 8, torsoY + 1, 1, 3, pal.G); // cyan string L
-                        PixelArt.rect(ctx, 11, torsoY + 1, 1, 3, pal.G); // cyan string R
-                        PixelArt.rect(ctx, 6, torsoY + 2, 1, 2, pal.A); // lightning stripe L
-                        PixelArt.rect(ctx, 13, torsoY + 2, 1, 2, pal.A); // lightning stripe R
-                    } else if (charId === 'elena') {
-                        // Small shoulder cape (jubah kecil) with red inner & gold border
-                        PixelArt.rect(ctx, 3, torsoY + 1, 14, 4, pal.C);
-                        PixelArt.rect(ctx, 4, torsoY + 1, 12, 1, pal.G); // gold shoulder trim
-                        PixelArt.rect(ctx, 4, torsoY + 4, 12, 1, pal.G); // gold cape hem
-                        PixelArt.rect(ctx, 5, torsoY + 2, 2, 2, pal.A); // red lining L
-                        PixelArt.rect(ctx, 13, torsoY + 2, 2, 2, pal.A); // red lining R
-                        PixelArt.rect(ctx, 8, torsoY + 1, 4, 2, pal.A); // red collar bow
-                    }
-
-                    // Arms per walk frame (rows 12..16)
-                    const armColor = (charId === 'elena') ? pal.A : pal.C;
-                    if (f === 0 || f === 2) {
-                        PixelArt.rect(ctx, 4, torsoY + 1, 2, 3, armColor);
-                        PixelArt.rect(ctx, 4, torsoY + 4, 2, 1, pal.S);
-                        PixelArt.rect(ctx, 14, torsoY + 1, 2, 3, armColor);
-                        PixelArt.rect(ctx, 14, torsoY + 4, 2, 1, pal.S);
-                    } else if (f === 1) {
-                        PixelArt.rect(ctx, 4, torsoY + 2, 2, 3, armColor);
-                        PixelArt.rect(ctx, 4, torsoY + 5, 2, 1, pal.S);
-                        PixelArt.rect(ctx, 14, torsoY, 2, 3, armColor);
-                        PixelArt.rect(ctx, 14, torsoY + 3, 2, 1, pal.S);
-                    } else {
-                        PixelArt.rect(ctx, 4, torsoY, 2, 3, armColor);
-                        PixelArt.rect(ctx, 4, torsoY + 3, 2, 1, pal.S);
-                        PixelArt.rect(ctx, 14, torsoY + 2, 2, 3, armColor);
-                        PixelArt.rect(ctx, 14, torsoY + 5, 2, 1, pal.S);
-                    }
-
-                    // Skirt / Coat Hem / Pants + Legs / Boots (rows 17..23)
-                    const legBaseY = 17 + headShiftY;
-                    PixelArt.rect(ctx, 6, legBaseY, 8, 2, pal.P);
-                    if (charId === 'alya') {
-                        PixelArt.rect(ctx, 6, legBaseY + 1, 8, 1, pal.A);
-                    } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 6, legBaseY, 1, 3, pal.G);
-                        PixelArt.rect(ctx, 13, legBaseY, 1, 3, pal.G);
-                    } else if (charId === 'daisuke') {
-                        PixelArt.rect(ctx, 6, legBaseY, 8, 1, pal.A);
-                    }
-
-                    if (f === 0) {
-                        PixelArt.rect(ctx, 6, 19, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 11, 19, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 6, 22, 3, 1, pal.O);
-                        PixelArt.rect(ctx, 11, 22, 3, 1, pal.O);
-                    } else if (f === 1) {
-                        PixelArt.rect(ctx, 5, 18, 3, 5, pal.B);
-                        PixelArt.rect(ctx, 5, 22, 3, 1, pal.O);
-                        PixelArt.rect(ctx, 11, 18, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 11, 20, 3, 1, pal.O);
-                    } else if (f === 2) {
-                        PixelArt.rect(ctx, 7, 19, 2, 4, pal.B);
-                        PixelArt.rect(ctx, 11, 19, 2, 4, pal.B);
-                        PixelArt.rect(ctx, 7, 22, 2, 1, pal.O);
-                        PixelArt.rect(ctx, 11, 22, 2, 1, pal.O);
-                    } else {
-                        PixelArt.rect(ctx, 6, 18, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 6, 20, 3, 1, pal.O);
-                        PixelArt.rect(ctx, 12, 18, 3, 5, pal.B);
-                        PixelArt.rect(ctx, 12, 22, 3, 1, pal.O);
-                    }
-
-                    s.chars[charId].push(canvas);
-                }
+                });
             });
 
             this.sprites = s;
         },
 
-        drawCharAccentSpark(ctx, charId, cx, cy, tick) {
+        updateTrailParticles(pool, spawnCounter, x, y, dx, dy, charColor, isMoving) {
+            for (let i = pool.length - 1; i >= 0; i--) {
+                const p = pool[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+                if (p.alpha <= 0) {
+                    pool.splice(i, 1);
+                }
+            }
+
+            if (!isMoving) return 0;
+
+            const nextCount = spawnCounter + 1;
+            if (nextCount % 3 === 0 && pool.length < 36) {
+                const len = Math.hypot(dx, dy) || 1;
+                const backX = -dx / len;
+                const backY = -dy / len;
+                const count = (nextCount % 6 === 0) ? 2 : 1;
+                for (let k = 0; k < count; k++) {
+                    const isFoot = k === 0;
+                    pool.push({
+                        x: x + backX * (8 + Math.random() * 8) + (Math.random() - 0.5) * 14,
+                        y: y + (isFoot ? -2 : -24) + backY * 4 + (Math.random() - 0.5) * 8,
+                        vx: backX * (0.35 + Math.random() * 0.45) + (Math.random() - 0.5) * 0.25,
+                        vy: -0.25 - Math.random() * 0.45 + backY * 0.2,
+                        size: isFoot ? (Math.random() < 0.5 ? 4 : 3) : 3,
+                        color: (k === 1 && Math.random() < 0.35) ? '#ffffff' : (charColor || '#4fc3f7'),
+                        alpha: isFoot ? 0.85 : 0.72,
+                        decay: 0.028 + Math.random() * 0.018
+                    });
+                }
+            }
+            return nextCount;
+        },
+
+        drawCharacterEntity(ctx, opts) {
+            const {
+                char,
+                px,
+                py,
+                facing = 'down',
+                isMoving = false,
+                walkFrame = 0,
+                idleTimer = 0,
+                auraColor,
+                tick = 0,
+                trailParticles = [],
+                showParticles = true,
+                showNameTag = false
+            } = opts;
+
+            const charColor = char.color || '#4fc3f7';
+            const ringColor = auraColor || charColor;
+            const charSet = this.sprites.chars[char.id] || this.sprites.chars.alya;
+            const dirKey = (facing === 'up' || facing === 'down') ? facing : 'side';
+            const dirFrames = charSet[dirKey] || charSet.down;
+            const idleIdx = (Math.sin(idleTimer) > 0.25) ? 1 : 0;
+            const sprite = isMoving
+                ? (dirFrames.walk[walkFrame % dirFrames.walk.length] || dirFrames.walk[0])
+                : (dirFrames.idle[idleIdx] || dirFrames.idle[0]);
+
+            const isBouncing = isMoving && (walkFrame === 1 || walkFrame === 3);
+            const shadowScale = isBouncing ? 0.88 : (isMoving ? 0.96 : (idleIdx === 1 ? 1.03 : 1));
+
+            // 1. Subtle ground aura ellipse + layered transparent drop shadow under feet
+            ctx.save();
+            ctx.beginPath();
+            ctx.ellipse(px, py, Math.round(22 * shadowScale), Math.round(8 * shadowScale), 0, 0, Math.PI * 2);
+            ctx.fillStyle = `${ringColor}28`;
+            ctx.fill();
+            ctx.lineWidth = 1.8;
+            ctx.strokeStyle = `${ringColor}aa`;
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.ellipse(px, py + 1, Math.round(17 * shadowScale), Math.round(6 * shadowScale), 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(6, 9, 18, 0.45)';
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.ellipse(px, py + 1, Math.round(11 * shadowScale), Math.round(4 * shadowScale), 0, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(4, 6, 14, 0.35)';
+            ctx.fill();
+            ctx.restore();
+
+            // 2. Movement trail & character-color aura motes
+            if (showParticles && trailParticles.length > 0) {
+                for (let i = 0; i < trailParticles.length; i++) {
+                    const p = trailParticles[i];
+                    ctx.save();
+                    ctx.globalAlpha = Math.max(0, Math.min(1, p.alpha));
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
+                    ctx.restore();
+                }
+            }
+
+            // 3. Pixel-crisp 24x28 sprite @ 3x (72x84) anchored at feet
+            ctx.save();
+            ctx.translate(px, py);
+            if (facing === 'left') {
+                ctx.scale(-1, 1);
+            }
+            ctx.drawImage(sprite, -36, -78, 72, 84);
+            ctx.restore();
+
+            // 4. Subtle character accent sparks
+            if (showParticles) {
+                this.drawCharAccentSpark(ctx, char.id, charColor, px, py - 34, tick);
+            }
+
+            // 5. Floating crisp pixel name tag above head
+            if (showNameTag) {
+                const firstName = char.name.split(' ')[0];
+                ctx.font = 'bold 12px Consolas, "Courier New", monospace';
+                const nw = ctx.measureText(firstName).width + 12;
+                const tagX = Math.floor(px - nw / 2);
+                const bounceLift = isBouncing ? -3 : (idleIdx === 1 && !isMoving ? 2 : 0);
+                const tagY = py - 92 + bounceLift;
+                ctx.fillStyle = 'rgba(12, 16, 28, 0.86)';
+                ctx.fillRect(tagX, tagY, nw, 17);
+                ctx.strokeStyle = ringColor;
+                ctx.lineWidth = 1.5;
+                ctx.strokeRect(tagX, tagY, nw, 17);
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillStyle = '#ffffff';
+                ctx.fillText(firstName, px, tagY + 9);
+            }
+        },
+
+        drawCharAccentSpark(ctx, charId, charColor, cx, cy, tick) {
             const phase = tick % 4;
             if (charId === 'alya') {
-                ctx.fillStyle = phase % 2 === 0 ? '#00e5ff' : '#ffd4e8';
-                ctx.fillRect(cx + 22, cy - 8 + phase, 4, 4);
-                ctx.fillRect(cx - 26, cy + 6 - phase, 3, 3);
+                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd4e8';
+                ctx.fillRect(cx + 24, cy - 10 + phase, 3, 3);
+                ctx.fillRect(cx - 27, cy + 5 - phase, 3, 3);
             } else if (charId === 'ren') {
-                ctx.fillStyle = phase % 2 === 0 ? '#b388ff' : '#ffd152';
-                ctx.fillRect(cx - 26, cy - 6 - (phase % 2) * 3, 4, 4);
-                ctx.fillRect(cx + 22, cy + 4 + (phase % 2) * 3, 4, 4);
+                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd152';
+                ctx.fillRect(cx - 27, cy - 8 - (phase % 2) * 3, 3, 3);
+                ctx.fillRect(cx + 24, cy + 4 + (phase % 2) * 3, 3, 3);
             } else if (charId === 'kanna') {
-                ctx.fillStyle = phase % 2 === 0 ? '#00e676' : '#ffd152';
-                ctx.fillRect(cx + 24, cy - 10 + (phase % 2) * 2, 4, 4);
-                ctx.fillRect(cx - 28, cy + 2, 4, 4);
+                ctx.fillStyle = phase % 2 === 0 ? charColor : '#00e676';
+                ctx.fillRect(cx + 25, cy - 10 + (phase % 2) * 2, 3, 3);
+                ctx.fillRect(cx - 28, cy + 2, 3, 3);
             } else if (charId === 'daisuke') {
-                ctx.fillStyle = phase % 2 === 0 ? '#ffe033' : '#00e5ff';
+                ctx.fillStyle = phase % 2 === 0 ? '#ffe033' : charColor;
                 const off = phase % 2 === 0 ? 0 : 3;
-                ctx.fillRect(cx - 28 + off, cy - 4, 5, 3);
-                ctx.fillRect(cx + 23 - off, cy + 4, 5, 3);
+                ctx.fillRect(cx - 28 + off, cy - 5, 4, 3);
+                ctx.fillRect(cx + 24 - off, cy + 4, 4, 3);
             } else if (charId === 'elena') {
-                ctx.fillStyle = phase % 2 === 0 ? '#ff5252' : '#ffd152';
-                ctx.fillRect(cx + 22, cy - 6 + phase, 4, 4);
-                ctx.fillRect(cx - 26, cy - 2 - (phase % 2) * 2, 3, 3);
+                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd152';
+                ctx.fillRect(cx + 24, cy - 8 + phase, 3, 3);
+                ctx.fillRect(cx - 27, cy - 2 - (phase % 2) * 2, 3, 3);
             }
         },
 
@@ -1353,6 +1810,8 @@
 
         start() {
             this.running = true;
+            this.trailParticles = [];
+            this.trailSpawnTimer = 0;
             this.resize();
             if (!this.hasPositionedPlayer) {
                 this.player.x = this.plazaCenter.x;
@@ -1416,9 +1875,14 @@
                 }
             }
 
-            // Facing & walk animation frames (4 frames)
-            if (dx < -0.1) this.player.facing = 'left';
-            else if (dx > 0.1) this.player.facing = 'right';
+            // Facing 4-direction & walk/idle animation frames
+            if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+                if (Math.abs(dx) >= Math.abs(dy)) {
+                    this.player.facing = dx < 0 ? 'left' : 'right';
+                } else {
+                    this.player.facing = dy < 0 ? 'up' : 'down';
+                }
+            }
 
             if (this.player.isMoving) {
                 this.player.walkTimer += 0.2 * speedMultiplier;
@@ -1427,7 +1891,7 @@
             } else {
                 this.player.walkFrame = 0;
                 this.player.walkTimer = 0;
-                this.player.idleTimer += 0.08;
+                this.player.idleTimer += 0.06;
             }
 
             // Boundary constraints
@@ -1435,6 +1899,18 @@
             const h = this.canvas.height || 740;
             this.player.x = Math.max(50, Math.min(w - 50, this.player.x));
             this.player.y = Math.max(70, Math.min(h - 85, this.player.y));
+
+            // Character movement trail particles (using window.GAME_DATA.characters color)
+            this.trailSpawnTimer = this.updateTrailParticles(
+                this.trailParticles,
+                this.trailSpawnTimer,
+                this.player.x,
+                this.player.y + 14,
+                dx,
+                dy,
+                char.color,
+                this.player.isMoving
+            );
 
             // Floating fireflies update
             this.particles.forEach(p => {
@@ -1651,51 +2127,26 @@
             const char = getActiveCharacter();
             const px = Math.floor(this.player.x);
             const py = Math.floor(this.player.y);
+            const particlesToggle = document.getElementById('setting-particles');
+            const showParticles = !particlesToggle || particlesToggle.checked;
 
             drawables.push({
                 sortY: py + 16,
                 draw: () => {
-                    const charFrames = this.sprites.chars[char.id] || this.sprites.chars.alya;
-                    const sprite = charFrames[this.player.walkFrame] || charFrames[0];
-                    const idleOffset = this.player.isMoving ? 0 : Math.round(Math.sin(this.player.idleTimer) * 1.2);
-                    const auraColor = playerState.characterColor || char.color || '#4fc3f7';
-
-                    // Ground aura pixel box & shadow
-                    ctx.fillStyle = `${auraColor}33`;
-                    ctx.fillRect(px - 20, py + 8, 40, 12);
-                    ctx.strokeStyle = auraColor;
-                    ctx.lineWidth = 2;
-                    ctx.strokeRect(px - 20, py + 8, 40, 12);
-
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.45)';
-                    ctx.fillRect(px - 14, py + 11, 28, 7);
-
-                    // Draw Chibi Sprite (20x24 @ 3x = 60x72) with left/right facing
-                    ctx.save();
-                    ctx.translate(px, py - 18 + idleOffset);
-                    if (this.player.facing === 'left') {
-                        ctx.scale(-1, 1);
-                    }
-                    ctx.drawImage(sprite, -30, -36, 60, 72);
-                    ctx.restore();
-
-                    this.drawCharAccentSpark(ctx, char.id, px, py - 18 + idleOffset, tick);
-
-                    // Floating crisp pixel name tag above head
-                    const firstName = char.name.split(' ')[0];
-                    ctx.font = 'bold 12px Consolas, "Courier New", monospace';
-                    const nw = ctx.measureText(firstName).width + 12;
-                    const tagX = Math.floor(px - nw / 2);
-                    const tagY = py - 68 + idleOffset;
-                    ctx.fillStyle = 'rgba(12, 16, 28, 0.85)';
-                    ctx.fillRect(tagX, tagY, nw, 17);
-                    ctx.strokeStyle = auraColor;
-                    ctx.lineWidth = 1.5;
-                    ctx.strokeRect(tagX, tagY, nw, 17);
-                    ctx.textAlign = 'center';
-                    ctx.textBaseline = 'middle';
-                    ctx.fillStyle = '#ffffff';
-                    ctx.fillText(firstName, px, tagY + 9);
+                    this.drawCharacterEntity(ctx, {
+                        char,
+                        px,
+                        py: py + 14,
+                        facing: this.player.facing,
+                        isMoving: this.player.isMoving,
+                        walkFrame: this.player.walkFrame,
+                        idleTimer: this.player.idleTimer,
+                        auraColor: playerState.characterColor || char.color || '#4fc3f7',
+                        tick,
+                        trailParticles: this.trailParticles,
+                        showParticles,
+                        showNameTag: true
+                    });
                 }
             });
 
@@ -1710,8 +2161,7 @@
                 ctx.fillRect(Math.floor(l.x - 8), Math.floor(l.y - 6), 16, 16);
             });
 
-            const particlesToggle = document.getElementById('setting-particles');
-            if (!particlesToggle || particlesToggle.checked) {
+            if (showParticles) {
                 this.particles.forEach(p => {
                     ctx.fillStyle = p.color;
                     ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
