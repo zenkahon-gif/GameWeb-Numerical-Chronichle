@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
@@ -336,6 +336,15 @@
                     <button id="btn-stage-physics-book" class="ability-action-btn" style="display:none; background:#1c3152; border-color:#4fc3f7;">
                         <span>📖</span> Guidebook
                     </button>
+                    <button id="btn-ability-lens" class="ability-action-btn" style="display:none; border-color:#ffd152;">
+                        <span>🔮</span> Omniscient Lens (<span id="count-lens-left">1</span>)
+                    </button>
+                    <button id="btn-ability-potion" class="ability-action-btn" style="display:none;">
+                        <span>🧪</span> Ramuan Fokus +15s (<span id="count-potion-left">0</span>)
+                    </button>
+                    <button id="btn-ability-char-special" class="ability-action-btn" style="display:none; border-color:#b388ff;">
+                        <span id="charspec-icon">✨</span> <span id="charspec-label">Skill Karakter</span> (<span id="count-charspec-left">1</span>)
+                    </button>
                 </div>
 
                 <div class="history-log-preview" id="stage-history-log">
@@ -521,29 +530,45 @@
 
                 <div id="bag-tab-tools" class="bag-tab-content" style="display: none;">
                     <div class="bag-item-list" id="bag-tools-list"></div>
-                    <!-- Mini Calculator Container -->
+                    <!-- Scientific Calculator Container -->
                     <div id="bag-calc-container" style="margin-top: 18px;">
-                        <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px;">🧮 Kalkulator Saku:</h4>
-                        <div class="mini-calc-box">
+                        <h4 style="font-size: 14px; color: var(--accent-cyan); margin-bottom: 8px; display:flex; align-items:center; gap:8px;">🧮 Kalkulator Ilmiah <span class="calc-mode-pill">DEG</span></h4>
+                        <div class="mini-calc-box sci-calc-box">
+                            <div id="calc-expr" class="calc-expr-display"></div>
                             <input type="text" id="calc-screen" class="calc-display" readonly value="0">
-                            <div class="calc-grid">
-                                <button class="calc-btn" data-c="7">7</button>
-                                <button class="calc-btn" data-c="8">8</button>
-                                <button class="calc-btn" data-c="9">9</button>
-                                <button class="calc-btn" data-c="/" style="background:#4b276b;">/</button>
-                                <button class="calc-btn" data-c="4">4</button>
-                                <button class="calc-btn" data-c="5">5</button>
-                                <button class="calc-btn" data-c="6">6</button>
-                                <button class="calc-btn" data-c="*" style="background:#4b276b;">*</button>
-                                <button class="calc-btn" data-c="1">1</button>
-                                <button class="calc-btn" data-c="2">2</button>
-                                <button class="calc-btn" data-c="3">3</button>
-                                <button class="calc-btn" data-c="-" style="background:#4b276b;">-</button>
-                                <button class="calc-btn" data-c="C" style="background:#8b1a34;">C</button>
-                                <button class="calc-btn" data-c="0">0</button>
-                                <button class="calc-btn" data-c="=" style="background:#00c853;">=</button>
-                                <button class="calc-btn" data-c="+" style="background:#4b276b;">+</button>
+                            <div class="calc-grid sci-grid">
+                                <button class="calc-btn sci-fn" data-c="sin(">sin</button>
+                                <button class="calc-btn sci-fn" data-c="cos(">cos</button>
+                                <button class="calc-btn sci-fn" data-c="tan(">tan</button>
+                                <button class="calc-btn sci-fn" data-c="√(">√</button>
+                                <button class="calc-btn sci-fn" data-c="SQ">x²</button>
+                                <button class="calc-btn sci-op" data-c="(">(</button>
+                                <button class="calc-btn sci-op" data-c=")">)</button>
+                                <button class="calc-btn sci-fn" data-c="π">π</button>
+                                <button class="calc-btn sci-op" data-c="^">^</button>
+                                <button class="calc-btn sci-clr" data-c="BS">⌫</button>
+                                <button class="calc-btn " data-c="7">7</button>
+                                <button class="calc-btn " data-c="8">8</button>
+                                <button class="calc-btn " data-c="9">9</button>
+                                <button class="calc-btn sci-op" data-c="/">÷</button>
+                                <button class="calc-btn sci-clr" data-c="C">C</button>
+                                <button class="calc-btn " data-c="4">4</button>
+                                <button class="calc-btn " data-c="5">5</button>
+                                <button class="calc-btn " data-c="6">6</button>
+                                <button class="calc-btn sci-op" data-c="*">×</button>
+                                <button class="calc-btn sci-fn" data-c="NEG">±</button>
+                                <button class="calc-btn " data-c="1">1</button>
+                                <button class="calc-btn " data-c="2">2</button>
+                                <button class="calc-btn " data-c="3">3</button>
+                                <button class="calc-btn sci-op" data-c="-">−</button>
+                                <button class="calc-btn sci-fn" data-c="Ans">Ans</button>
+                                <button class="calc-btn " data-c="0">0</button>
+                                <button class="calc-btn " data-c=".">.</button>
+                                <button class="calc-btn " data-c="00">00</button>
+                                <button class="calc-btn sci-op" data-c="+">+</button>
+                                <button class="calc-btn sci-eq" data-c="=">=</button>
                             </div>
+                            <button type="button" id="btn-calc-copy-answer" class="menu-btn primary calc-copy-btn" style="display:none;">📋 Gunakan Hasil ke Input Jawaban</button>
                         </div>
                     </div>
                 </div>
@@ -692,6 +717,11 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js"></script>
+    <script src="js/core.js"></script>
+    <script src="js/overworld.js"></script>
+    <script src="js/menus.js"></script>
+    <script src="js/stage.js"></script>
+    <script src="js/prologue.js"></script>
     <script src="js/game.js"></script>
 </body>
 </html>

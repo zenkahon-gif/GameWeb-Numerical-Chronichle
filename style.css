@@ -3103,3 +3103,17 @@ body {
         gap: 4px;
     }
 }
+/* ===== Scientific Calculator (Tahap 1) ===== */
+.mini-calc-box.sci-calc-box { width: min(100%, 360px); }
+.calc-mode-pill { font-size: 10px; font-weight: 800; padding: 2px 8px; border-radius: 999px; background: #1d384d; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }
+.calc-expr-display { min-height: 18px; text-align: right; font-family: var(--font-mono); font-size: 12px; color: var(--text-muted); padding: 0 4px 4px; }
+.calc-grid.sci-grid { grid-template-columns: repeat(5, 1fr); }
+.calc-btn.sci-fn { background: #26345f; color: var(--accent-cyan); font-size: 13px; }
+.calc-btn.sci-op { background: #4b276b; }
+.calc-btn.sci-eq { background: #00c853; color: #04210f; }
+.calc-btn.sci-clr { background: #8b1a34; }
+.calc-btn.sci-fn:hover, .calc-btn.sci-op:hover, .calc-btn.sci-clr:hover { filter: brightness(1.25); }
+.calc-copy-btn { width: 100%; margin-top: 10px; font-size: 13px; padding: 10px; }
+.calc-copy-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ability-action-btn.sync-active { border-color: var(--accent-green); box-shadow: 0 0 10px rgba(0, 230, 118, 0.4); }
+.shield-badge { margin-left: 8px; filter: drop-shadow(0 0 4px #4fc3f7); }
