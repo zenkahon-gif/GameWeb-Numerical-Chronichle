@@ -270,18 +270,18 @@
     // -------------------------------------------------------------
     const NPC_SPOTS = {
         alya: {
-            x: 1380,
-            y: 440,
+            x: 1424,
+            y: 444,
             defaultFacing: 'down',
             area: 'Taman Belajar Timur Laut',
             lines: [
-                'Halo! Aku sedang menyusun catatan pola deret dan kalkulus di dekat Papan Pengumuman.',
+                'Halo! Aku sedang menyusun catatan pola deret dan kalkulus di depan Papan Misi.',
                 'Tips cepat: gunakan Kalkulator Ilmiah di Tas (TAB) jika kamu menemui sudut trigonometri di jalur Fisika.',
-                'Kudengar sebentar lagi Papan Pengumuman di belakangku akan dipenuhi Misi Harian Akademi!'
+                'Kudengar sebentar lagi Papan Misi di belakangku akan dipenuhi Misi Harian Akademi!'
             ]
         },
         ren: {
-            x: 1360,
+            x: 1424,
             y: 980,
             defaultFacing: 'left',
             area: 'Taman Kristal Tenggara',
@@ -292,9 +292,9 @@
             ]
         },
         kanna: {
-            x: 620,
-            y: 940,
-            defaultFacing: 'right',
+            x: 576,
+            y: 928,
+            defaultFacing: 'down',
             area: 'Taman Bunga Barat Daya',
             lines: [
                 'Hai hai! Bunga-bunga di sisi Pasar hari ini cerah banget, pertanda hoki besar!',
@@ -303,8 +303,8 @@
             ]
         },
         daisuke: {
-            x: 640,
-            y: 440,
+            x: 560,
+            y: 448,
             defaultFacing: 'down',
             area: 'Jembatan Kolam Barat Laut',
             lines: [
@@ -314,9 +314,9 @@
             ]
         },
         elena: {
-            x: 1220,
-            y: 630,
-            defaultFacing: 'left',
+            x: 1232,
+            y: 696,
+            defaultFacing: 'down',
             area: 'Beranda Perpustakaan Timur',
             lines: [
                 'Selamat datang di pusat kota Numeria. Sudah membaca buku Fisika CLO 1 di Perpustakaan Agung?',
@@ -477,8 +477,13 @@
         trailSpawnTimer: 0,
         lamps: [],
         worldProps: [],
-        pondRect: { x: 430, y: 260, w: 260, h: 150 },
-        plazaCenter: { x: 1000, y: 700 },
+        pondRect: { x: 416, y: 256, w: 288, h: 160 },
+        bridgeRect: { x: 512, y: 248, w: 96, h: 176 },
+        studyTerrace: { x: 1312, y: 320, w: 224, h: 160 },
+        flowerGarden: { x: 416, y: 992, w: 288, h: 160 },
+        crystalTerrace: { x: 1312, y: 928, w: 224, h: 160 },
+        roadRects: [],
+        plazaCenter: { x: 1008, y: 720 },
 
         keys: {},
 
@@ -1363,20 +1368,20 @@
                         PixelArt.rect(ctx, 17, tY + 2, 3, 3, pal.A);
                     }
 
-                    // Side Head & Profile Face
-                    PixelArt.rect(ctx, 10, 7 + headY, 11, 10, pal.S);
-                    PixelArt.rect(ctx, 21, 13 + headY, 2, 2, pal.S); // profile nose
-                    PixelArt.rect(ctx, 11, 16 + headY, 9, 1, pal.N);
+                    // Side Head & Smooth Chibi Profile Face (no protruding beak)
+                    PixelArt.rect(ctx, 10, 7 + headY, 11, 9, pal.S);
+                    PixelArt.rect(ctx, 11, 16 + headY, 9, 1, pal.S);
+                    PixelArt.rect(ctx, 12, 17 + headY, 7, 1, pal.N);
                     PixelArt.rect(ctx, 16, 14 + headY, 2, 1, pal.K);
                     // Side 3x3 Eye
-                    PixelArt.rect(ctx, 18, 11 + headY, 3, 1, pal.O);
-                    PixelArt.rect(ctx, 18, 12 + headY, 3, 2, pal.E);
-                    PixelArt.rect(ctx, 19, 12 + headY, 1, 1, pal.O);
-                    PixelArt.rect(ctx, 18, 12 + headY, 1, 1, pal.W);
+                    PixelArt.rect(ctx, 17, 11 + headY, 3, 1, pal.O);
+                    PixelArt.rect(ctx, 17, 12 + headY, 3, 2, pal.E);
+                    PixelArt.rect(ctx, 18, 12 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 17, 12 + headY, 1, 1, pal.W);
 
                     if (charId === 'elena') {
-                        PixelArt.rect(ctx, 16, 10 + headY, 5, 1, '#3c445c');
-                        PixelArt.rect(ctx, 16, 14 + headY, 5, 1, '#3c445c');
+                        PixelArt.rect(ctx, 16, 10 + headY, 4, 1, '#3c445c');
+                        PixelArt.rect(ctx, 16, 14 + headY, 4, 1, '#3c445c');
                         PixelArt.rect(ctx, 15, 11 + headY, 2, 1, '#3c445c');
                     }
 
@@ -1641,10 +1646,8 @@
         },
 
         layoutDistricts() {
-            const w = this.worldWidth;
-            const h = this.worldHeight;
-            const cx = Math.round(w / 2);
-            const cy = Math.round(h / 2);
+            const cx = 1008;
+            const cy = 720;
             this.plazaCenter = { x: cx, y: cy };
 
             const gate = this.districts.find(d => d.id === 'stage_gate');
@@ -1652,10 +1655,10 @@
             const market = this.districts.find(d => d.id === 'market');
             const library = this.districts.find(d => d.id === 'library');
 
-            if (gate) { gate.x = cx; gate.y = 230; gate.radius = 74; }
-            if (altar) { altar.x = cx; altar.y = h - 250; altar.radius = 74; }
-            if (market) { market.x = 340; market.y = cy; market.radius = 74; }
-            if (library) { library.x = w - 340; library.y = cy; library.radius = 74; }
+            if (gate) { gate.x = cx; gate.y = 224; gate.radius = 74; }
+            if (altar) { altar.x = cx; altar.y = 1120; altar.radius = 74; }
+            if (market) { market.x = 336; market.y = cy; market.radius = 74; }
+            if (library) { library.x = 1680; library.y = cy; library.radius = 74; }
         },
 
         buildTilemap() {
@@ -1666,8 +1669,8 @@
             const s = this.sprites;
             const { canvas, ctx } = PixelArt.makeCanvas(w, h);
             const tileSize = 32;
-            const cx = this.plazaCenter.x;
-            const cy = this.plazaCenter.y;
+            const cx = this.plazaCenter.x; // 1008
+            const cy = this.plazaCenter.y; // 720
 
             // 1. Grass meadow grid across 2000x1400 world
             for (let ty = 0; ty < h; ty += tileSize) {
@@ -1677,126 +1680,119 @@
                 }
             }
 
-            // 2. Main Cobblestone Roads connecting 4 districts + Scenic Quadrant Paths
-            const gate = this.districts.find(d => d.id === 'stage_gate');
-            const altar = this.districts.find(d => d.id === 'altar');
-            const market = this.districts.find(d => d.id === 'market');
-            const library = this.districts.find(d => d.id === 'library');
+            // 2. Exact 32px-Grid Cobblestone Roads (Pass 1: borders, Pass 2: seamless tiles!)
+            this.roadRects = [
+                { x: 320, y: 672, w: 1376, h: 96 },   // Main East-West Avenue (3 tiles tall)
+                { x: 960, y: 224, w: 96, h: 896 },    // Main North-South Avenue (3 tiles wide)
+                { x: 512, y: 416, w: 448, h: 64 },    // NW Pond Bridge Walkway (flush with bridge x=512..608)
+                { x: 1056, y: 416, w: 256, h: 64 },   // NE Study Terrace Walkway (meets x=1312)
+                { x: 512, y: 896, w: 448, h: 64 },    // SW Flower Garden Walkway (clear of fence y=976)
+                { x: 1056, y: 928, w: 256, h: 64 }    // SE Crystal Terrace Walkway (meets x=1312)
+            ];
 
-            const drawPathStrip = (x1, y1, x2, y2) => {
-                const startX = Math.floor(Math.min(x1, x2) / tileSize) * tileSize;
-                const endX = Math.ceil(Math.max(x1, x2) / tileSize) * tileSize;
-                const startY = Math.floor(Math.min(y1, y2) / tileSize) * tileSize;
-                const endY = Math.ceil(Math.max(y1, y2) / tileSize) * tileSize;
-
-                PixelArt.rect(ctx, startX - 4, startY - 4, endX - startX + 8, endY - startY + 8, '#3d3932');
-                for (let py = startY; py < endY; py += tileSize) {
-                    for (let px = startX; px < endX; px += tileSize) {
+            // Pass 1: unified dark stone border behind all roads so T-junctions have zero seam
+            this.roadRects.forEach(r => {
+                PixelArt.rect(ctx, r.x - 4, r.y - 4, r.w + 8, r.h + 8, '#3d3932');
+            });
+            // Pass 2: cobblestone tiles snapped cleanly to 32px grid
+            this.roadRects.forEach(r => {
+                for (let py = r.y; py < r.y + r.h; py += tileSize) {
+                    for (let px = r.x; px < r.x + r.w; px += tileSize) {
                         const pv = ((px / tileSize) + (py / tileSize)) & 1;
                         ctx.drawImage(s.path[pv], px, py, tileSize, tileSize);
                     }
                 }
-            };
+            });
 
-            // Main cross roads
-            drawPathStrip(market.x, cy - 42, library.x, cy + 42);
-            drawPathStrip(cx - 42, gate.y, cx + 42, altar.y);
-            // Scenic side walkways to the 4 park quadrants
-            drawPathStrip(560, 410, cx - 42, 460); // NW pond walkway
-            drawPathStrip(cx + 42, 410, 1440, 460); // NE study garden walkway
-            drawPathStrip(560, 920, cx - 42, 970); // SW flower garden walkway
-            drawPathStrip(cx + 42, 940, 1440, 990); // SE crystal monument walkway
-
-            // 3. Stone clearing pads under each building
+            // 3. Exact 32px-Grid Stone Pads under each building (6x5 tiles = 192x160)
+            const districtPads = [];
             this.districts.forEach(d => {
                 const padW = 192;
-                const padH = 152;
-                const px0 = Math.round(d.x - padW / 2);
-                const py0 = Math.round(d.y - padH / 2 + 12);
+                const padH = 160;
+                const px0 = Math.round((d.x - padW / 2) / tileSize) * tileSize;
+                const py0 = Math.round((d.y - padH / 2 + 16) / tileSize) * tileSize;
+                districtPads.push({ x: px0, y: py0, w: padW, h: padH });
                 PixelArt.rect(ctx, px0 - 4, py0 - 4, padW + 8, padH + 8, '#3f4756');
                 for (let py = py0; py < py0 + padH; py += tileSize) {
                     for (let px = px0; px < px0 + padW; px += tileSize) {
-                        const clipW = Math.min(tileSize, px0 + padW - px);
-                        const clipH = Math.min(tileSize, py0 + padH - py);
-                        ctx.drawImage(s.path[0], 0, 0, 16, 16, px, py, clipW, clipH);
+                        ctx.drawImage(s.path[0], px, py, tileSize, tileSize);
                     }
                 }
             });
 
-            // 4. Grand Central Plaza Terrace (288x288)
-            const plazaW = 288;
-            const plazaH = 288;
-            const plX = Math.round(cx - plazaW / 2);
-            const plY = Math.round(cy - plazaH / 2);
-            PixelArt.rect(ctx, plX - 6, plY - 6, plazaW + 12, plazaH + 12, '#3b4354');
-            for (let py = plY; py < plY + plazaH; py += tileSize) {
-                for (let px = plX; px < plX + plazaW; px += tileSize) {
-                    ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
+            // Helper for exact 32px-grid plaza terraces (zero tile overflow!)
+            const drawGridTerrace = (rect, borderColor) => {
+                PixelArt.rect(ctx, rect.x - 4, rect.y - 4, rect.w + 8, rect.h + 8, borderColor);
+                for (let py = rect.y; py < rect.y + rect.h; py += tileSize) {
+                    for (let px = rect.x; px < rect.x + rect.w; px += tileSize) {
+                        ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
+                    }
                 }
-            }
+            };
 
-            // 4B. Northwest Serene Pond + Wooden Bridge + Lily Pads
-            const pond = this.pondRect;
+            // 4. Grand Central Plaza Terrace (9x9 tiles = 288x288 at x=864, y=576)
+            const centralPlaza = { x: 864, y: 576, w: 288, h: 288 };
+            drawGridTerrace(centralPlaza, '#3b4354');
+
+            // 4B. Northwest Serene Pond + Exact-Aligned Wooden Bridge + Lily Pads
+            const pond = this.pondRect; // { x: 416, y: 256, w: 288, h: 160 }
+            const bridge = this.bridgeRect; // { x: 512, y: 248, w: 96, h: 176 }
             PixelArt.rect(ctx, pond.x - 10, pond.y - 10, pond.w + 20, pond.h + 20, '#3d7843');
             PixelArt.rect(ctx, pond.x - 6, pond.y - 6, pond.w + 12, pond.h + 12, '#7d7463');
             PixelArt.rect(ctx, pond.x, pond.y, pond.w, pond.h, '#1a7594');
             PixelArt.rect(ctx, pond.x + 8, pond.y + 8, pond.w - 16, pond.h - 16, '#249ec2');
             PixelArt.rect(ctx, pond.x + 18, pond.y + 16, pond.w - 36, pond.h - 32, '#2fb7db');
             // Lily pads
-            [[pond.x + 36, pond.y + 34], [pond.x + 68, pond.y + 98], [pond.x + 205, pond.y + 40], [pond.x + 190, pond.y + 106]].forEach(([lx, ly]) => {
+            [[pond.x + 30, pond.y + 34], [pond.x + 54, pond.y + 106], [pond.x + 226, pond.y + 36], [pond.x + 216, pond.y + 110]].forEach(([lx, ly]) => {
                 PixelArt.rect(ctx, lx, ly, 16, 12, '#2d7a40');
                 PixelArt.rect(ctx, lx + 2, ly + 2, 12, 8, '#47a154');
                 PixelArt.rect(ctx, lx + 10, ly + 4, 4, 2, '#1a7594');
-                PixelArt.rect(ctx, lx + 5, ly + 3, 4, 4, '#ff85b3'); // lotus blossom
+                PixelArt.rect(ctx, lx + 5, ly + 3, 4, 4, '#ff85b3');
             });
-            // Wooden bridge crossing pond center
-            const brX = pond.x + Math.floor(pond.w / 2) - 34;
-            PixelArt.rect(ctx, brX - 4, pond.y - 8, 76, pond.h + 16, '#4d301c');
-            for (let by = pond.y - 4; by < pond.y + pond.h + 4; by += 12) {
-                PixelArt.rect(ctx, brX, by, 68, 10, '#9c663d');
-                PixelArt.rect(ctx, brX, by, 68, 2, '#bd8355');
+            // Wooden bridge flush with NW walkway (x=512..608, y=248..424)
+            PixelArt.rect(ctx, bridge.x, bridge.y, bridge.w, bridge.h, '#4d301c');
+            for (let by = bridge.y + 4; by < bridge.y + bridge.h - 4; by += 12) {
+                PixelArt.rect(ctx, bridge.x + 6, by, bridge.w - 12, 10, '#9c663d');
+                PixelArt.rect(ctx, bridge.x + 6, by, bridge.w - 12, 2, '#bd8355');
             }
-            // Bridge side rails
-            PixelArt.rect(ctx, brX - 4, pond.y - 8, 6, pond.h + 16, '#6e472b');
-            PixelArt.rect(ctx, brX + 66, pond.y - 8, 6, pond.h + 16, '#6e472b');
+            PixelArt.rect(ctx, bridge.x, bridge.y, 6, bridge.h, '#6e472b');
+            PixelArt.rect(ctx, bridge.x + bridge.w - 6, bridge.y, 6, bridge.h, '#6e472b');
 
-            // 4C. Northeast Study Terrace (under Notice Board)
-            PixelArt.rect(ctx, 1320, 320, 210, 120, '#3b4354');
-            for (let py = 324; py < 436; py += tileSize) {
-                for (let px = 1324; px < 1524; px += tileSize) {
-                    ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
-                }
-            }
+            // 4C. Northeast Study Terrace (7x5 tiles = 224x160, exact 32px grid!)
+            drawGridTerrace(this.studyTerrace, '#3b4354');
 
-            // 4D. Southwest Flower Garden Border Fences
-            for (let fx = 420; fx <= 644; fx += 32) {
-                ctx.drawImage(s.fenceH, fx, 980, 32, 20);
-                ctx.drawImage(s.fenceH, fx, 1130, 32, 20);
+            // 4D. Southwest Flower Garden (cleanly separated from SW walkway y=896..960!)
+            const fg = this.flowerGarden; // { x: 416, y: 992, w: 288, h: 160 }
+            for (let fx = fg.x; fx < fg.x + fg.w; fx += 32) {
+                ctx.drawImage(s.fenceH, fx, fg.y - 16, 32, 20);
+                ctx.drawImage(s.fenceH, fx, fg.y + fg.h, 32, 20);
             }
-            for (let fgy = 1015; fgy <= 1105; fgy += 28) {
-                for (let fgx = 440; fgx <= 640; fgx += 28) {
-                    const fi = ((fgx + fgy) >> 4) % s.flowers.length;
+            for (let fgy = fg.y + 14; fgy <= fg.y + fg.h - 22; fgy += 32) {
+                for (let fgx = fg.x + 14; fgx <= fg.x + fg.w - 22; fgx += 32) {
+                    const fi = ((fgx + fgy) >> 5) % s.flowers.length;
                     ctx.drawImage(s.flowers[fi], fgx, fgy, 18, 18);
                 }
             }
 
-            // 4E. Southeast Crystal Garden Pad
-            PixelArt.rect(ctx, 1330, 960, 200, 150, '#3a3254');
-            for (let py = 964; py < 1104; py += tileSize) {
-                for (let px = 1334; px < 1526; px += tileSize) {
-                    ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
-                }
-            }
+            // 4E. Southeast Crystal Terrace (7x5 tiles = 224x160, exact 32px grid!)
+            drawGridTerrace(this.crystalTerrace, '#3a3254');
 
-            // Helper to avoid placing random trees/flowers on roads, pond, pads, or buildings
-            const isClear = (x, y, margin = 56) => {
-                if (Math.abs(x - cx) < 84 && y >= gate.y - 40 && y <= altar.y + 40) return false;
-                if (Math.abs(y - cy) < 84 && x >= market.x - 40 && x <= library.x + 40) return false;
-                if (Math.hypot(x - cx, y - cy) < 195) return false;
-                if (x >= pond.x - 45 && x <= pond.x + pond.w + 45 && y >= pond.y - 45 && y <= pond.y + pond.h + 45) return false;
-                if (x >= 1290 && x <= 1560 && y >= 290 && y <= 490) return false;
-                if (x >= 390 && x <= 700 && y >= 900 && y <= 1170) return false;
-                if (x >= 1300 && x <= 1560 && y >= 920 && y <= 1140) return false;
+            // Strict clearance helper: NO trees, bushes, or flowers on ANY road, pad, terrace, pond, or garden!
+            const inRect = (x, y, r, pad) => (
+                x >= r.x - pad && x <= r.x + r.w + pad && y >= r.y - pad && y <= r.y + r.h + pad
+            );
+            const isClear = (x, y, margin = 36) => {
+                for (const r of this.roadRects) {
+                    if (inRect(x, y, r, margin)) return false;
+                }
+                for (const p of districtPads) {
+                    if (inRect(x, y, p, margin)) return false;
+                }
+                if (inRect(x, y, centralPlaza, margin)) return false;
+                if (inRect(x, y, pond, margin + 12)) return false;
+                if (inRect(x, y, this.studyTerrace, margin + 8)) return false;
+                if (inRect(x, y, fg, margin + 24)) return false;
+                if (inRect(x, y, this.crystalTerrace, margin + 8)) return false;
                 for (const d of this.districts) {
                     if (Math.hypot(x - d.x, y - d.y) < d.radius + margin) return false;
                 }
@@ -1805,28 +1801,28 @@
 
             // 5. Lush Forest Perimeter around 2000x1400 world
             for (let tx = 16; tx < w - 56; tx += 54) {
-                if (isClear(tx + 24, 34, 42)) ctx.drawImage(s.tree, tx, 6, 48, 60);
-                if (isClear(tx + 24, h - 50, 42)) ctx.drawImage(s.tree, tx, h - 72, 48, 60);
+                if (isClear(tx + 24, 34, 28)) ctx.drawImage(s.tree, tx, 6, 48, 60);
+                if (isClear(tx + 24, h - 50, 28)) ctx.drawImage(s.tree, tx, h - 72, 48, 60);
             }
             for (let ty = 64; ty < h - 90; ty += 60) {
-                if (isClear(34, ty + 30, 42)) ctx.drawImage(s.tree, 8, ty, 48, 60);
-                if (isClear(w - 34, ty + 30, 42)) ctx.drawImage(s.tree, w - 56, ty, 48, 60);
+                if (isClear(34, ty + 30, 28)) ctx.drawImage(s.tree, 8, ty, 48, 60);
+                if (isClear(w - 34, ty + 30, 28)) ctx.drawImage(s.tree, w - 56, ty, 48, 60);
             }
-            // Extra decorative park trees in open grass areas
+            // Extra decorative park trees strictly in open grass areas
             const parkTrees = [
-                [210, 220], [280, 310], [820, 220], [1180, 220], [1740, 230], [1690, 360],
-                [210, 1060], [290, 1180], [810, 1140], [1190, 1140], [1720, 1080], [1680, 1190],
-                [760, 500], [1220, 490], [770, 880], [1210, 870]
+                [200, 210], [270, 320], [800, 220], [1180, 220], [1740, 220], [1680, 360],
+                [200, 1050], [280, 1180], [800, 1120], [1190, 1120], [1720, 1060], [1660, 1190],
+                [760, 520], [1220, 520], [770, 810], [1220, 810]
             ];
             parkTrees.forEach(([tx, ty]) => {
                 if (isClear(tx + 24, ty + 30, 28)) ctx.drawImage(s.tree, tx, ty, 48, 60);
             });
 
-            // 6. Decorative Bushes & Flowers across the 4 grass quadrants
+            // 6. Decorative Bushes & Flowers strictly in open grass quadrants
             for (let i = 0; i < 120; i++) {
                 const fx = ((i * 227 + 83) % (w - 160)) + 80;
                 const fy = ((i * 293 + 71) % (h - 160)) + 80;
-                if (!isClear(fx, fy, 32)) continue;
+                if (!isClear(fx, fy, 26)) continue;
                 if (i % 4 === 0) {
                     ctx.drawImage(s.bush, Math.floor(fx - 12), Math.floor(fy - 10), 24, 20);
                 } else {
@@ -1834,32 +1830,32 @@
                 }
             }
 
-            // 7. Pixel Lampposts around Plaza & Main Avenues
+            // 7. Pixel Lampposts placed cleanly beside plaza, avenues & terraces (never inside roads!)
             this.lamps = [];
             const lampPositions = [
-                [cx - 154, cy - 150], [cx + 154, cy - 150],
-                [cx - 154, cy + 148], [cx + 154, cy + 148],
-                [cx - 72, 390], [cx + 72, 390],
-                [cx - 72, 990], [cx + 72, 990],
-                [560, cy - 68], [1440, cy - 68],
-                [1310, 390], [1540, 390],
-                [1320, 1030], [1540, 1030]
+                [848, 568], [1168, 568],
+                [848, 876], [1168, 876],
+                [944, 396], [1072, 396],
+                [944, 1012], [1072, 1012],
+                [560, 656], [1440, 656],
+                [1296, 396], [1552, 396],
+                [1296, 1012], [1552, 1012]
             ];
             lampPositions.forEach(([lx, ly]) => {
                 ctx.drawImage(s.lamp, Math.floor(lx - 10), Math.floor(ly - 44), 20, 48);
                 this.lamps.push({ x: lx, y: ly - 36 });
             });
 
-            // 8. Y-Sorted Interactive/Scenic World Props (benches, notice board, crystal pillars)
+            // 8. Y-Sorted Scenic World Props aligned cleanly to terraces
             this.worldProps = [
-                { type: 'bench', x: cx - 105, y: cy - 110, w: 48, h: 28 },
-                { type: 'bench', x: cx + 105, y: cy - 110, w: 48, h: 28 },
-                { type: 'bench', x: cx - 105, y: cy + 115, w: 48, h: 28 },
-                { type: 'bench', x: cx + 105, y: cy + 115, w: 48, h: 28 },
-                { type: 'bench', x: 745, y: 365, w: 48, h: 28 },
-                { type: 'noticeBoard', x: 1425, y: 355, w: 70, h: 70, label: 'Papan Misi' },
-                { type: 'crystalPillar', x: 1380, y: 1035, w: 40, h: 64 },
-                { type: 'crystalPillar', x: 1480, y: 1035, w: 40, h: 64 }
+                { type: 'bench', x: cx - 96, y: cy - 104, w: 48, h: 28 },
+                { type: 'bench', x: cx + 96, y: cy - 104, w: 48, h: 28 },
+                { type: 'bench', x: cx - 96, y: cy + 104, w: 48, h: 28 },
+                { type: 'bench', x: cx + 96, y: cy + 104, w: 48, h: 28 },
+                { type: 'bench', x: 752, y: 388, w: 48, h: 28 },
+                { type: 'noticeBoard', x: 1424, y: 368, w: 70, h: 70, label: 'Papan Misi' },
+                { type: 'crystalPillar', x: 1376, y: 1024, w: 40, h: 64 },
+                { type: 'crystalPillar', x: 1472, y: 1024, w: 40, h: 64 }
             ];
 
             this.mapCanvas = canvas;
@@ -2204,20 +2200,24 @@
         },
 
         drawMinimap(ctx, viewW, viewH, npcs, tick) {
-            const mmW = 170;
-            const mmH = Math.round(mmW * (this.worldHeight / this.worldWidth)); // 119
+            const mmW = 190;
+            const mmH = Math.round(mmW * (this.worldHeight / this.worldWidth)); // 133
             const mmX = viewW - mmW - 14;
             const mmY = viewH - mmH - 14;
             this.minimapRect = { x: mmX, y: mmY, w: mmW, h: mmH };
 
             const sx = mmW / this.worldWidth;
             const sy = mmH / this.worldHeight;
+            const rx = v => mmX + Math.round(v * sx);
+            const ry = v => mmY + Math.round(v * sy);
+            const rw = v => Math.max(2, Math.round(v * sx));
+            const rh = v => Math.max(2, Math.round(v * sy));
 
             ctx.save();
             // Frame backdrop
-            ctx.fillStyle = 'rgba(10, 14, 26, 0.86)';
+            ctx.fillStyle = 'rgba(10, 14, 26, 0.88)';
             ctx.fillRect(mmX - 3, mmY - 18, mmW + 6, mmH + 21);
-            ctx.strokeStyle = 'rgba(79, 195, 247, 0.7)';
+            ctx.strokeStyle = 'rgba(79, 195, 247, 0.72)';
             ctx.lineWidth = 1.5;
             ctx.strokeRect(mmX - 3, mmY - 18, mmW + 6, mmH + 21);
 
@@ -2228,56 +2228,97 @@
             ctx.textBaseline = 'middle';
             ctx.fillText('🗺️ PETA NUMERIA', mmX + 2, mmY - 9);
 
-            // Base grass fill
-            ctx.fillStyle = '#2d5c36';
+            // Base grass fill + forest border tint
+            ctx.fillStyle = '#244a2c';
             ctx.fillRect(mmX, mmY, mmW, mmH);
+            ctx.fillStyle = '#33693d';
+            ctx.fillRect(mmX + 5, mmY + 5, mmW - 10, mmH - 10);
 
-            // Roads & Plaza
-            ctx.fillStyle = '#8f8878';
-            ctx.fillRect(mmX + Math.round(340 * sx), mmY + Math.round((this.plazaCenter.y - 42) * sy), Math.round(1320 * sx), Math.max(4, Math.round(84 * sy)));
-            ctx.fillRect(mmX + Math.round((this.plazaCenter.x - 42) * sx), mmY + Math.round(230 * sy), Math.max(4, Math.round(84 * sx)), Math.round(920 * sy));
+            // All Roads (Main avenues + all 4 scenic branch walkways — 100% synced!)
+            ctx.fillStyle = '#9c9482';
+            this.roadRects.forEach(r => {
+                ctx.fillRect(rx(r.x), ry(r.y), rw(r.w), rh(r.h));
+            });
+
+            // Central Plaza + Fountain dot
             ctx.fillStyle = '#9aa5b4';
-            ctx.fillRect(mmX + Math.round((this.plazaCenter.x - 144) * sx), mmY + Math.round((this.plazaCenter.y - 144) * sy), Math.round(288 * sx), Math.round(288 * sy));
+            ctx.fillRect(rx(864), ry(576), rw(288), rh(288));
+            ctx.fillStyle = '#38d2f0';
+            ctx.fillRect(rx(980), ry(692), rw(56), rh(56));
 
-            // Pond
+            // NW Pond + Wooden Bridge
             const p = this.pondRect;
             ctx.fillStyle = '#249ec2';
-            ctx.fillRect(mmX + Math.round(p.x * sx), mmY + Math.round(p.y * sy), Math.round(p.w * sx), Math.round(p.h * sy));
+            ctx.fillRect(rx(p.x), ry(p.y), rw(p.w), rh(p.h));
+            const br = this.bridgeRect;
+            ctx.fillStyle = '#b37a4c';
+            ctx.fillRect(rx(br.x), ry(br.y), rw(br.w), rh(br.h));
 
-            // 4 Districts
+            // NE Study Terrace + Notice Board marker
+            const st = this.studyTerrace;
+            ctx.fillStyle = '#8d99ad';
+            ctx.fillRect(rx(st.x), ry(st.y), rw(st.w), rh(st.h));
+            ctx.fillStyle = '#ffd152';
+            ctx.fillRect(rx(1400), ry(350), 5, 4);
+
+            // SW Flower Garden (colorful meadow dots)
+            const fg = this.flowerGarden;
+            ctx.fillStyle = '#3b7d47';
+            ctx.fillRect(rx(fg.x), ry(fg.y), rw(fg.w), rh(fg.h));
+            ctx.strokeStyle = '#8a5b38';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(rx(fg.x), ry(fg.y), rw(fg.w), rh(fg.h));
+            ['#ff7eb6', '#ffd152', '#4fc3f7', '#ff5964'].forEach((col, i) => {
+                ctx.fillStyle = col;
+                ctx.fillRect(rx(fg.x + 48 + i * 62), ry(fg.y + 45 + (i % 2) * 55), 3, 3);
+            });
+
+            // SE Crystal Terrace + Crystal Pillar dots
+            const ct = this.crystalTerrace;
+            ctx.fillStyle = '#6c638c';
+            ctx.fillRect(rx(ct.x), ry(ct.y), rw(ct.w), rh(ct.h));
+            ctx.fillStyle = '#d1a3ff';
+            ctx.fillRect(rx(1366), ry(1010), 4, 4);
+            ctx.fillRect(rx(1462), ry(1010), 4, 4);
+
+            // 4 Districts with crisp letter badges
+            const distTags = { stage_gate: 'U', market: 'T', library: 'P', altar: 'A' };
             this.districts.forEach(d => {
-                const dx = mmX + Math.round(d.x * sx);
-                const dy = mmY + Math.round(d.y * sy);
+                const dx = rx(d.x);
+                const dy = ry(d.y);
                 ctx.fillStyle = d.color;
-                ctx.fillRect(dx - 4, dy - 4, 8, 8);
+                ctx.fillRect(dx - 5, dy - 5, 10, 10);
                 ctx.strokeStyle = '#ffffff';
                 ctx.lineWidth = 1;
-                ctx.strokeRect(dx - 4, dy - 4, 8, 8);
+                ctx.strokeRect(dx - 5, dy - 5, 10, 10);
+                ctx.font = 'bold 8px Consolas, "Courier New", monospace';
+                ctx.fillStyle = '#090c14';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                ctx.fillText(distTags[d.id] || '•', dx, dy + 0.5);
             });
 
             // 4 Town NPCs
             npcs.forEach(npc => {
-                const nx = mmX + Math.round(npc.x * sx);
-                const ny = mmY + Math.round(npc.y * sy);
+                const nx = rx(npc.x);
+                const ny = ry(npc.y);
                 ctx.fillStyle = npc.char.color || '#ffd152';
                 ctx.beginPath();
                 ctx.arc(nx, ny, 3, 0, Math.PI * 2);
                 ctx.fill();
+                ctx.strokeStyle = '#14111f';
+                ctx.lineWidth = 0.8;
+                ctx.stroke();
             });
 
             // Camera viewport rectangle
-            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.42)';
             ctx.lineWidth = 1;
-            ctx.strokeRect(
-                mmX + Math.round(this.camera.x * sx),
-                mmY + Math.round(this.camera.y * sy),
-                Math.round(viewW * sx),
-                Math.round(viewH * sy)
-            );
+            ctx.strokeRect(rx(this.camera.x), ry(this.camera.y), rw(viewW), rh(viewH));
 
             // Pulsing Player dot
-            const plX = mmX + Math.round(this.player.x * sx);
-            const plY = mmY + Math.round(this.player.y * sy);
+            const plX = rx(this.player.x);
+            const plY = ry(this.player.y);
             ctx.fillStyle = (tick % 2 === 0) ? '#ffffff' : '#00e5ff';
             ctx.beginPath();
             ctx.arc(plX, plY, 4, 0, Math.PI * 2);
