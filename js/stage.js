@@ -1,4 +1,4 @@
-(function() {
+(function () {
     'use strict';
     const Numeria = window.Numeria;
     const { AudioEngine, playerState, createDefaultState, loadSave, saveGame, getPhysicsBooks, getPhysicsStages, getAllBooks, escapeHtml, ensureFreePhysicsBooksInBag, showScreen, openModal, closeModal, getActiveCharacter, renderCharacterPortrait, updateHUD, isPrime, SPRITE_SIGNATURE_CAPTIONS } = Numeria;
@@ -1010,47 +1010,63 @@
             const r = (a, b) => this.rand(a, b);
             if (kind === 'hilo') {
                 const max = 30;
-                return { guardian: '👾', target: r(1, max), min: 1, max, meta: { type: 'hilo' },
-                    text: `"Aku memikirkan angka antara 1 dan ${max}. Tebaklah angkaku!"` };
+                return {
+                    guardian: '👾', target: r(1, max), min: 1, max, meta: { type: 'hilo' },
+                    text: `"Aku memikirkan angka antara 1 dan ${max}. Tebaklah angkaku!"`
+                };
             }
             if (kind === 'algebra') {
                 const x = r(1, 20), a = r(2, 5), b = r(3, 17), c = a * x + b;
-                return { guardian: '🗿', target: x, min: 1, max: 25, meta: { type: 'algebra', a, b, c },
-                    text: `Pecahkan nilai X: "${a}x + ${b} = ${c}". Berapakah nilai x?` };
+                return {
+                    guardian: '🗿', target: x, min: 1, max: 25, meta: { type: 'algebra', a, b, c },
+                    text: `Pecahkan nilai X: "${a}x + ${b} = ${c}". Berapakah nilai x?`
+                };
             }
             if (kind === 'arith') {
                 const s = r(2, 9), d = r(2, 6);
                 const seq = [s, s + d, s + 2 * d, s + 3 * d];
-                return { guardian: '🦊', target: s + 4 * d, min: 1, max: 100, meta: { type: 'pattern', rule: 'aritmetika', seq, d },
-                    text: `Lengkapi barisan aritmetika ini: "${seq.join(', ')}, ?"` };
+                return {
+                    guardian: '🦊', target: s + 4 * d, min: 1, max: 100, meta: { type: 'pattern', rule: 'aritmetika', seq, d },
+                    text: `Lengkapi barisan aritmetika ini: "${seq.join(', ')}, ?"`
+                };
             }
             if (kind === 'geom') {
                 const s = r(1, 3), q = r(2, 3);
                 const seq = [s, s * q, s * q * q, s * q * q * q];
-                return { guardian: '🦊', target: s * Math.pow(q, 4), min: 1, max: 300, meta: { type: 'pattern', rule: 'geometri', seq, r: q },
-                    text: `Lengkapi barisan geometri ini: "${seq.join(', ')}, ?"` };
+                return {
+                    guardian: '🦊', target: s * Math.pow(q, 4), min: 1, max: 300, meta: { type: 'pattern', rule: 'geometri', seq, r: q },
+                    text: `Lengkapi barisan geometri ini: "${seq.join(', ')}, ?"`
+                };
             }
             if (kind === 'fib') {
                 const fib = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
                 const i = r(0, 3);
                 const seq = fib.slice(i, i + 4);
-                return { guardian: '🦊', target: fib[i + 4], min: 1, max: 100, meta: { type: 'pattern', rule: 'fibonacci', seq },
-                    text: `Lengkapi barisan deret ini: "${seq.join(', ')}, ?"` };
+                return {
+                    guardian: '🦊', target: fib[i + 4], min: 1, max: 100, meta: { type: 'pattern', rule: 'fibonacci', seq },
+                    text: `Lengkapi barisan deret ini: "${seq.join(', ')}, ?"`
+                };
             }
             if (kind === 'calc2') {
                 const a = r(1, 4), b = r(1, 9), n = r(2, 6);
-                return { guardian: '🐉', target: 2 * a * n + b, min: 1, max: 100, meta: { type: 'calculus', variant: 2, a, b, n },
-                    text: `Jika f(x) = ${a === 1 ? '' : a}x² + ${b}x, hitung nilai turunan f'(${n})!` };
+                return {
+                    guardian: '🐉', target: 2 * a * n + b, min: 1, max: 100, meta: { type: 'calculus', variant: 2, a, b, n },
+                    text: `Jika f(x) = ${a === 1 ? '' : a}x² + ${b}x, hitung nilai turunan f'(${n})!`
+                };
             }
             if (kind === 'calc3') {
                 const a = r(1, 3), n = r(2, 4);
-                return { guardian: '🐉', target: 3 * a * n * n, min: 1, max: 200, meta: { type: 'calculus', variant: 3, a, n },
-                    text: `Jika f(x) = ${a === 1 ? '' : a}x³, hitung nilai turunan f'(${n})!` };
+                return {
+                    guardian: '🐉', target: 3 * a * n * n, min: 1, max: 200, meta: { type: 'calculus', variant: 3, a, n },
+                    text: `Jika f(x) = ${a === 1 ? '' : a}x³, hitung nilai turunan f'(${n})!`
+                };
             }
             // calc1 (default)
             const a = r(2, 4), n = r(2, 6);
-            return { guardian: '🐉', target: 2 * a * n, min: 1, max: 100, meta: { type: 'calculus', variant: 1, a, n },
-                text: `Jika f(x) = ${a}x², hitung nilai turunan f'(${n})!` };
+            return {
+                guardian: '🐉', target: 2 * a * n, min: 1, max: 100, meta: { type: 'calculus', variant: 1, a, n },
+                text: `Jika f(x) = ${a}x², hitung nilai turunan f'(${n})!`
+            };
         },
 
         applyPuzzle(p) {
