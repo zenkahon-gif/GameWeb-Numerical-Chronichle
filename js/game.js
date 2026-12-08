@@ -1,4 +1,4 @@
-// ===================================================
+﻿// ===================================================
 // NUMERIA CHRONICLES - BOOTSTRAP (event binding & init)
 // Modul lain: core.js, overworld.js, menus.js, stage.js, prologue.js
 // ===================================================
@@ -48,6 +48,26 @@
             showScreen('screen-roster');
         });
 
+        // Guidebook / Panduan
+        const openGuide = () => {
+            openModal('modal-guidebook');
+            const active = document.querySelector('[data-guide-tab].active');
+            if (!active) showGuideTab('dasar');
+        };
+        function showGuideTab(name) {
+            document.querySelectorAll('[data-guide-tab]').forEach(t => t.classList.toggle('active', t.dataset.guideTab === name));
+            document.querySelectorAll('.guide-tab-content').forEach(c => {
+                c.style.display = (c.id === 'guide-tab-' + name) ? '' : 'none';
+            });
+        }
+        document.getElementById('btn-lobby-guidebook').addEventListener('click', openGuide);
+        document.getElementById('btn-open-guidebook').addEventListener('click', openGuide);
+        document.querySelectorAll('[data-guide-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                AudioEngine.playClick();
+                showGuideTab(tab.dataset.guideTab);
+            });
+        });
         document.getElementById('btn-lobby-settings').addEventListener('click', () => openModal('modal-settings'));
         document.getElementById('btn-lobby-credits').addEventListener('click', () => openModal('modal-credits'));
 

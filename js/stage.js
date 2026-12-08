@@ -173,7 +173,8 @@
         },
 
         setTrack(track) {
-            this.activeTrack = (track === 'physics' || track === 'endless') ? track : 'math';
+            const valid = ['math', 'physics', 'boss', 'endless'];
+            this.activeTrack = valid.includes(track) ? track : 'math';
             document.querySelectorAll('[data-stage-track]').forEach(tab => {
                 tab.classList.toggle('active', tab.dataset.stageTrack === this.activeTrack);
             });
@@ -208,6 +209,33 @@
         renderStageSelector() {
             const listEl = document.getElementById('stage-select-list');
             listEl.innerHTML = '';
+
+            if (this.activeTrack === 'boss') {
+                const bossCard = document.createElement('div');
+                bossCard.className = 'boss-hero-card';
+                bossCard.innerHTML = `
+                    <h4>🐉 Boss Battle — Altar Boss Kalkulus</h4>
+                    <div style="font-size:13px; color:var(--text-muted);">Hadapi Penjaga Altar dalam pertarungan 3 fase. Setiap jawaban benar melukai Boss, setiap jawaban salah memutus combo dan mengurangi nyawa.</div>
+                    <ul class="endless-rules">
+                        <li><b>Fase 1</b> (HP 100–66): Aljabar & Pola Deret → <b>Fase 2</b> (HP 65–36): Kalkulus Dasar → <b>Fase 3</b> (HP ≤35): Murka, Kalkulus Lanjut.</li>
+                        <li>Boss punya ❤️ 100 HP. Damage 25, atau <b>KRITIKAL 35</b> jika menjawab ≤12 detik (atau lewat peluang stat Intuisi).</li>
+                        <li>Kamu punya ❤️ x5 nyawa dan ⏱️ 75 detik; tiap serangan berhasil menambah +6 detik.</li>
+                        <li>Hadiah: 🪙 450 Koin + 🎟️ 4 Token + bonus koin sesuai Combo terbaik.</li>
+                    </ul>
+                    <div class="stage-meta-row">
+                        <span class="stage-meta-pill boss">🐉 3 Fase</span>
+                        <span class="stage-meta-pill">❤️ Boss 100 HP</span>
+                        <span class="stage-meta-pill">⚡ Kritikal ≤12 detik</span>
+                    </div>
+                    <button type="button" class="menu-btn primary boss-start-btn" style="width:auto; align-self:flex-start; padding:10px 20px;">🐉 Tantang Boss Sekarang ➡️</button>
+                `;
+                bossCard.querySelector('.boss-start-btn').addEventListener('click', () => {
+                    closeModal('modal-stage-select');
+                    this.startStage(5);
+                });
+                listEl.appendChild(bossCard);
+                return;
+            }
 
             if (this.activeTrack === 'endless') {
                 const card = document.createElement('div');
@@ -1387,7 +1415,7 @@
                     if (!playerState.completedPhysicsStages.includes(this.currentStage.id)) {
                         playerState.completedPhysicsStages.push(this.currentStage.id);
                     }
-                } else if (this.currentStage.id >= playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
+                } else if (this.currentStage.id === playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
                     playerState.maxUnlockedStage++;
                 }
 

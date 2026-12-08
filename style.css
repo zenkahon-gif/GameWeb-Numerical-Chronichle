@@ -3147,3 +3147,17 @@ body {
 .endless-rules { font-size: 13px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; }
 .stage-meta-pill.boss { background: #4d1220; border-color: #ff3d5a; color: #ffb3c0; }
 .stage-meta-pill.dynamic { background: #123a2a; border-color: var(--accent-green); color: var(--accent-green); }
+
+/* ===== Boss tab & Guidebook (Perbaikan Tahap 2) ===== */
+.boss-hero-card { background: linear-gradient(135deg, #25103a, #3a1030); border: 1px solid var(--accent-purple); border-radius: 14px; padding: 18px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 0 18px rgba(179, 136, 255, 0.18); }
+.boss-hero-card h4 { font-size: 18px; color: #e0c8ff; }
+.guide-tabs { display: flex; gap: 10px; margin-bottom: 16px; border-bottom: 1px solid #2b3557; padding-bottom: 12px; flex-wrap: wrap; }
+.guide-tab-content { max-height: 56vh; overflow-y: auto; padding-right: 6px; display: flex; flex-direction: column; gap: 12px; }
+.guide-card-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px; }
+.guide-card { background: #161c33; border: 1px solid #2f3a61; border-radius: 12px; padding: 14px 16px; }
+.guide-card h4 { font-size: 14px; color: var(--accent-cyan); margin-bottom: 6px; }
+.guide-card p { font-size: 13px; color: var(--text-muted); line-height: 1.55; }
+.guide-list { font-size: 13px; color: var(--text-muted); line-height: 1.6; padding-left: 18px; }
+.guide-list li { margin-bottom: 4px; }
+.guide-badge-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.guide-badge-row span { font-size: 12px; font-weight: 700; padding: 4px 12px; border-radius: 999px; background: #1d384d; border: 1px solid var(--accent-cyan); color: var(--accent-cyan); }

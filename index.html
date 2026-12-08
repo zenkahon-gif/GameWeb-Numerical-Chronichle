@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=0.92">
 </head>
 <body>
 
@@ -27,6 +27,9 @@
                 </button>
                 <button id="btn-lobby-roster" class="menu-btn">
                     <span>👗</span> Pilihan & Kostum Karakter
+                </button>
+                <button id="btn-lobby-guidebook" class="menu-btn">
+                    <span>📘</span> Panduan (Guidebook)
                 </button>
                 <button id="btn-lobby-settings" class="menu-btn">
                     <span>⚙️</span> Pengaturan (Settings)
@@ -196,6 +199,7 @@
                 <div class="hud-quick-actions">
                     <button id="btn-open-bag" class="hud-btn"><span>🎒</span> Tas / Bag</button>
                     <button id="btn-open-altar" class="hud-btn" style="background:#3b2d61;"><span>🔮</span> Altar Ability</button>
+                    <button id="btn-open-guidebook" class="hud-btn" style="background:#1b3a54;"><span>📘</span> Panduan</button>
                     <button id="btn-world-lobby" class="hud-btn"><span>🏠</span> Lobby</button>
                 </div>
             </div>
@@ -380,6 +384,7 @@
                 <div class="stage-track-tabs">
                     <button class="tab-btn active" data-stage-track="math">📐 Jalur Matematika</button>
                     <button class="tab-btn" data-stage-track="physics">⚛️ Jalur Fisika (CLO 1)</button>
+                    <button class="tab-btn" data-stage-track="boss">🐉 Boss Battle</button>
                     <button class="tab-btn" data-stage-track="endless">🔥 Mode Endless</button>
                 </div>
 
@@ -606,6 +611,114 @@
         </div>
 
         <!-- ============================================== -->
+        <!-- ============================================== -->
+        <!-- MODAL: GUIDEBOOK / PANDUAN BERMAIN             -->
+        <!-- ============================================== -->
+        <div id="modal-guidebook" class="modal-overlay">
+            <div class="modal-box" style="max-width: 820px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📘</span> Panduan Bermain (Guidebook)</h3>
+                    <button class="close-btn" data-close="modal-guidebook">&times;</button>
+                </div>
+
+                <div class="guide-tabs">
+                    <button class="tab-btn active" data-guide-tab="dasar">🗺️ Dasar & Peta</button>
+                    <button class="tab-btn" data-guide-tab="mode">⚔️ Mode Bermain</button>
+                    <button class="tab-btn" data-guide-tab="karakter">✨ Karakter & Perkakas</button>
+                    <button class="tab-btn" data-guide-tab="tips">💡 Tips & Strategi</button>
+                </div>
+
+                <div id="guide-tab-dasar" class="guide-tab-content">
+                    <div class="guide-card">
+                        <h4>🎮 Kontrol</h4>
+                        <ul class="guide-list">
+                            <li><b>W A S D</b> / <b>Tombol Panah</b> untuk berjalan, atau <b>klik peta</b> untuk berjalan ke lokasi.</li>
+                            <li>Dekati gedung lalu klik atau tekan <span class="key-badge">E</span> untuk masuk.</li>
+                            <li>Di dalam stage, ketik jawaban lalu tekan <b>Enter</b> atau tombol <b>Tebak!</b>.</li>
+                        </ul>
+                    </div>
+                    <div class="guide-card-grid">
+                        <div class="guide-card"><h4>🏛️ Gerbang Ujian (Utara)</h4><p>Tempat semua tantangan: <b>Matematika</b>, <b>Fisika</b>, <b>Boss Battle</b>, dan <b>Mode Endless</b> (4 tab di dalamnya).</p></div>
+                        <div class="guide-card"><h4>📚 Perpustakaan (Timur)</h4><p>Baca buku materi dan trik rumus. Buku yang dibaca otomatis masuk Tas.</p></div>
+                        <div class="guide-card"><h4>🏪 Pasar (Barat)</h4><p>Beli Kalkulator, Kaca Pembesar, Ramuan Fokus, Tiket Spin, dan buku langka.</p></div>
+                        <div class="guide-card"><h4>🔮 Altar (Selatan)</h4><p>Pasang ability ke 3 slot ekstra dan putar Gacha Kristal (1x = 1 token, 10x = 5 token).</p></div>
+                    </div>
+                </div>
+
+                <div id="guide-tab-mode" class="guide-tab-content" style="display: none;">
+                    <div class="guide-card">
+                        <h4>📍 Cara membuka: Gerbang Ujian → pilih tab di bagian atas</h4>
+                        <div class="guide-badge-row"><span>📐 Matematika</span><span>⚛️ Fisika</span><span>🐉 Boss Battle</span><span>🔥 Mode Endless</span></div>
+                    </div>
+                    <div class="guide-card-grid">
+                        <div class="guide-card">
+                            <h4>📐 Jalur Matematika (Stage 1–5)</h4>
+                            <ul class="guide-list">
+                                <li>Tebak angka rahasia dengan petunjuk Lebih Besar/Kecil, Aljabar, Pola Deret, dan Kalkulus.</li>
+                                <li>Stage berikutnya terbuka setelah stage sebelumnya selesai.</li>
+                                <li>Nyawa (❤️) berkurang tiap tebakan salah; waktu habis = gagal.</li>
+                            </ul>
+                        </div>
+                        <div class="guide-card">
+                            <h4>⚛️ Jalur Fisika CLO 1</h4>
+                            <ul class="guide-list">
+                                <li>Soal satuan, vektor, kinematika, dan Hukum Newton; selalu ada analisis langkah setelah menjawab.</li>
+                                <li><b>Mode Analisis</b>: matikan timer untuk belajar santai.</li>
+                                <li><b>Soal Dinamis 🎲</b>: angka diacak tiap stage dimulai (bisa dimatikan).</li>
+                                <li>Lulus bila benar minimal 60% soal.</li>
+                            </ul>
+                        </div>
+                        <div class="guide-card">
+                            <h4>🐉 Boss Battle</h4>
+                            <ul class="guide-list">
+                                <li>Boss 100 HP dengan 3 fase (Aljabar/Pola → Kalkulus → Kalkulus Lanjut).</li>
+                                <li>Jawaban benar = damage 25. Menjawab ≤12 detik = <b>KRITIKAL 35</b>.</li>
+                                <li>Tiap serangan benar +6 detik. Jawaban salah memutus combo dan mengurangi nyawa.</li>
+                                <li>Langsung bisa ditantang tanpa menamatkan stage lain.</li>
+                            </ul>
+                        </div>
+                        <div class="guide-card">
+                            <h4>🔥 Mode Endless</h4>
+                            <ul class="guide-list">
+                                <li>Jawab gelombang soal tanpa henti: mulai ❤️ x5 dan 45 detik, tiap benar +8 detik.</li>
+                                <li>Skor = 100 × combo. Salah menjawab mengulang combo.</li>
+                                <li>Hadiah 35 Koin per gelombang dan 1 Token tiap 3 gelombang. Rekor tersimpan.</li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="guide-tab-karakter" class="guide-tab-content" style="display: none;">
+                    <div class="guide-card-grid">
+                        <div class="guide-card"><h4>🌸 Alya</h4><p>Formula Sight (info ganjil/genap). Deep Analysis 2x di stage matematika.</p></div>
+                        <div class="guide-card"><h4>⏳ Ren</h4><p>Timer 20% lebih lambat, Time Stop 5 detik (2x per stage).</p></div>
+                        <div class="guide-card"><h4>🎰 Kanna</h4><p>Bonus koin &amp; token, peluang tebakan salah tidak mengurangi nyawa.</p></div>
+                        <div class="guide-card"><h4>⚡ Daisuke</h4><p>Jalan +50% lebih cepat. Instant Recovery: +1 nyawa dan +5 detik.</p></div>
+                        <div class="guide-card"><h4>📖 Elena</h4><p>Diskon 35% di Pasar. Formula Revelation membuka rumus soal.</p></div>
+                        <div class="guide-card"><h4>🔮 Slot Ability (5)</h4><p>2 bawaan karakter + 3 slot ekstra yang diisi dari Gacha di Altar.</p></div>
+                    </div>
+                    <div class="guide-card">
+                        <h4>🧰 Perkakas</h4>
+                        <ul class="guide-list">
+                            <li><b>🧮 Kalkulator Ilmiah</b> (Tas → Tools, atau tombol di stage): sin/cos/tan (derajat), √, x², π, dan <b>📋 Gunakan Hasil ke Input Jawaban</b>.</li>
+                            <li><b>🧪 Ramuan Fokus</b>: +15 detik, dipakai lewat tombol di arena stage.</li>
+                            <li><b>🔍 Kaca Pembesar</b>: menampilkan sisa kemungkinan angka.</li>
+                            <li><b>🔮 Omniscient Lens</b> dan <b>🛡️ Calculated Shield</b>: ability Gacha untuk membantu menebak dan menahan salah.</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <div id="guide-tab-tips" class="guide-tab-content" style="display: none;">
+                    <div class="guide-card-grid">
+                        <div class="guide-card"><h4>🎯 Binary Search</h4><p>Tebak angka tengah rentang. Rentang 1–100 selesai maksimal 7 tebakan.</p></div>
+                        <div class="guide-card"><h4>⚡ Kritikal di Boss</h4><p>Jawab dalam 12 detik. Siapkan kalkulator dan rumus turunan sebelum bertarung.</p></div>
+                        <div class="guide-card"><h4>🔥 Jaga Combo Endless</h4><p>Lebih baik jawab pasti benar daripada menebak asal; salah satu kali memutus combo.</p></div>
+                        <div class="guide-card"><h4>📖 Pakai Guidebook Fisika</h4><p>Setiap stage Fisika punya tombol Guidebook berisi rumus yang dibutuhkan.</p></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- ============================================== -->
         <!-- MODAL: SETTINGS & CREDITS                      -->
         <!-- ============================================== -->
         <div id="modal-settings" class="modal-overlay">
@@ -742,13 +855,13 @@
     </div>
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
-    <script src="js/data.js"></script>
-    <script src="js/core.js"></script>
-    <script src="js/overworld.js"></script>
-    <script src="js/menus.js"></script>
-    <script src="js/physics_gen.js"></script>
-    <script src="js/stage.js"></script>
-    <script src="js/prologue.js"></script>
-    <script src="js/game.js"></script>
+    <script src="js/data.js?v=0.92"></script>
+    <script src="js/core.js?v=0.92"></script>
+    <script src="js/overworld.js?v=0.92"></script>
+    <script src="js/menus.js?v=0.92"></script>
+    <script src="js/physics_gen.js?v=0.92"></script>
+    <script src="js/stage.js?v=0.92"></script>
+    <script src="js/prologue.js?v=0.92"></script>
+    <script src="js/game.js?v=0.92"></script>
 </body>
 </html>
