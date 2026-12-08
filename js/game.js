@@ -1,4 +1,4 @@
-﻿// ===================================================
+// ===================================================
 // NUMERIA CHRONICLES - BOOTSTRAP (event binding & init)
 // Modul lain: core.js, overworld.js, menus.js, stage.js, prologue.js
 // ===================================================
@@ -137,6 +137,17 @@
             noTimerToggle.addEventListener('change', (e) => {
                 AudioEngine.playClick();
                 playerState.physicsNoTimer = Boolean(e.target.checked);
+                saveGame();
+                Numeria.StageManager.updatePhysicsModeBar();
+                Numeria.StageManager.renderStageSelector();
+            });
+        }
+
+        const dynamicToggle = document.getElementById('toggle-physics-dynamic');
+        if (dynamicToggle) {
+            dynamicToggle.addEventListener('change', (e) => {
+                AudioEngine.playClick();
+                playerState.physicsDynamicMode = Boolean(e.target.checked);
                 saveGame();
                 Numeria.StageManager.updatePhysicsModeBar();
                 Numeria.StageManager.renderStageSelector();

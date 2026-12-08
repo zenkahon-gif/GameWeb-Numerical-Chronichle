@@ -1,4 +1,4 @@
-﻿// ===================================================
+// ===================================================
 // NUMERIA CHRONICLES - CORE (audio, state, save, UI helpers)
 // ===================================================
 window.Numeria = window.Numeria || {};
@@ -79,6 +79,16 @@ window.Numeria = window.Numeria || {};
         },
         playTypeTick() {
             this.playTone(720, 'triangle', 0.025, 0.025);
+        },
+        playHit(isCrit = false) {
+            this.playTone(isCrit ? 1046.5 : 740, 'square', 0.09, 0.16);
+            setTimeout(() => this.playTone(isCrit ? 1318.5 : 554, 'triangle', 0.14, 0.2), 60);
+            if (isCrit) setTimeout(() => this.playTone(1568, 'sine', 0.22, 0.22), 130);
+        },
+        playBossDefeat() {
+            [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+                setTimeout(() => this.playTone(f, 'triangle', 0.3, 0.25), i * 140);
+            });
         }
     };
 
@@ -117,6 +127,9 @@ window.Numeria = window.Numeria || {};
             completedPhysicsStages: [],
             physicsNoTimer: false,
             consumables: { focusPotion: 0 },
+            physicsDynamicMode: true,
+            endlessBestScore: 0,
+            endlessBestWave: 0,
             // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
             equippedSlots: ['extra_hint_1', null, null],
             ownedAbilities: ['extra_hint_1'],
@@ -180,6 +193,9 @@ window.Numeria = window.Numeria || {};
                 if (!Array.isArray(playerState.completedPhysicsStages)) playerState.completedPhysicsStages = [];
                 playerState.physicsNoTimer = Boolean(playerState.physicsNoTimer);
                 playerState.consumables = Object.assign({ focusPotion: 0 }, parsed && parsed.consumables);
+                playerState.physicsDynamicMode = (parsed && parsed.physicsDynamicMode === undefined) ? true : Boolean(playerState.physicsDynamicMode);
+                playerState.endlessBestScore = Number.isFinite(Number(playerState.endlessBestScore)) ? Math.max(0, Math.floor(Number(playerState.endlessBestScore))) : 0;
+                playerState.endlessBestWave = Number.isFinite(Number(playerState.endlessBestWave)) ? Math.max(0, Math.floor(Number(playerState.endlessBestWave))) : 0;
             } else {
                 replaceState(base);
             }

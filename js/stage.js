@@ -28,6 +28,29 @@
         charSpecLeft: 0,
         puzzleMeta: null,
 
+        // State Tahap 2: Boss Battle, Mode Endless & Soal Fisika Dinamis
+        isBossMode: false,
+        bossHp: 100,
+        bossMaxHp: 100,
+        bossPhase: 1,
+        bossBonusGold: 0,
+        questionStartTime: 0,
+        isEndlessMode: false,
+        endlessWave: 1,
+        endlessScore: 0,
+        combo: 0,
+        maxCombo: 0,
+        activePhysicsQuestions: [],
+        fxTimeout: null,
+        hitTimeout: null,
+
+        physicsQuestions() {
+            if (Array.isArray(this.activePhysicsQuestions) && this.activePhysicsQuestions.length) {
+                return this.activePhysicsQuestions;
+            }
+            return (this.currentStage && Array.isArray(this.currentStage.questions)) ? this.currentStage.questions : [];
+        },
+
         hasAb(id) {
             return Array.isArray(playerState.equippedSlots) && playerState.equippedSlots.includes(id);
         },
@@ -101,6 +124,22 @@
         physicsHistory: [],
 
         cleanupStage() {
+            this.isBossMode = false;
+            this.isEndlessMode = false;
+            this.activePhysicsQuestions = [];
+            clearTimeout(this.fxTimeout);
+            clearTimeout(this.hitTimeout);
+            ['boss-hud-panel', 'battle-status-strip'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+            const fxEl = document.getElementById('battle-float-fx');
+            if (fxEl) fxEl.className = 'battle-float-fx';
+            const guardianEl = document.getElementById('guardian-avatar');
+            if (guardianEl) guardianEl.classList.remove('guardian-hit');
+            const arenaEl = document.getElementById('stage-battle-center');
+            if (arenaEl) arenaEl.classList.remove('arena-shake');
+
             clearInterval(this.timerInterval);
             clearTimeout(this.timeStopTimeout);
             this.timerInterval = null;
@@ -134,7 +173,7 @@
         },
 
         setTrack(track) {
-            this.activeTrack = track === 'physics' ? 'physics' : 'math';
+            this.activeTrack = (track === 'physics' || track === 'endless') ? track : 'math';
             document.querySelectorAll('[data-stage-track]').forEach(tab => {
                 tab.classList.toggle('active', tab.dataset.stageTrack === this.activeTrack);
             });
@@ -145,6 +184,10 @@
         updatePhysicsModeBar() {
             const bar = document.getElementById('physics-mode-bar');
             const desc = document.getElementById('physics-mode-desc');
+            const dynBar = document.getElementById('physics-dynamic-bar');
+            const dynToggle = document.getElementById('toggle-physics-dynamic');
+            if (dynBar) dynBar.style.display = this.activeTrack === 'physics' ? 'flex' : 'none';
+            if (dynToggle) dynToggle.checked = Boolean(playerState.physicsDynamicMode);
             if (!bar) return;
 
             if (this.activeTrack !== 'physics') {
@@ -166,6 +209,31 @@
             const listEl = document.getElementById('stage-select-list');
             listEl.innerHTML = '';
 
+            if (this.activeTrack === 'endless') {
+                const card = document.createElement('div');
+                card.className = 'endless-hero-card';
+                card.innerHTML = `
+                    <h4>🔥 Mode Endless — Time Attack</h4>
+                    <div style="font-size:13px; color:var(--text-muted);">Jawab gelombang soal tanpa henti selama nyawa dan waktu masih ada. Makin cepat dan berurutan, makin besar skornya!</div>
+                    <ul class="endless-rules">
+                        <li>Mulai dengan ❤️ x5 dan ⏱️ 45 detik (tambah +8 detik tiap jawaban benar).</li>
+                        <li>Combo naik tiap jawaban benar berurutan: skor = 100 × combo. Salah menjawab mengulang combo.</li>
+                        <li>Kesulitan naik bertahap: Hi-Lo → Aljabar → Pola Deret → Kalkulus.</li>
+                        <li>Hadiah: 🪙 35 Koin per gelombang & 🎟️ 1 Token tiap 3 gelombang.</li>
+                    </ul>
+                    <div class="stage-meta-row">
+                        <span class="stage-meta-pill">🏆 Skor Terbaik: ${playerState.endlessBestScore || 0}</span>
+                        <span class="stage-meta-pill">🌊 Gelombang Terbaik: ${playerState.endlessBestWave || 0}</span>
+                    </div>
+                    <button type="button" class="menu-btn primary endless-start-btn" style="width:auto; align-self:flex-start; padding:10px 20px;">🔥 Mulai Mode Endless ➡️</button>
+                `;
+                card.querySelector('.endless-start-btn').addEventListener('click', () => {
+                    closeModal('modal-stage-select');
+                    this.startEndlessMode();
+                });
+                listEl.appendChild(card);
+                return;
+            }
             if (this.activeTrack === 'physics') {
                 const physicsStages = getPhysicsStages();
                 const noTimer = Boolean(playerState.physicsNoTimer);
@@ -189,6 +257,7 @@
                                     ${noTimer ? '♾️ Tanpa Timer (Mode Analisis)' : `⏱️ ${st.timeLimit} detik`}
                                 </span>
                                 ${isCompleted ? '<span class="stage-meta-pill completed">✅ Selesai</span>' : ''}
+                                ${playerState.physicsDynamicMode ? '<span class="stage-meta-pill dynamic">🎲 Dinamis</span>' : ''}
                             </div>
                             <div style="font-size:12px; color:var(--accent-gold); margin-top:6px;">
                                 Hadiah: 🪙 ${st.rewardGold} Koin &bull; 🎟️ ${st.rewardTokens} Token Spin
@@ -229,6 +298,7 @@
                         <div style="font-weight:800; font-size:16px; color:#fff; display:flex; align-items:center; gap:8px;">
                             ${isLocked ? '🔒' : '⚔️'} ${st.name}
                         </div>
+                        ${st.id === 5 ? '<div class="stage-meta-row"><span class="stage-meta-pill boss">🐉 BOSS BATTLE • 3 Fase</span></div>' : ''}
                         <div style="font-size:13px; color:var(--text-muted); margin-top:4px;">${st.desc}</div>
                         <div style="font-size:12px; color:var(--accent-gold); margin-top:6px;">
                             Hadiah: 🪙 ${st.rewardGold} Koin &bull; 🎟️ ${st.rewardTokens} Token Spin
@@ -290,6 +360,7 @@
             this.initAbilityState();
 
             this.setupPuzzleData(stage);
+            if (stage.id === 5) this.beginBoss(stage); // Stage 5 = Boss Battle
 
             showScreen('screen-stage');
             this.renderArenaHUD();
@@ -308,6 +379,14 @@
             this.cleanupStage();
             this.isPhysicsMode = true;
             this.currentStage = stage;
+
+            // Soal Dinamis: angka diacak tiap stage dimulai (fallback ke soal tetap)
+            let qs = stage.questions;
+            if (playerState.physicsDynamicMode && Numeria.PhysicsGenerator) {
+                const gen = Numeria.PhysicsGenerator.generateStageQuestions(stage.id);
+                if (Array.isArray(gen) && gen.length) qs = gen;
+            }
+            this.activePhysicsQuestions = qs;
             this.physicsNoTimer = Boolean(playerState.physicsNoTimer);
             this.physicsQuestionIndex = 0;
             this.physicsCorrectCount = 0;
@@ -349,8 +428,9 @@
 
         loadPhysicsQuestion() {
             const stage = this.currentStage;
-            const total = stage.questions.length;
-            const q = stage.questions[this.physicsQuestionIndex];
+            const qList = this.physicsQuestions();
+            const total = qList.length;
+            const q = qList[this.physicsQuestionIndex];
             if (!q) return;
 
             this.physicsAwaitingNext = false;
@@ -466,6 +546,7 @@
 
         renderArenaHUD() {
             this.refreshAbilityButtons();
+            this.renderBattleStatus();
             const timerBox = document.getElementById('stage-timer-display');
             const timerIcon = document.getElementById('stage-timer-icon');
             const secondsEl = document.getElementById('stage-seconds-left');
@@ -484,7 +565,7 @@
             }
 
             if (this.isPhysicsMode) {
-                const total = this.currentStage ? this.currentStage.questions.length : 0;
+                const total = this.currentStage ? this.physicsQuestions().length : 0;
                 document.getElementById('stage-hearts-display').innerText =
                     `📝 ${this.physicsQuestionIndex + 1}/${total} • ✅ ${this.physicsCorrectCount}`;
 
@@ -524,7 +605,11 @@
                 document.getElementById('stage-seconds-left').innerText = this.timeLeft;
 
                 if (this.timeLeft <= 0) {
-                    this.endStage(false, 'Waktu habis! Kamu kehabisan waktu berpikir.');
+                    if (this.isEndlessMode) {
+                        this.endEndlessMode('Waktu habis!');
+                    } else {
+                        this.endStage(false, 'Waktu habis! Kamu kehabisan waktu berpikir.');
+                    }
                 }
             }, intervalSpeed);
         },
@@ -538,6 +623,9 @@
             const input = document.getElementById('stage-guess-input');
             const val = parseInt(input.value, 10);
             if (isNaN(val)) return;
+
+            if (this.isBossMode) { this.submitBossGuess(val); return; }
+            if (this.isEndlessMode) { this.submitEndlessGuess(val); return; }
 
             const hintFeed = document.getElementById('stage-hint-feed');
             const logEl = document.getElementById('stage-history-log');
@@ -607,7 +695,7 @@
             const val = parseFloat(raw);
             if (!Number.isFinite(val)) return;
 
-            const q = this.currentStage.questions[this.physicsQuestionIndex];
+            const q = this.physicsQuestions()[this.physicsQuestionIndex];
             const tol = typeof q.tolerance === 'number' ? q.tolerance : 0.01;
             const isCorrect = Math.abs(val - q.answer) <= tol + 1e-9;
 
@@ -629,7 +717,7 @@
             input.disabled = true;
             document.getElementById('btn-submit-guess').disabled = true;
 
-            const total = this.currentStage.questions.length;
+            const total = this.physicsQuestions().length;
             document.getElementById('stage-history-log').innerText =
                 `Soal ${this.physicsQuestionIndex + 1}/${total} • Jawabanmu: ${raw}${q.unit ? ' ' + q.unit : ''} (${isCorrect ? 'Benar' : 'Kurang Tepat'})`;
 
@@ -683,7 +771,7 @@
                 ? '♾️ Mode Analisis (Tanpa Timer) aktif — pelajari langkahnya dengan santai.'
                 : '⏸️ Timer dijeda sementara kamu membaca Analisis Penyelesaian.';
 
-            const isLast = this.physicsQuestionIndex >= this.currentStage.questions.length - 1;
+            const isLast = this.physicsQuestionIndex >= this.physicsQuestions().length - 1;
             const nextBtn = document.getElementById('btn-physics-next');
             nextBtn.innerText = isLast ? 'Selesai & Lihat Hasil Stage 🏁' : 'Lanjut Soal Berikutnya ➡️';
 
@@ -695,7 +783,7 @@
             if (!this.isPhysicsMode || !this.physicsAwaitingNext || !this.currentStage) return;
             AudioEngine.playClick();
 
-            const questions = this.currentStage.questions;
+            const questions = this.physicsQuestions();
             if (this.physicsQuestionIndex < questions.length - 1) {
                 this.physicsQuestionIndex++;
                 this.loadPhysicsQuestion();
@@ -715,7 +803,7 @@
         useHint() {
             if (this.isPhysicsMode) {
                 if (this.physicsAwaitingNext || this.hintsLeft <= 0 || !this.currentStage) return;
-                const q = this.currentStage.questions[this.physicsQuestionIndex];
+                const q = this.physicsQuestions()[this.physicsQuestionIndex];
                 if (!q) return;
                 this.hintsLeft--;
                 AudioEngine.playClick();
@@ -735,7 +823,7 @@
         useDeepAnalysis() {
             if (this.isPhysicsMode) {
                 if (this.physicsAwaitingNext || this.deepLeft <= 0 || !this.currentStage) return;
-                const q = this.currentStage.questions[this.physicsQuestionIndex];
+                const q = this.physicsQuestions()[this.physicsQuestionIndex];
                 if (!q) return;
                 this.deepLeft--;
                 AudioEngine.playSuccess();
@@ -790,7 +878,7 @@
             const hintFeed = document.getElementById('stage-hint-feed');
 
             if (this.isPhysicsMode) {
-                const q = this.currentStage.questions[this.physicsQuestionIndex];
+                const q = this.physicsQuestions()[this.physicsQuestionIndex];
                 if (!q) return;
                 this.lensLeft--;
                 AudioEngine.playSuccess();
@@ -835,7 +923,7 @@
                 AudioEngine.playSuccess();
                 let msg = '⚡ Instant Recovery!';
                 if (!this.isPhysicsMode) {
-                    const maxG = this.currentStage.maxGuesses || 7;
+                    const maxG = this.isBossMode ? 5 : (this.currentStage.maxGuesses || 7);
                     this.guessesLeft = Math.min(maxG, this.guessesLeft + 1);
                     msg += ' +1 nyawa pulih';
                 }
@@ -849,7 +937,7 @@
                 AudioEngine.playSuccess();
                 let formula = '';
                 if (this.isPhysicsMode) {
-                    const q = this.currentStage.questions[this.physicsQuestionIndex];
+                    const q = this.physicsQuestions()[this.physicsQuestionIndex];
                     const rumus = q && q.analysis && q.analysis.pemrosesanRumus;
                     formula = Array.isArray(rumus) && rumus.length ? rumus[rumus.length - 1] : (q ? q.hint : '');
                 } else {
@@ -858,9 +946,21 @@
                         formula = `ax + b = c → x = (c − b) / a → x = (${m.c} − ${m.b}) / ${m.a}`;
                     } else if (m && m.type === 'pattern') {
                         const s = m.seq;
-                        formula = `Pola Fibonacci: suku berikut = dua suku terakhir dijumlahkan → ${s[s.length - 2]} + ${s[s.length - 1]} = ?`;
+                        if (m.rule === 'aritmetika') {
+                            formula = `Barisan aritmetika: beda = ${m.d}; suku berikut = ${s[s.length - 1]} + ${m.d} = ?`;
+                        } else if (m.rule === 'geometri') {
+                            formula = `Barisan geometri: rasio = ${m.r}; suku berikut = ${s[s.length - 1]} × ${m.r} = ?`;
+                        } else {
+                            formula = `Pola Fibonacci: suku berikut = dua suku terakhir dijumlahkan → ${s[s.length - 2]} + ${s[s.length - 1]} = ?`;
+                        }
                     } else if (m && m.type === 'calculus') {
-                        formula = `f(x) = a·x² → f'(x) = 2·a·x → f'(${m.n}) = 2 × ${m.a} × ${m.n}`;
+                        if (m.variant === 2) {
+                            formula = `f(x) = a·x² + b·x → f'(x) = 2·a·x + b → f'(${m.n}) = 2 × ${m.a} × ${m.n} + ${m.b}`;
+                        } else if (m.variant === 3) {
+                            formula = `f(x) = a·x³ → f'(x) = 3·a·x² → f'(${m.n}) = 3 × ${m.a} × ${m.n}²`;
+                        } else {
+                            formula = `f(x) = a·x² → f'(x) = 2·a·x → f'(${m.n}) = 2 × ${m.a} × ${m.n}`;
+                        }
                     } else {
                         const mid = Math.round((this.minPossible + this.maxPossible) / 2);
                         formula = `Binary Search: tebak titik tengah (min + maks) / 2 = ${mid} pada rentang ${this.minPossible}–${this.maxPossible}`;
@@ -869,6 +969,373 @@
                 hintFeed.innerText = `📖 Formula Revelation: ${formula}`;
             }
             this.renderArenaHUD();
+        },
+
+        // =====================================================
+        // TAHAP 2: Generator puzzle, Boss Battle & Mode Endless
+        // =====================================================
+        rand(a, b) {
+            return Math.floor(Math.random() * (b - a + 1)) + a;
+        },
+
+        genPuzzle(kind) {
+            const r = (a, b) => this.rand(a, b);
+            if (kind === 'hilo') {
+                const max = 30;
+                return { guardian: '👾', target: r(1, max), min: 1, max, meta: { type: 'hilo' },
+                    text: `"Aku memikirkan angka antara 1 dan ${max}. Tebaklah angkaku!"` };
+            }
+            if (kind === 'algebra') {
+                const x = r(1, 20), a = r(2, 5), b = r(3, 17), c = a * x + b;
+                return { guardian: '🗿', target: x, min: 1, max: 25, meta: { type: 'algebra', a, b, c },
+                    text: `Pecahkan nilai X: "${a}x + ${b} = ${c}". Berapakah nilai x?` };
+            }
+            if (kind === 'arith') {
+                const s = r(2, 9), d = r(2, 6);
+                const seq = [s, s + d, s + 2 * d, s + 3 * d];
+                return { guardian: '🦊', target: s + 4 * d, min: 1, max: 100, meta: { type: 'pattern', rule: 'aritmetika', seq, d },
+                    text: `Lengkapi barisan aritmetika ini: "${seq.join(', ')}, ?"` };
+            }
+            if (kind === 'geom') {
+                const s = r(1, 3), q = r(2, 3);
+                const seq = [s, s * q, s * q * q, s * q * q * q];
+                return { guardian: '🦊', target: s * Math.pow(q, 4), min: 1, max: 300, meta: { type: 'pattern', rule: 'geometri', seq, r: q },
+                    text: `Lengkapi barisan geometri ini: "${seq.join(', ')}, ?"` };
+            }
+            if (kind === 'fib') {
+                const fib = [1, 2, 3, 5, 8, 13, 21, 34, 55, 89];
+                const i = r(0, 3);
+                const seq = fib.slice(i, i + 4);
+                return { guardian: '🦊', target: fib[i + 4], min: 1, max: 100, meta: { type: 'pattern', rule: 'fibonacci', seq },
+                    text: `Lengkapi barisan deret ini: "${seq.join(', ')}, ?"` };
+            }
+            if (kind === 'calc2') {
+                const a = r(1, 4), b = r(1, 9), n = r(2, 6);
+                return { guardian: '🐉', target: 2 * a * n + b, min: 1, max: 100, meta: { type: 'calculus', variant: 2, a, b, n },
+                    text: `Jika f(x) = ${a === 1 ? '' : a}x² + ${b}x, hitung nilai turunan f'(${n})!` };
+            }
+            if (kind === 'calc3') {
+                const a = r(1, 3), n = r(2, 4);
+                return { guardian: '🐉', target: 3 * a * n * n, min: 1, max: 200, meta: { type: 'calculus', variant: 3, a, n },
+                    text: `Jika f(x) = ${a === 1 ? '' : a}x³, hitung nilai turunan f'(${n})!` };
+            }
+            // calc1 (default)
+            const a = r(2, 4), n = r(2, 6);
+            return { guardian: '🐉', target: 2 * a * n, min: 1, max: 100, meta: { type: 'calculus', variant: 1, a, n },
+                text: `Jika f(x) = ${a}x², hitung nilai turunan f'(${n})!` };
+        },
+
+        applyPuzzle(p) {
+            const char = getActiveCharacter();
+            const hintFeed = document.getElementById('stage-hint-feed');
+            this.targetNumber = p.target;
+            this.minPossible = p.min;
+            this.maxPossible = p.max;
+            this.puzzleMeta = p.meta;
+            document.getElementById('guardian-avatar').innerText = p.guardian;
+            document.getElementById('stage-question-text').innerText = p.text;
+
+            if (char.id === 'alya') {
+                const isEven = this.targetNumber % 2 === 0;
+                const div5 = this.targetNumber % 5 === 0;
+                hintFeed.innerText = `🌸 Formula Sight (Alya): Target adalah angka ${isEven ? 'GENAP' : 'GANJIL'}${div5 ? ' dan kelipatan 5!' : '.'}`;
+            } else {
+                hintFeed.innerText = '💡 Masukkan angka tebakanmu di bawah!';
+            }
+            if (this.hasAb('prime_sensor')) {
+                hintFeed.innerText += isPrime(this.targetNumber)
+                    ? ' | 🔍 Sensor Prima: Bilangan PRIMA!'
+                    : ' | 🔍 Sensor Prima: Bilangan KOMPOSIT / bukan prima.';
+            }
+            if (p.meta && (p.meta.type === 'algebra' || p.meta.type === 'calculus')) {
+                hintFeed.innerText += this.syncNote();
+            }
+
+            this.questionStartTime = Date.now();
+            const input = document.getElementById('stage-guess-input');
+            input.value = '';
+            input.disabled = false;
+            input.focus();
+            document.getElementById('stage-history-log').innerText = 'Riwayat: Belum ada tebakan.' + this.lensSuffix();
+        },
+
+        applyWrongGuess(val) {
+            AudioEngine.playWrong();
+            const char = getActiveCharacter();
+            let note = '';
+            let nullified = false;
+            if (char.id === 'kanna' && Math.random() < 0.4) {
+                nullified = true;
+                note = ' 🎰 Lucky Blessing! Nyawa tidak berkurang.';
+            }
+            if (!nullified) {
+                if (this.shieldCharges > 0) {
+                    this.shieldCharges--;
+                    note = ' 🛡️ Calculated Shield menahan penalti kesalahan! Nyawa tidak berkurang.';
+                } else {
+                    this.guessesLeft--;
+                }
+            }
+            let clue;
+            if (val < this.targetNumber) {
+                clue = `Angka ${val} TERLALU KECIL! ⬆️`;
+                this.minPossible = Math.max(this.minPossible, val + 1);
+            } else {
+                clue = `Angka ${val} TERLALU BESAR! ⬇️`;
+                this.maxPossible = Math.min(this.maxPossible, val - 1);
+            }
+            document.getElementById('stage-hint-feed').innerText =
+                `${clue} (Rentang saat ini: ${this.minPossible} - ${this.maxPossible})${note}`;
+            document.getElementById('stage-history-log').innerText = `Tebakan: ${val} -> ${clue}${this.lensSuffix()}`;
+            const input = document.getElementById('stage-guess-input');
+            input.value = '';
+            input.focus();
+        },
+
+        showFx(text, cls = '') {
+            const el = document.getElementById('battle-float-fx');
+            if (!el) return;
+            clearTimeout(this.fxTimeout);
+            el.className = 'battle-float-fx';
+            void el.offsetWidth;
+            el.textContent = text;
+            el.className = 'battle-float-fx show' + (cls ? ' ' + cls : '');
+            this.fxTimeout = setTimeout(() => { el.className = 'battle-float-fx'; }, 1200);
+        },
+
+        hitFx(kind) {
+            const guardianEl = document.getElementById('guardian-avatar');
+            const arenaEl = document.getElementById('stage-battle-center');
+            clearTimeout(this.hitTimeout);
+            if (kind === 'hit' && guardianEl) {
+                guardianEl.classList.remove('guardian-hit');
+                void guardianEl.offsetWidth;
+                guardianEl.classList.add('guardian-hit');
+            } else if (kind === 'shake' && arenaEl) {
+                arenaEl.classList.remove('arena-shake');
+                void arenaEl.offsetWidth;
+                arenaEl.classList.add('arena-shake');
+            }
+            this.hitTimeout = setTimeout(() => {
+                if (guardianEl) guardianEl.classList.remove('guardian-hit');
+                if (arenaEl) arenaEl.classList.remove('arena-shake');
+            }, 450);
+        },
+
+        renderBattleStatus() {
+            const strip = document.getElementById('battle-status-strip');
+            const bossPanel = document.getElementById('boss-hud-panel');
+            if (!strip || !bossPanel) return;
+            if (!this.isBossMode && !this.isEndlessMode) {
+                strip.style.display = 'none';
+                bossPanel.style.display = 'none';
+                return;
+            }
+            strip.style.display = 'flex';
+            const comboEl = document.getElementById('battle-combo-badge');
+            const scoreEl = document.getElementById('battle-score-badge');
+            comboEl.innerText = `🔥 COMBO x${this.combo}`;
+            comboEl.classList.remove('hot');
+            if (this.combo >= 2) {
+                void comboEl.offsetWidth;
+                comboEl.classList.add('hot');
+            }
+            scoreEl.innerText = this.isEndlessMode
+                ? `⭐ Skor: ${this.endlessScore} • 🌊 Gelombang ${this.endlessWave}`
+                : `🎯 Combo Terbaik: x${this.maxCombo}`;
+
+            if (this.isBossMode) {
+                bossPanel.style.display = 'flex';
+                const phaseNames = { 1: 'PENJAGA', 2: 'PENGUASA', 3: 'MURKA 🔥' };
+                const badge = document.getElementById('boss-phase-badge');
+                badge.innerText = `🐉 FASE ${this.bossPhase}/3 • ${phaseNames[this.bossPhase] || 'BOSS'}`;
+                badge.classList.toggle('enraged', this.bossPhase === 3);
+                const fill = document.getElementById('boss-hp-fill');
+                fill.style.width = `${Math.max(0, (this.bossHp / this.bossMaxHp) * 100)}%`;
+                fill.classList.toggle('enraged', this.bossPhase === 3);
+                document.getElementById('boss-hp-text').innerText = `${Math.max(0, this.bossHp)} / ${this.bossMaxHp} HP`;
+            } else {
+                bossPanel.style.display = 'none';
+            }
+        },
+
+        // ---------- Boss Battle (Stage 5) ----------
+        beginBoss(stage) {
+            this.isBossMode = true;
+            this.isEndlessMode = false;
+            this.bossMaxHp = 100;
+            this.bossHp = 100;
+            this.bossPhase = 1;
+            this.combo = 0;
+            this.maxCombo = 0;
+            this.bossBonusGold = 0;
+            this.guessesLeft = 5;
+            this.timeLeft = 75 + (this.hasAb('time_hourglass') ? 10 : 0);
+            this.loadBossRound();
+        },
+
+        loadBossRound() {
+            const phase = this.bossHp > 65 ? 1 : (this.bossHp > 35 ? 2 : 3);
+            const prevPhase = this.bossPhase;
+            this.bossPhase = phase;
+            const pick = arr => arr[this.rand(0, arr.length - 1)];
+            const kind = phase === 1 ? pick(['algebra', 'arith', 'fib'])
+                : (phase === 2 ? 'calc1' : pick(['calc2', 'calc3']));
+            const p = this.genPuzzle(kind);
+            p.guardian = { 1: '🗿', 2: '🐉', 3: '👹' }[phase];
+            this.applyPuzzle(p);
+
+            document.getElementById('stage-arena-subtitle').innerText =
+                `Fase ${phase}/3 • Jawab benar untuk melukai Boss! Cepat (≤12 detik) = serangan KRITIKAL!`;
+            if (phase > prevPhase) {
+                const hintFeed = document.getElementById('stage-hint-feed');
+                hintFeed.innerText = (phase === 3 ? '🔥 BOSS MENGAMUK! Fase 3 dimulai — soal makin sulit! ' : '⚠️ Fase 2 dimulai — Boss berganti ke soal Kalkulus! ') + hintFeed.innerText;
+            }
+            this.renderBattleStatus();
+        },
+
+        submitBossGuess(val) {
+            if (val === this.targetNumber) {
+                const elapsed = (Date.now() - this.questionStartTime) / 1000;
+                const char = getActiveCharacter();
+                const isCrit = elapsed <= 12 || Math.random() < ((char.stats && char.stats.intuisi) || 0) / 250;
+                this.combo++;
+                this.maxCombo = Math.max(this.maxCombo, this.combo);
+                const dmg = isCrit ? 35 : 25;
+                this.bossHp = Math.max(0, this.bossHp - dmg);
+                this.timeLeft += 6;
+                AudioEngine.playHit(isCrit);
+                this.showFx(isCrit ? `⚡ CRIT -${dmg} HP!` : `-${dmg} HP`, isCrit ? 'crit' : '');
+                this.hitFx('hit');
+
+                if (this.bossHp <= 0) {
+                    this.renderBattleStatus();
+                    AudioEngine.playBossDefeat();
+                    this.bossBonusGold = this.maxCombo * 15;
+                    this.endStage(true, `Boss tumbang! Combo terbaik x${this.maxCombo} (bonus +${this.bossBonusGold} Koin).`);
+                    return;
+                }
+                this.renderArenaHUD();
+                this.loadBossRound();
+                return;
+            }
+
+            this.applyWrongGuess(val);
+            this.combo = 0;
+            this.hitFx('shake');
+            this.showFx('Combo putus!', 'bad');
+            this.renderArenaHUD();
+            if (this.guessesLeft <= 0) {
+                this.endStage(false, `Kesempatan habis! Boss masih memiliki ${this.bossHp} HP. Angka rahasia tadi adalah ${this.targetNumber}.`);
+            }
+        },
+
+        // ---------- Mode Endless ----------
+        startEndlessMode() {
+            this.cleanupStage();
+            this.isPhysicsMode = false;
+            this.isBossMode = false;
+            this.isEndlessMode = true;
+            this.currentStage = { id: 'endless', name: '🔥 Mode Endless', maxGuesses: 5, timeLimit: 45, rewardGold: 0, rewardTokens: 0 };
+
+            ['stage-physics-topic-badge', 'stage-unit-badge', 'btn-stage-physics-book'].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.style.display = 'none';
+            });
+            const inputEl = document.getElementById('stage-guess-input');
+            inputEl.type = 'number';
+            inputEl.setAttribute('step', '1');
+            inputEl.removeAttribute('inputmode');
+            inputEl.placeholder = '00';
+            inputEl.disabled = false;
+            inputEl.classList.remove('physics-input');
+            const submitBtn = document.getElementById('btn-submit-guess');
+            submitBtn.innerText = 'Tebak! 🎯';
+            submitBtn.disabled = false;
+
+            const char = getActiveCharacter();
+            this.guessesLeft = 5;
+            this.timeLeft = 45 + (this.hasAb('time_hourglass') ? 10 : 0);
+            this.hintsLeft = this.hasAb('extra_hint_1') ? 2 : 1;
+            this.timeStopsLeft = (char.id === 'ren') ? 2 : 1;
+            this.deepLeft = (char.id === 'alya') ? 2 : 1;
+            this.initAbilityState();
+
+            this.endlessWave = 1;
+            this.endlessScore = 0;
+            this.combo = 0;
+            this.maxCombo = 0;
+
+            document.getElementById('stage-arena-title').innerText = this.currentStage.name;
+            this.loadEndlessWave();
+
+            showScreen('screen-stage');
+            this.renderArenaHUD();
+            this.startTimer();
+            inputEl.value = '';
+            inputEl.focus();
+        },
+
+        loadEndlessWave() {
+            const w = this.endlessWave;
+            const pick = arr => arr[this.rand(0, arr.length - 1)];
+            let kind;
+            if (w <= 2) kind = pick(['hilo', 'hilo', 'algebra']);
+            else if (w <= 4) kind = pick(['algebra', 'arith', 'geom', 'fib']);
+            else kind = pick(['calc1', 'calc2', 'calc3', 'algebra', 'arith', 'fib']);
+            this.applyPuzzle(this.genPuzzle(kind));
+            document.getElementById('stage-arena-subtitle').innerText = `🌊 Gelombang ${w} • Tebak cepat untuk combo!`;
+            this.renderBattleStatus();
+        },
+
+        submitEndlessGuess(val) {
+            if (val === this.targetNumber) {
+                this.combo++;
+                this.maxCombo = Math.max(this.maxCombo, this.combo);
+                const pts = 100 * this.combo;
+                this.endlessScore += pts;
+                this.timeLeft += 8;
+                this.endlessWave++;
+                AudioEngine.playHit(this.combo >= 3);
+                this.showFx(`+${pts} pts • +8s`, this.combo >= 3 ? 'crit' : '');
+                this.hitFx('hit');
+                this.renderArenaHUD();
+                this.loadEndlessWave();
+                return;
+            }
+
+            this.applyWrongGuess(val);
+            this.combo = 0;
+            this.hitFx('shake');
+            this.showFx('Combo putus!', 'bad');
+            this.renderArenaHUD();
+            if (this.guessesLeft <= 0) {
+                this.endEndlessMode('Kesempatan habis!');
+            }
+        },
+
+        endEndlessMode(reason) {
+            if (!this.isEndlessMode) return;
+            const waves = Math.max(0, this.endlessWave - 1);
+            const goldWon = waves * 35;
+            const tokensWon = Math.floor(waves / 3);
+            const score = this.endlessScore;
+            const bestBefore = playerState.endlessBestScore || 0;
+            const newScoreRecord = score > bestBefore;
+            if (newScoreRecord) playerState.endlessBestScore = score;
+            if (waves > (playerState.endlessBestWave || 0)) playerState.endlessBestWave = waves;
+            saveGame();
+
+            this.currentStage.rewardGold = goldWon;
+            this.currentStage.rewardTokens = tokensWon;
+            const msg = `${reason} Gelombang selesai: ${waves} • Skor: ${score} • Combo terbaik: x${this.maxCombo}. ` +
+                (newScoreRecord && score > 0 ? '🏆 Rekor skor baru!' : `(Rekor skor: ${playerState.endlessBestScore})`);
+            this.endStage(waves > 0, msg);
+
+            document.getElementById('result-icon').innerText = '🔥';
+            const titleEl = document.getElementById('result-title');
+            titleEl.innerText = 'Mode Endless Selesai!';
+            titleEl.style.color = 'var(--accent-gold)';
         },
 
         endStage(won, message) {
@@ -888,8 +1355,8 @@
                 title.style.color = 'var(--accent-green)';
                 rewardsBox.style.display = 'flex';
 
-                let goldWon = this.currentStage.rewardGold || 100;
-                let tokensWon = this.currentStage.rewardTokens || 2;
+                let goldWon = (typeof this.currentStage.rewardGold === 'number') ? this.currentStage.rewardGold : 100;
+                let tokensWon = (typeof this.currentStage.rewardTokens === 'number') ? this.currentStage.rewardTokens : 2;
 
                 const char = getActiveCharacter();
                 if (char.id === 'kanna') {
@@ -900,6 +1367,11 @@
                 if (this.hasAb('double_token_blessing') && Math.random() < 0.5) {
                     tokensWon += 1;
                     desc.innerText += '\n🎟️ Token Magnet aktif (+1 Token)!';
+                }
+
+                if (this.bossBonusGold > 0) {
+                    goldWon += this.bossBonusGold;
+                    this.bossBonusGold = 0;
                 }
 
                 document.getElementById('reward-gold-val').innerText = goldWon;
