@@ -98,7 +98,7 @@
             const walkFrame = Math.floor(this.walkTimer) % 4;
             const tick = Math.floor(Date.now() / 160);
             const px = Math.floor(w / 2);
-            const py = Math.floor(h * 0.85);
+            const py = Math.floor(h * 0.89);
             const auraColor = playerState.characterColor || char.color || '#4fc3f7';
 
             const dirVectors = {
@@ -266,6 +266,119 @@
     }
 
     // -------------------------------------------------------------
+    // 4B. NPC DATA & DIALOGUE MANAGER (HOOK-READY FOR TAHAP 3B QUESTS)
+    // -------------------------------------------------------------
+    const NPC_SPOTS = {
+        alya: {
+            x: 1380,
+            y: 440,
+            defaultFacing: 'down',
+            area: 'Taman Belajar Timur Laut',
+            lines: [
+                'Halo! Aku sedang menyusun catatan pola deret dan kalkulus di dekat Papan Pengumuman.',
+                'Tips cepat: gunakan Kalkulator Ilmiah di Tas (TAB) jika kamu menemui sudut trigonometri di jalur Fisika.',
+                'Kudengar sebentar lagi Papan Pengumuman di belakangku akan dipenuhi Misi Harian Akademi!'
+            ]
+        },
+        ren: {
+            x: 1360,
+            y: 980,
+            defaultFacing: 'left',
+            area: 'Taman Kristal Tenggara',
+            lines: [
+                'Waktu di Numeria mengalir tenang hari ini... tapi di arena Boss, setiap detik sangat menentukan.',
+                'Menjawab di bawah 12 detik saat melawan Boss menghasilkan serangan KRITIKAL 35 damage.',
+                'Kalau ingin melatih fokus dan combo tanpa batas, cobalah tab Mode Endless di Gerbang Ujian.'
+            ]
+        },
+        kanna: {
+            x: 620,
+            y: 940,
+            defaultFacing: 'right',
+            area: 'Taman Bunga Barat Daya',
+            lines: [
+                'Hai hai! Bunga-bunga di sisi Pasar hari ini cerah banget, pertanda hoki besar!',
+                'Jangan lupa mampir ke Altar Gacha di selatan ya—siapa tahu kamu dapat ability langka!',
+                'Stok Ramuan Fokus di Pasar bisa dipakai berkali-kali kalau kamu butuh tambahan +15 detik di Stage.'
+            ]
+        },
+        daisuke: {
+            x: 640,
+            y: 440,
+            defaultFacing: 'down',
+            area: 'Jembatan Kolam Barat Laut',
+            lines: [
+                'Yo! Lari keliling kota Numeria sekarang jauh lebih lega, kan? Enak banget buat pemanasan!',
+                'Kalau kamu pakai aku, kecepatan lari di kota naik 50% dan aku punya Instant Recovery di Stage.',
+                'Ayo tantang Boss Stage 5 bareng! Jangan sampai combo-mu putus di fase ketiga!'
+            ]
+        },
+        elena: {
+            x: 1220,
+            y: 630,
+            defaultFacing: 'left',
+            area: 'Beranda Perpustakaan Timur',
+            lines: [
+                'Selamat datang di pusat kota Numeria. Sudah membaca buku Fisika CLO 1 di Perpustakaan Agung?',
+                'Mode Soal Dinamis membuat angka soal Fisika selalu segar tiap percobaan, lengkap dengan analisis langkah.',
+                'Tekan TAB kapan saja untuk membuka Menu Cepat: Tas, Altar, Panduan, dan ganti karakter.'
+            ]
+        }
+    };
+
+    const NpcDialogue = Numeria.NpcDialogue = {
+        currentChar: null,
+        lineIndex: 0,
+
+        open(char) {
+            if (!char) return;
+            this.currentChar = char;
+            const spot = NPC_SPOTS[char.id];
+            const lines = (spot && spot.lines && spot.lines.length) ? spot.lines : ['Halo! Semangat menjelajahi Numeria!'];
+            this.lineIndex = 0;
+            this.render(lines);
+            openModal('modal-npc-dialogue');
+        },
+
+        nextLine() {
+            if (!this.currentChar) return;
+            const spot = NPC_SPOTS[this.currentChar.id];
+            const lines = (spot && spot.lines && spot.lines.length) ? spot.lines : ['Halo! Semangat menjelajahi Numeria!'];
+            this.lineIndex = (this.lineIndex + 1) % lines.length;
+            this.render(lines);
+        },
+
+        render(lines) {
+            const char = this.currentChar;
+            if (!char) return;
+            const spot = NPC_SPOTS[char.id];
+            const charColor = char.color || '#4fc3f7';
+            const avatarEl = document.getElementById('npc-dialogue-avatar');
+            if (avatarEl) {
+                renderCharacterPortrait(avatarEl, char, {
+                    borderColor: charColor,
+                    boxShadow: `0 0 18px ${charColor}66`
+                });
+            }
+            const nameEl = document.getElementById('npc-dialogue-name');
+            if (nameEl) nameEl.innerText = char.name;
+            const roleEl = document.getElementById('npc-dialogue-role');
+            if (roleEl) {
+                roleEl.innerText = spot ? `${char.role} • ${spot.area}` : char.role;
+                roleEl.style.color = charColor;
+            }
+            const textEl = document.getElementById('npc-dialogue-text');
+            if (textEl) textEl.innerText = `"${lines[this.lineIndex]}"`;
+            const countEl = document.getElementById('npc-dialogue-counter');
+            if (countEl) countEl.innerText = `${this.lineIndex + 1} / ${lines.length}`;
+        },
+
+        close() {
+            closeModal('modal-npc-dialogue');
+        }
+    };
+
+    // -------------------------------------------------------------
     // 5. MINI OPEN-WORLD 2D ENGINE (TOP-DOWN PIXEL ART RPG)
     // -------------------------------------------------------------
     const PixelArt = {
@@ -339,13 +452,17 @@
         running: false,
         animFrameId: null,
         hasPositionedPlayer: false,
+        worldWidth: 2000,
+        worldHeight: 1400,
+        camera: { x: 450, y: 330 },
+        minimapRect: { x: 0, y: 0, w: 170, h: 119 },
 
         player: {
-            x: 550,
-            y: 400,
-            targetX: 550,
-            targetY: 400,
-            speed: 4.5,
+            x: 1000,
+            y: 770,
+            targetX: 1000,
+            targetY: 770,
+            speed: 4.6,
             bob: 0,
             facing: 'down',
             isMoving: false,
@@ -359,7 +476,9 @@
         trailParticles: [],
         trailSpawnTimer: 0,
         lamps: [],
-        plazaCenter: { x: 550, y: 350 },
+        worldProps: [],
+        pondRect: { x: 430, y: 260, w: 260, h: 150 },
+        plazaCenter: { x: 1000, y: 700 },
 
         keys: {},
 
@@ -369,9 +488,9 @@
                 name: 'Gerbang Ujian Stage (North)',
                 sub: 'Masuk Ujian Tebak Angka',
                 icon: '🏛️',
-                x: 550,
-                y: 130,
-                radius: 70,
+                x: 1000,
+                y: 230,
+                radius: 74,
                 color: '#ff416c',
                 action() { Numeria.StageManager.openStageSelector(); }
             },
@@ -380,9 +499,9 @@
                 name: 'Perpustakaan Agung (East)',
                 sub: 'Baca Buku & Trik Rumus',
                 icon: '📚',
-                x: 950,
-                y: 400,
-                radius: 70,
+                x: 1660,
+                y: 700,
+                radius: 74,
                 color: '#4fc3f7',
                 action() { Numeria.LibraryManager.open(); }
             },
@@ -391,9 +510,9 @@
                 name: 'Pasar & Toko Perkakas (West)',
                 sub: 'Beli Tools & Buku Langka',
                 icon: '🏪',
-                x: 160,
-                y: 400,
-                radius: 70,
+                x: 340,
+                y: 700,
+                radius: 74,
                 color: '#ffd152',
                 action() { Numeria.ShopManager.open(); }
             },
@@ -402,15 +521,17 @@
                 name: 'Altar Kemampuan & Gacha (South)',
                 sub: 'Kelola Slot & Spin Kristal',
                 icon: '🔮',
-                x: 550,
-                y: 670,
-                radius: 70,
+                x: 1000,
+                y: 1150,
+                radius: 74,
                 color: '#b388ff',
                 action() { Numeria.AltarManager.open(); }
             }
         ],
 
         activeNearDistrict: null,
+        activeNearNpc: null,
+        activeInteractTarget: null,
 
         buildPixelAssets() {
             if (this.sprites) return;
@@ -707,62 +828,141 @@
                 s.altar = canvas;
             }
 
-            // 13. 5 Distinct HoloCure-style Anime Chibi Sprites (24x28, 4-dir idle & walk, 2-level shading + dark outline)
+            // 12B. Extra Town Props (Bench, Notice Board, Scholar Statue, Crystal Pillar, Stone Fence)
+            // Park Bench (24x14)
+            {
+                const { canvas, ctx } = PixelArt.makeCanvas(24, 14);
+                PixelArt.rect(ctx, 2, 11, 20, 2, 'rgba(10, 14, 24, 0.35)');
+                PixelArt.rect(ctx, 3, 2, 18, 4, '#6e472b');
+                PixelArt.rect(ctx, 4, 2, 16, 1, '#9c663d');
+                PixelArt.rect(ctx, 3, 4, 18, 1, '#4d301c');
+                PixelArt.rect(ctx, 2, 6, 20, 3, '#8a5b38');
+                PixelArt.rect(ctx, 3, 6, 18, 1, '#b37a4c');
+                PixelArt.rect(ctx, 4, 9, 2, 3, '#2b3245');
+                PixelArt.rect(ctx, 18, 9, 2, 3, '#2b3245');
+                PixelArt.rect(ctx, 3, 2, 2, 7, '#2b3245');
+                PixelArt.rect(ctx, 19, 2, 2, 7, '#2b3245');
+                s.bench = canvas;
+            }
+
+            // Quest Notice Board (28x28) - prop for Study Garden (ready for Tahap 3B Quests)
+            {
+                const { canvas, ctx } = PixelArt.makeCanvas(28, 28);
+                PixelArt.rect(ctx, 4, 24, 20, 3, 'rgba(10, 14, 24, 0.38)');
+                // Wooden posts
+                PixelArt.rect(ctx, 5, 16, 3, 10, '#5c361b');
+                PixelArt.rect(ctx, 20, 16, 3, 10, '#5c361b');
+                PixelArt.rect(ctx, 6, 16, 1, 9, '#8a5b38');
+                PixelArt.rect(ctx, 21, 16, 1, 9, '#8a5b38');
+                // Roof cap
+                PixelArt.rect(ctx, 2, 2, 24, 4, '#26539c');
+                PixelArt.rect(ctx, 3, 2, 22, 1, '#4fc3f7');
+                PixelArt.rect(ctx, 2, 5, 24, 1, '#ffd152');
+                // Cork board frame
+                PixelArt.rect(ctx, 3, 6, 22, 12, '#5c361b');
+                PixelArt.rect(ctx, 5, 8, 18, 8, '#b58453');
+                // Pinned quest flyers
+                PixelArt.rect(ctx, 6, 9, 5, 6, '#fff4e0');
+                PixelArt.rect(ctx, 7, 11, 3, 1, '#4fc3f7');
+                PixelArt.rect(ctx, 7, 13, 3, 1, '#8a5b38');
+                PixelArt.rect(ctx, 8, 9, 1, 1, '#ff4d79'); // red pin
+                PixelArt.rect(ctx, 12, 9, 5, 5, '#ffe8b6');
+                PixelArt.rect(ctx, 13, 11, 3, 1, '#b388ff');
+                PixelArt.rect(ctx, 14, 9, 1, 1, '#ffd152');
+                PixelArt.rect(ctx, 18, 10, 4, 5, '#e8f7ff');
+                PixelArt.rect(ctx, 19, 12, 2, 1, '#26539c');
+                PixelArt.rect(ctx, 19, 10, 1, 1, '#00e676');
+                s.noticeBoard = canvas;
+            }
+
+            // Scholar Monument / Crystal Pillar (20x32)
+            {
+                const { canvas, ctx } = PixelArt.makeCanvas(20, 32);
+                PixelArt.rect(ctx, 3, 28, 14, 3, 'rgba(10, 14, 24, 0.4)');
+                PixelArt.rect(ctx, 4, 23, 12, 6, '#3a3254');
+                PixelArt.rect(ctx, 5, 22, 10, 5, '#544a78');
+                PixelArt.rect(ctx, 6, 22, 8, 1, '#8a7eb5');
+                PixelArt.rect(ctx, 7, 12, 6, 11, '#434c66');
+                PixelArt.rect(ctx, 8, 12, 4, 10, '#7b88a3');
+                PixelArt.rect(ctx, 9, 13, 1, 8, '#b4bfcd');
+                // Floating crystal gem on top
+                PixelArt.rect(ctx, 8, 3, 4, 8, '#7c4dff');
+                PixelArt.rect(ctx, 7, 5, 6, 4, '#b388ff');
+                PixelArt.rect(ctx, 9, 4, 2, 5, '#e0c3ff');
+                PixelArt.rect(ctx, 9, 5, 1, 2, '#ffffff');
+                s.crystalPillar = canvas;
+            }
+
+            // Low Garden Fence Segment (16x10)
+            {
+                const { canvas, ctx } = PixelArt.makeCanvas(16, 10);
+                PixelArt.rect(ctx, 1, 7, 14, 2, 'rgba(10, 14, 24, 0.28)');
+                PixelArt.rect(ctx, 2, 1, 3, 7, '#6e472b');
+                PixelArt.rect(ctx, 11, 1, 3, 7, '#6e472b');
+                PixelArt.rect(ctx, 3, 1, 1, 6, '#9c663d');
+                PixelArt.rect(ctx, 12, 1, 1, 6, '#9c663d');
+                PixelArt.rect(ctx, 0, 3, 16, 2, '#8a5b38');
+                PixelArt.rect(ctx, 0, 3, 16, 1, '#b37a4c');
+                PixelArt.rect(ctx, 0, 6, 16, 1, '#5c361b');
+                s.fenceH = canvas;
+            }
+
+            // 13. 5 Upgraded HoloCure-style Anime Chibi Sprites (32x40, 4-dir idle & walk, multi-shade + dark outline)
             s.chars = {};
             const charConfigs = {
                 alya: {
-                    hair: '#ff9ec7', hairDark: '#cf5f91', hairHi: '#ffd9eb',
-                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#00e5ff',
-                    outfit: '#1e2c4f', outfitLight: '#314678', outfitDark: '#121a33',
-                    accent: '#00e5ff', accent2: '#0097a7',
-                    skirt: '#182442', skirtDark: '#0f162b',
-                    boot: '#2c3d69', bootDark: '#192340', clip: '#ff6fa8'
+                    hair: '#ff9ec7', hairDark: '#c95689', hairHi: '#ffd9eb',
+                    skin: '#ffe6d8', skinDark: '#e8bea8', cheek: '#ff8ea6', eye: '#00d8f5', eyeHi: '#aef8ff',
+                    outfit: '#1e2c4f', outfitLight: '#334a80', outfitDark: '#121a33',
+                    accent: '#00e5ff', accent2: '#008fa1',
+                    skirt: '#172340', skirtDark: '#0e1529',
+                    sock: '#182138', boot: '#2b3b63', bootDark: '#161f38', clip: '#ff6fa8'
                 },
                 ren: {
-                    hair: '#5c4485', hairDark: '#362554', hairHi: '#997cd1',
-                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#ffd152',
-                    outfit: '#202647', outfitLight: '#343e70', outfitDark: '#13162b',
+                    hair: '#5c4485', hairDark: '#342252', hairHi: '#9b7fd4',
+                    skin: '#ffe5d6', skinDark: '#e6bba4', cheek: '#ff93a8', eye: '#ffc83d', eyeHi: '#fff3ad',
+                    outfit: '#202647', outfitLight: '#354075', outfitDark: '#13162b',
                     accent: '#b388ff', accent2: '#ffd152',
-                    skirt: '#191e3a', skirtDark: '#101326',
-                    boot: '#2c2959', bootDark: '#181636', clip: '#ffd152'
+                    skirt: '#191e3a', skirtDark: '#0f1224',
+                    sock: '#181c36', boot: '#2a2654', bootDark: '#15132e', clip: '#ffd152'
                 },
                 kanna: {
-                    hair: '#f58c38', hairDark: '#bd5711', hairHi: '#ffc780',
-                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8599', eye: '#00e676',
-                    outfit: '#202b4a', outfitLight: '#344473', outfitDark: '#131a30',
+                    hair: '#f58c38', hairDark: '#b8500d', hairHi: '#ffca85',
+                    skin: '#ffe6d6', skinDark: '#e8bca5', cheek: '#ff859b', eye: '#00d66c', eyeHi: '#a6ffd1',
+                    outfit: '#1f2b4a', outfitLight: '#354778', outfitDark: '#121a30',
                     accent: '#00e676', accent2: '#ffd152',
-                    skirt: '#19233b', skirtDark: '#101729',
-                    boot: '#364566', bootDark: '#1f283d', clip: '#00e676'
+                    skirt: '#18223b', skirtDark: '#0f1629',
+                    sock: '#1e263b', boot: '#344466', bootDark: '#1c2538', clip: '#00e676'
                 },
                 daisuke: {
-                    hair: '#ffe033', hairDark: '#c99c00', hairHi: '#fff8ad',
-                    skin: '#ffe0cc', skinDark: '#e6ba9e', cheek: '#ff8da3', eye: '#546e7a',
-                    outfit: '#1d2740', outfitLight: '#2f3f63', outfitDark: '#121829',
+                    hair: '#ffe033', hairDark: '#c49600', hairHi: '#fff8b3',
+                    skin: '#ffe2ce', skinDark: '#e3b598', cheek: '#ff90a6', eye: '#4f6b7a', eyeHi: '#a7c5d4',
+                    outfit: '#1d2740', outfitLight: '#31426b', outfitDark: '#111829',
                     accent: '#ffe033', accent2: '#00e5ff',
-                    skirt: '#171f33', skirtDark: '#0e1321',
-                    boot: '#27354d', bootDark: '#161e2e', clip: '#ffe033'
+                    skirt: '#161f33', skirtDark: '#0d1321',
+                    sock: '#171e30', boot: '#283652', bootDark: '#141d2e', clip: '#ffe033'
                 },
                 elena: {
-                    hair: '#c73248', hairDark: '#871b2d', hairHi: '#f06e82',
-                    skin: '#ffe3d3', skinDark: '#ebc0ac', cheek: '#ff8da3', eye: '#ffab00',
-                    outfit: '#212b4a', outfitLight: '#344473', outfitDark: '#13192e',
+                    hair: '#c73248', hairDark: '#821829', hairHi: '#f27286',
+                    skin: '#ffe6d8', skinDark: '#e8bea8', cheek: '#ff8ea6', eye: '#ff9d00', eyeHi: '#ffe082',
+                    outfit: '#202a4a', outfitLight: '#354678', outfitDark: '#12182e',
                     accent: '#e03a4c', accent2: '#ffd152',
-                    skirt: '#2e1a2b', skirtDark: '#1c0f1a',
-                    boot: '#422828', bootDark: '#261515', clip: '#ffd152'
+                    skirt: '#2b1929', skirtDark: '#1a0e19',
+                    sock: '#241824', boot: '#452828', bootDark: '#261414', clip: '#ffd152'
                 }
             };
 
             const buildCharSpriteFrame = (charId, cfg, dir, pose, f) => {
-                const { canvas, ctx } = PixelArt.makeCanvas(24, 28);
+                const { canvas, ctx } = PixelArt.makeCanvas(32, 40);
                 const pal = {
-                    O: '#1b1929',
+                    O: '#181526',
                     H: cfg.hair, D: cfg.hairDark, L: cfg.hairHi,
                     S: cfg.skin, N: cfg.skinDark, K: cfg.cheek,
-                    E: cfg.eye, W: '#ffffff',
+                    E: cfg.eye, I: cfg.eyeHi, W: '#ffffff',
                     C: cfg.outfit, V: cfg.outfitLight, U: cfg.outfitDark,
                     A: cfg.accent, G: cfg.accent2,
                     P: cfg.skirt, Q: cfg.skirtDark,
-                    B: cfg.boot, R: cfg.bootDark,
+                    T: cfg.sock, B: cfg.boot, R: cfg.bootDark,
                     X: cfg.clip
                 };
 
@@ -770,391 +970,448 @@
                 const bodyY = isIdle ? (f === 1 ? 1 : 0) : ((f === 1 || f === 3) ? -1 : 0);
                 const headY = bodyY;
                 const tailSwing = isIdle ? (f === 1 ? 1 : 0) : (f === 1 ? -1 : (f === 3 ? 1 : 0));
+                const isMale = (charId === 'ren' || charId === 'daisuke');
 
                 const drawLegsFrontBack = () => {
+                    const drawLeg = (lx, ly, isBack) => {
+                        const skinC = isBack ? pal.N : pal.S;
+                        const sockC = isBack ? pal.Q : pal.T;
+                        const bootC = isBack ? pal.R : pal.B;
+                        if (isMale) {
+                            PixelArt.rect(ctx, lx, ly, 4, 5, isBack ? pal.Q : pal.P);
+                            PixelArt.rect(ctx, lx + 1, ly, 2, 4, isBack ? pal.P : pal.C);
+                            PixelArt.rect(ctx, lx, ly + 5, 4, 3, bootC);
+                            PixelArt.rect(ctx, lx, ly + 7, 4, 1, pal.R);
+                        } else {
+                            PixelArt.rect(ctx, lx, ly, 4, 2, skinC);
+                            PixelArt.rect(ctx, lx, ly + 2, 4, 3, sockC);
+                            PixelArt.rect(ctx, lx + 1, ly + 2, 1, 2, pal.B);
+                            PixelArt.rect(ctx, lx, ly + 5, 4, 3, bootC);
+                            PixelArt.rect(ctx, lx, ly + 7, 4, 1, pal.R);
+                        }
+                    };
                     if (isIdle) {
-                        PixelArt.rect(ctx, 8, 19, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 13, 19, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 8, 21, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 13, 21, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 8, 24, 3, 1, pal.R);
-                        PixelArt.rect(ctx, 13, 24, 3, 1, pal.R);
+                        drawLeg(11, 28, false);
+                        drawLeg(17, 28, false);
                         return;
                     }
                     if (f === 0) {
-                        // Left forward, Right back
-                        PixelArt.rect(ctx, 8, 18, 3, 2, pal.S);
-                        PixelArt.rect(ctx, 8, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 8, 23, 3, 1, pal.R);
-                        PixelArt.rect(ctx, 13, 19, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 13, 21, 3, 3, pal.R);
-                        PixelArt.rect(ctx, 13, 24, 3, 1, pal.R);
+                        drawLeg(11, 27, false);
+                        drawLeg(17, 29, true);
                     } else if (f === 2) {
-                        // Right forward, Left back
-                        PixelArt.rect(ctx, 8, 19, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 8, 21, 3, 3, pal.R);
-                        PixelArt.rect(ctx, 8, 24, 3, 1, pal.R);
-                        PixelArt.rect(ctx, 13, 18, 3, 2, pal.S);
-                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                        drawLeg(11, 29, true);
+                        drawLeg(17, 27, false);
                     } else {
-                        // Passing bounce
-                        PixelArt.rect(ctx, 8, 18, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 8, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 8, 23, 3, 1, pal.R);
-                        PixelArt.rect(ctx, 13, 18, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                        drawLeg(11, 27, false);
+                        drawLeg(17, 27, false);
                     }
                 };
 
                 const drawLegsSide = () => {
+                    const drawLeg = (lx, ly, isBack) => {
+                        const bootC = isBack ? pal.R : pal.B;
+                        if (isMale) {
+                            PixelArt.rect(ctx, lx, ly, 4, 5, isBack ? pal.Q : pal.P);
+                            PixelArt.rect(ctx, lx, ly + 5, 4, 3, bootC);
+                            PixelArt.rect(ctx, lx, ly + 7, 4, 1, pal.R);
+                        } else {
+                            PixelArt.rect(ctx, lx, ly, 4, 2, isBack ? pal.N : pal.S);
+                            PixelArt.rect(ctx, lx, ly + 2, 4, 3, isBack ? pal.Q : pal.T);
+                            PixelArt.rect(ctx, lx, ly + 5, 4, 3, bootC);
+                            PixelArt.rect(ctx, lx, ly + 7, 4, 1, pal.R);
+                        }
+                    };
                     if (isIdle) {
-                        PixelArt.rect(ctx, 9, 19, 4, 2, pal.N);
-                        PixelArt.rect(ctx, 9, 21, 2, 4, pal.R);
-                        PixelArt.rect(ctx, 11, 21, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 11, 24, 3, 1, pal.R);
+                        drawLeg(12, 28, true);
+                        drawLeg(15, 28, false);
                         return;
                     }
                     if (f === 0) {
-                        // Back leg left, Front leg right
-                        PixelArt.rect(ctx, 7, 19, 2, 2, pal.N);
-                        PixelArt.rect(ctx, 6, 21, 3, 4, pal.R);
-                        PixelArt.rect(ctx, 13, 18, 2, 2, pal.S);
-                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 13, 23, 3, 1, pal.R);
+                        drawLeg(9, 28, true);
+                        drawLeg(17, 27, false);
                     } else if (f === 2) {
-                        // Opposite stride
-                        PixelArt.rect(ctx, 7, 19, 2, 2, pal.S);
-                        PixelArt.rect(ctx, 6, 21, 3, 4, pal.B);
-                        PixelArt.rect(ctx, 6, 24, 3, 1, pal.R);
-                        PixelArt.rect(ctx, 13, 18, 2, 2, pal.N);
-                        PixelArt.rect(ctx, 13, 20, 3, 3, pal.R);
+                        drawLeg(9, 27, false);
+                        drawLeg(17, 28, true);
                     } else {
-                        // Passing center
-                        PixelArt.rect(ctx, 10, 18, 3, 2, pal.N);
-                        PixelArt.rect(ctx, 10, 20, 3, 3, pal.B);
-                        PixelArt.rect(ctx, 10, 23, 3, 1, pal.R);
+                        drawLeg(13, 27, true);
+                        drawLeg(14, 27, false);
                     }
                 };
 
                 const drawArmsFrontBack = () => {
-                    const armBase = (charId === 'elena') ? pal.A : pal.C;
-                    const armHi = (charId === 'elena') ? '#f56776' : pal.V;
-                    const armShade = (charId === 'elena') ? pal.D : pal.U;
-                    let leftArmY = 12 + bodyY;
-                    let rightArmY = 12 + bodyY;
-                    let leftIsBack = false;
-                    let rightIsBack = false;
-
+                    const armBase = (charId === 'elena') ? pal.C : pal.C;
+                    const armHi = pal.V;
+                    const armShade = pal.U;
+                    let leftY = 18 + bodyY;
+                    let rightY = 18 + bodyY;
+                    let leftBack = false;
+                    let rightBack = false;
                     if (!isIdle) {
-                        if (f === 0) {
-                            leftArmY = 13 + bodyY;
-                            rightArmY = 11 + bodyY;
-                            leftIsBack = true;
-                        } else if (f === 2) {
-                            leftArmY = 11 + bodyY;
-                            rightArmY = 13 + bodyY;
-                            rightIsBack = true;
-                        }
+                        if (f === 0) { leftY = 19 + bodyY; rightY = 17 + bodyY; leftBack = true; }
+                        else if (f === 2) { leftY = 17 + bodyY; rightY = 19 + bodyY; rightBack = true; }
                     }
-
                     // Left arm
-                    PixelArt.rect(ctx, 6, leftArmY, 2, 4, leftIsBack ? armShade : armBase);
-                    PixelArt.rect(ctx, 7, leftArmY, 1, 2, leftIsBack ? armBase : armHi);
-                    PixelArt.rect(ctx, 6, leftArmY + 4, 2, 1, leftIsBack ? pal.N : pal.S);
-
+                    PixelArt.rect(ctx, 8, leftY, 3, 6, leftBack ? armShade : armBase);
+                    PixelArt.rect(ctx, 9, leftY + 1, 1, 4, leftBack ? armBase : armHi);
+                    PixelArt.rect(ctx, 8, leftY + 5, 3, 1, pal.A); // cuff trim
+                    PixelArt.rect(ctx, 8, leftY + 6, 3, 2, leftBack ? pal.N : pal.S);
                     // Right arm
-                    PixelArt.rect(ctx, 16, rightArmY, 2, 4, rightIsBack ? armShade : armBase);
-                    PixelArt.rect(ctx, 16, rightArmY, 1, 2, rightIsBack ? armBase : armHi);
-                    PixelArt.rect(ctx, 16, rightArmY + 4, 2, 1, rightIsBack ? pal.N : pal.S);
+                    PixelArt.rect(ctx, 21, rightY, 3, 6, rightBack ? armShade : armBase);
+                    PixelArt.rect(ctx, 22, rightY + 1, 1, 4, rightBack ? armBase : armHi);
+                    PixelArt.rect(ctx, 21, rightY + 5, 3, 1, pal.A);
+                    PixelArt.rect(ctx, 21, rightY + 6, 3, 2, rightBack ? pal.N : pal.S);
                 };
 
                 if (dir === 'down') {
                     // Back hair / cape behind body
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 5, 6 + headY, 2, 8, pal.H);
-                        PixelArt.rect(ctx, 17, 6 + headY, 2, 8, pal.H);
-                        PixelArt.rect(ctx, 5, 11 + headY, 2, 3, pal.D);
-                        PixelArt.rect(ctx, 17, 11 + headY, 2, 3, pal.D);
+                        PixelArt.rect(ctx, 7, 9 + headY, 3, 12, pal.H);
+                        PixelArt.rect(ctx, 22, 9 + headY, 3, 12, pal.H);
+                        PixelArt.rect(ctx, 7, 17 + headY, 3, 4, pal.D);
+                        PixelArt.rect(ctx, 22, 17 + headY, 3, 4, pal.D);
+                        PixelArt.rect(ctx, 8, 21 + headY, 2, 1, pal.D);
+                        PixelArt.rect(ctx, 22, 21 + headY, 2, 1, pal.D);
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 3, 9, pal.H);
-                        PixelArt.rect(ctx, 18, 6 + headY - tailSwing, 3, 9, pal.H);
-                        PixelArt.rect(ctx, 3, 12 + headY + tailSwing, 3, 3, pal.D);
-                        PixelArt.rect(ctx, 18, 12 + headY - tailSwing, 3, 3, pal.D);
-                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 1, 4, pal.L);
-                        PixelArt.rect(ctx, 19, 6 + headY - tailSwing, 1, 4, pal.L);
+                        // Volumetric curved twintails
+                        PixelArt.rect(ctx, 3, 7 + headY + tailSwing, 5, 12, pal.H);
+                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 4, 3, pal.L);
+                        PixelArt.rect(ctx, 3, 16 + headY + tailSwing, 5, 4, pal.D);
+                        PixelArt.rect(ctx, 4, 20 + headY + tailSwing, 3, 2, pal.D);
+                        PixelArt.rect(ctx, 5, 10 + headY + tailSwing, 1, 6, pal.L);
+                        PixelArt.rect(ctx, 7, 7 + headY + tailSwing, 1, 2, pal.U); // tie
+
+                        PixelArt.rect(ctx, 24, 7 + headY - tailSwing, 5, 12, pal.H);
+                        PixelArt.rect(ctx, 24, 6 + headY - tailSwing, 4, 3, pal.L);
+                        PixelArt.rect(ctx, 24, 16 + headY - tailSwing, 5, 4, pal.D);
+                        PixelArt.rect(ctx, 25, 20 + headY - tailSwing, 3, 2, pal.D);
+                        PixelArt.rect(ctx, 26, 10 + headY - tailSwing, 1, 6, pal.L);
+                        PixelArt.rect(ctx, 24, 7 + headY - tailSwing, 1, 2, pal.U);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 5, 6 + headY, 2, 13, pal.D);
-                        PixelArt.rect(ctx, 17, 6 + headY, 2, 13, pal.D);
-                        PixelArt.rect(ctx, 5, 8 + headY, 1, 9, pal.H);
-                        PixelArt.rect(ctx, 18, 8 + headY, 1, 9, pal.H);
-                        // Small cape back flare
-                        PixelArt.rect(ctx, 5, 13 + bodyY, 14, 5, pal.U);
-                        PixelArt.rect(ctx, 5, 17 + bodyY, 14, 1, pal.G);
+                        // Long flowing crimson hair past waist
+                        PixelArt.rect(ctx, 6, 9 + headY, 4, 19, pal.D);
+                        PixelArt.rect(ctx, 22, 9 + headY, 4, 19, pal.D);
+                        PixelArt.rect(ctx, 7, 10 + headY, 2, 15, pal.H);
+                        PixelArt.rect(ctx, 23, 10 + headY, 2, 15, pal.H);
+                        PixelArt.rect(ctx, 7, 12 + headY, 1, 5, pal.L);
+                        PixelArt.rect(ctx, 24, 12 + headY, 1, 5, pal.L);
+                        // Capelet behind shoulders
+                        PixelArt.rect(ctx, 7, 18 + bodyY, 18, 7, pal.U);
+                        PixelArt.rect(ctx, 7, 24 + bodyY, 18, 1, pal.G);
                     }
 
                     drawLegsFrontBack();
 
-                    // Uniform torso with 2-level shading
-                    const tY = 11 + bodyY;
-                    PixelArt.rect(ctx, 8, tY, 8, 6, pal.C);
-                    PixelArt.rect(ctx, 9, tY + 1, 6, 3, pal.V);
-                    PixelArt.rect(ctx, 8, tY + 5, 8, 1, pal.U);
-                    PixelArt.rect(ctx, 8, tY + 1, 1, 4, pal.U);
-                    PixelArt.rect(ctx, 7, 16 + bodyY, 10, 3, pal.P);
-                    PixelArt.rect(ctx, 7, 18 + bodyY, 10, 1, pal.Q);
-                    PixelArt.rect(ctx, 11, 16 + bodyY, 2, 3, pal.Q);
+                    // Torso / Academy Blazer
+                    const tY = 17 + bodyY;
+                    PixelArt.rect(ctx, 11, tY, 10, 8, pal.C);
+                    PixelArt.rect(ctx, 12, tY + 1, 8, 5, pal.V);
+                    PixelArt.rect(ctx, 11, tY + 7, 10, 1, pal.U);
+                    PixelArt.rect(ctx, 11, tY + 1, 1, 6, pal.U);
+                    // Skirt / Lower coat
+                    PixelArt.rect(ctx, 10, 24 + bodyY, 12, 4, pal.P);
+                    PixelArt.rect(ctx, 10, 27 + bodyY, 12, 1, pal.Q);
+                    PixelArt.rect(ctx, 13, 24 + bodyY, 1, 4, pal.Q);
+                    PixelArt.rect(ctx, 18, 24 + bodyY, 1, 4, pal.Q);
 
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 10, tY, 4, 2, '#e6efff');
-                        PixelArt.rect(ctx, 8, tY + 1, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 15, tY + 1, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.G);
-                        PixelArt.rect(ctx, 11, tY + 1, 2, 2, pal.A);
-                        PixelArt.rect(ctx, 7, 17 + bodyY, 10, 1, pal.A);
+                        PixelArt.rect(ctx, 14, tY, 4, 4, '#eef5ff'); // white shirt
+                        PixelArt.rect(ctx, 12, tY + 1, 1, 5, pal.A); // cyan lapel trim
+                        PixelArt.rect(ctx, 19, tY + 1, 1, 5, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 1, 4, 2, pal.G); // teal bow
+                        PixelArt.rect(ctx, 15, tY + 1, 2, 3, pal.A);
+                        PixelArt.rect(ctx, 10, 26 + bodyY, 12, 1, pal.A); // cyan skirt hem
                     } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 7, tY - 1, 10, 3, pal.C);
-                        PixelArt.rect(ctx, 8, tY - 1, 8, 1, pal.G);
-                        PixelArt.rect(ctx, 9, tY, 6, 2, pal.A);
-                        PixelArt.rect(ctx, 11, tY + 1, 2, 2, pal.G);
-                        PixelArt.rect(ctx, 9, tY + 2, 1, 4, pal.A);
-                        PixelArt.rect(ctx, 14, tY + 2, 1, 4, pal.A);
-                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
-                        PixelArt.rect(ctx, 15, 16 + bodyY, 1, 4, pal.G);
+                        // High aristocratic collar + gold brooch + purple filigree coat
+                        PixelArt.rect(ctx, 10, tY - 1, 12, 3, pal.C);
+                        PixelArt.rect(ctx, 11, tY - 1, 10, 1, pal.G);
+                        PixelArt.rect(ctx, 13, tY, 6, 3, pal.A);
+                        PixelArt.rect(ctx, 15, tY + 1, 2, 2, pal.G); // gold brooch
+                        PixelArt.rect(ctx, 12, tY + 3, 1, 5, pal.A);
+                        PixelArt.rect(ctx, 19, tY + 3, 1, 5, pal.A);
+                        PixelArt.rect(ctx, 10, 24 + bodyY, 2, 5, pal.C);
+                        PixelArt.rect(ctx, 20, 24 + bodyY, 2, 5, pal.C);
+                        PixelArt.rect(ctx, 10, 28 + bodyY, 2, 1, pal.G);
+                        PixelArt.rect(ctx, 20, 28 + bodyY, 2, 1, pal.G);
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 8, tY + 1, 2, 3, pal.A);
-                        PixelArt.rect(ctx, 14, tY + 1, 2, 3, pal.G);
-                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.A);
-                        PixelArt.rect(ctx, 11, tY + 1, 2, 1, pal.G);
-                        PixelArt.rect(ctx, 11, tY + 3, 2, 3, pal.G);
+                        PixelArt.rect(ctx, 14, tY, 4, 3, '#eef5ff');
+                        PixelArt.rect(ctx, 12, tY + 1, 2, 4, pal.A); // green lapel
+                        PixelArt.rect(ctx, 18, tY + 1, 2, 4, pal.G); // gold lapel
+                        PixelArt.rect(ctx, 14, tY + 1, 4, 2, '#1a2033'); // dark bow
+                        PixelArt.rect(ctx, 15, tY + 4, 2, 1, pal.G); // gold button
+                        PixelArt.rect(ctx, 15, tY + 6, 2, 1, pal.G);
                     } else if (charId === 'daisuke') {
-                        PixelArt.rect(ctx, 7, tY, 10, 2, pal.U);
-                        PixelArt.rect(ctx, 8, tY, 8, 1, pal.A);
-                        PixelArt.rect(ctx, 10, tY + 1, 4, 4, '#141824');
-                        PixelArt.rect(ctx, 10, tY + 1, 1, 3, pal.G);
-                        PixelArt.rect(ctx, 13, tY + 1, 1, 3, pal.G);
-                        PixelArt.rect(ctx, 8, tY + 2, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 15, tY + 2, 1, 3, pal.A);
-                        PixelArt.rect(ctx, 7, 16 + bodyY, 10, 1, pal.A);
+                        // Hoodie + cyan drawstrings + open blazer with yellow trim
+                        PixelArt.rect(ctx, 10, tY, 12, 2, pal.U);
+                        PixelArt.rect(ctx, 11, tY, 10, 1, pal.A);
+                        PixelArt.rect(ctx, 13, tY + 1, 6, 6, '#141926'); // inner hoodie
+                        PixelArt.rect(ctx, 14, tY + 2, 1, 4, pal.G); // cyan drawstring
+                        PixelArt.rect(ctx, 17, tY + 2, 1, 4, pal.G);
+                        PixelArt.rect(ctx, 11, tY + 2, 1, 5, pal.A); // yellow lapel
+                        PixelArt.rect(ctx, 20, tY + 2, 1, 5, pal.A);
+                        PixelArt.rect(ctx, 10, 24 + bodyY, 12, 1, pal.A);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 6, tY + 1, 12, 4, pal.C);
-                        PixelArt.rect(ctx, 7, tY + 1, 10, 1, pal.V);
-                        PixelArt.rect(ctx, 6, tY + 4, 12, 1, pal.G);
-                        PixelArt.rect(ctx, 8, tY + 2, 1, 2, pal.A);
-                        PixelArt.rect(ctx, 15, tY + 2, 1, 2, pal.A);
-                        PixelArt.rect(ctx, 10, tY + 1, 4, 2, pal.A);
+                        PixelArt.rect(ctx, 14, tY, 4, 3, '#eef5ff');
+                        PixelArt.rect(ctx, 12, tY + 1, 1, 5, pal.A); // crimson lapel
+                        PixelArt.rect(ctx, 19, tY + 1, 1, 5, pal.A);
+                        PixelArt.rect(ctx, 14, tY + 1, 4, 2, pal.A); // red ribbon
+                        PixelArt.rect(ctx, 15, tY + 3, 2, 2, pal.A);
+                        PixelArt.rect(ctx, 10, 25 + bodyY, 12, 1, pal.G);
                     }
 
                     drawArmsFrontBack();
 
-                    // Head & face (rows 3..10 + headY)
-                    PixelArt.rect(ctx, 7, 4 + headY, 10, 7, pal.S);
-                    PixelArt.rect(ctx, 7, 6 + headY, 10, 1, pal.N); // brow shadow
-                    PixelArt.rect(ctx, 8, 10 + headY, 8, 1, pal.N); // chin shadow
-                    // Cheeks & Eyes
-                    PixelArt.rect(ctx, 8, 9 + headY, 1, 1, pal.K);
-                    PixelArt.rect(ctx, 15, 9 + headY, 1, 1, pal.K);
-                    PixelArt.rect(ctx, 8, 7 + headY, 1, 1, pal.W);
-                    PixelArt.rect(ctx, 9, 7 + headY, 1, 1, pal.O);
-                    PixelArt.rect(ctx, 8, 8 + headY, 2, 1, pal.E);
-                    PixelArt.rect(ctx, 14, 7 + headY, 1, 1, pal.W);
-                    PixelArt.rect(ctx, 15, 7 + headY, 1, 1, pal.O);
-                    PixelArt.rect(ctx, 14, 8 + headY, 2, 1, pal.E);
+                    // Head & Face (rounded anime chibi face: x=9..22, y=6..17)
+                    PixelArt.rect(ctx, 9, 7 + headY, 14, 9, pal.S);
+                    PixelArt.rect(ctx, 10, 16 + headY, 12, 1, pal.S);
+                    PixelArt.rect(ctx, 12, 17 + headY, 8, 1, pal.N); // tapered chin shade
+                    PixelArt.rect(ctx, 9, 9 + headY, 14, 1, pal.N); // subtle brow shade
 
-                    // Hair crown + 2-level shading + bangs
-                    PixelArt.rect(ctx, 7, 3 + headY, 10, 2, pal.H);
-                    PixelArt.rect(ctx, 8, 3 + headY, 8, 1, pal.L);
-                    PixelArt.rect(ctx, 6, 4 + headY, 12, 2, pal.H);
-                    PixelArt.rect(ctx, 9, 4 + headY, 6, 1, pal.L);
-                    PixelArt.rect(ctx, 6, 6 + headY, 1, 3, pal.D);
-                    PixelArt.rect(ctx, 17, 6 + headY, 1, 3, pal.D);
-                    // Textured bang strands
-                    PixelArt.rect(ctx, 8, 5 + headY, 2, 2, pal.H);
-                    PixelArt.rect(ctx, 11, 5 + headY, 2, 2, pal.D);
-                    PixelArt.rect(ctx, 14, 5 + headY, 2, 2, pal.H);
+                    // Expressive 3x3 Anime Eyes
+                    // Left eye (11..13, 11..13)
+                    PixelArt.rect(ctx, 11, 11 + headY, 3, 1, pal.O); // upper lash
+                    PixelArt.rect(ctx, 11, 12 + headY, 3, 2, pal.E); // iris
+                    PixelArt.rect(ctx, 12, 12 + headY, 1, 1, pal.O); // pupil
+                    PixelArt.rect(ctx, 11, 12 + headY, 1, 1, pal.W); // sparkle
+                    PixelArt.rect(ctx, 13, 13 + headY, 1, 1, pal.I); // lower iris glow
+                    // Right eye (18..20, 11..13)
+                    PixelArt.rect(ctx, 18, 11 + headY, 3, 1, pal.O);
+                    PixelArt.rect(ctx, 18, 12 + headY, 3, 2, pal.E);
+                    PixelArt.rect(ctx, 19, 12 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 18, 12 + headY, 1, 1, pal.W);
+                    PixelArt.rect(ctx, 20, 13 + headY, 1, 1, pal.I);
 
-                    if (charId === 'alya') {
-                        PixelArt.rect(ctx, 14, 5 + headY, 3, 2, pal.X);
-                        PixelArt.rect(ctx, 15, 5 + headY, 1, 1, '#fff3b0');
-                    } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 10, 2 + headY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 11, 2 + headY, 2, 1, pal.L);
+                    // Blush & Cute Mouth
+                    PixelArt.rect(ctx, 10, 14 + headY, 2, 1, pal.K);
+                    PixelArt.rect(ctx, 20, 14 + headY, 2, 1, pal.K);
+                    if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 14, 15 + headY, 4, 1, '#ffffff'); // confident grin
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 14, 5 + headY, 3, 2, '#00e676');
-                        PixelArt.rect(ctx, 15, 5 + headY, 1, 2, '#00994d');
-                    } else if (charId === 'daisuke') {
-                        PixelArt.rect(ctx, 7, 2 + headY, 2, 2, pal.H);
-                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
+                        PixelArt.rect(ctx, 15, 15 + headY, 2, 1, '#e67e8d'); // cheerful smile
+                    } else {
+                        PixelArt.rect(ctx, 15, 15 + headY, 2, 1, pal.N);
+                    }
+
+                    // Elena's 1px Delicate Rimmed Glasses (framing AROUND eyes, never blocking iris!)
+                    if (charId === 'elena') {
+                        const gf = '#3c445c';
+                        PixelArt.rect(ctx, 10, 10 + headY, 5, 1, gf); // left top
+                        PixelArt.rect(ctx, 10, 14 + headY, 5, 1, gf); // left bottom
+                        PixelArt.rect(ctx, 10, 11 + headY, 1, 3, gf); // left outer
+                        PixelArt.rect(ctx, 14, 11 + headY, 1, 3, gf); // left inner
+                        PixelArt.rect(ctx, 15, 11 + headY, 2, 1, '#636e8a'); // nose bridge
+                        PixelArt.rect(ctx, 17, 10 + headY, 5, 1, gf); // right top
+                        PixelArt.rect(ctx, 17, 14 + headY, 5, 1, gf); // right bottom
+                        PixelArt.rect(ctx, 17, 11 + headY, 1, 3, gf); // right inner
+                        PixelArt.rect(ctx, 21, 11 + headY, 1, 3, gf); // right outer
+                    }
+
+                    // Sculpted Hair Crown + Highlight Sheen + Layered Bangs
+                    PixelArt.rect(ctx, 9, 4 + headY, 14, 4, pal.H);
+                    PixelArt.rect(ctx, 8, 5 + headY, 16, 4, pal.H);
+                    PixelArt.rect(ctx, 10, 5 + headY, 12, 1, pal.L); // upper crown sheen
+                    PixelArt.rect(ctx, 11, 6 + headY, 4, 1, pal.L);
+                    PixelArt.rect(ctx, 17, 6 + headY, 4, 1, pal.L);
+                    // Side framing hair locks
+                    PixelArt.rect(ctx, 8, 8 + headY, 2, 6, pal.H);
+                    PixelArt.rect(ctx, 22, 8 + headY, 2, 6, pal.H);
+                    PixelArt.rect(ctx, 8, 12 + headY, 1, 3, pal.D);
+                    PixelArt.rect(ctx, 23, 12 + headY, 1, 3, pal.D);
+                    // Textured bangs
+                    PixelArt.rect(ctx, 10, 8 + headY, 3, 2, pal.H);
+                    PixelArt.rect(ctx, 14, 8 + headY, 4, 3, pal.H);
+                    PixelArt.rect(ctx, 15, 9 + headY, 2, 2, pal.D);
+                    PixelArt.rect(ctx, 19, 8 + headY, 3, 2, pal.H);
+
+                    // Signature Head Details
+                    if (charId === 'alya') {
+                        // Delicate sakura flower clip
+                        PixelArt.rect(ctx, 20, 7 + headY, 3, 3, pal.X);
+                        PixelArt.rect(ctx, 21, 8 + headY, 1, 1, '#fff3b0');
+                    } else if (charId === 'ren') {
+                        // Layered ahoge + spiky bangs
                         PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 5, 5 + headY, 1, 3, pal.H);
-                        PixelArt.rect(ctx, 18, 5 + headY, 1, 3, pal.H);
-                    } else if (charId === 'elena') {
-                        // Glasses frame
-                        PixelArt.rect(ctx, 7, 7 + headY, 3, 1, '#262b3b');
-                        PixelArt.rect(ctx, 14, 7 + headY, 3, 1, '#262b3b');
-                        PixelArt.rect(ctx, 10, 7 + headY, 4, 1, '#1b1929');
+                        PixelArt.rect(ctx, 15, 2 + headY, 2, 1, pal.L);
+                        PixelArt.rect(ctx, 7, 7 + headY, 1, 3, pal.D);
+                        PixelArt.rect(ctx, 24, 7 + headY, 1, 3, pal.D);
+                    } else if (charId === 'kanna') {
+                        // 4-leaf emerald clover clip
+                        PixelArt.rect(ctx, 20, 7 + headY, 3, 3, '#00e676');
+                        PixelArt.rect(ctx, 21, 8 + headY, 1, 1, '#008c45');
+                    } else if (charId === 'daisuke') {
+                        // 5 distinct spiky golden hair tufts!
+                        PixelArt.rect(ctx, 7, 3 + headY, 3, 3, pal.H);
+                        PixelArt.rect(ctx, 11, 2 + headY, 3, 3, pal.L);
+                        PixelArt.rect(ctx, 15, 1 + headY, 3, 3, pal.L);
+                        PixelArt.rect(ctx, 19, 2 + headY, 3, 3, pal.H);
+                        PixelArt.rect(ctx, 22, 3 + headY, 3, 3, pal.H);
+                        PixelArt.rect(ctx, 6, 7 + headY, 2, 3, pal.H);
+                        PixelArt.rect(ctx, 24, 7 + headY, 2, 3, pal.H);
+                        PixelArt.rect(ctx, 6, 10 + headY, 2, 2, pal.D);
+                        PixelArt.rect(ctx, 24, 10 + headY, 2, 2, pal.D);
                     }
                 } else if (dir === 'up') {
                     drawLegsFrontBack();
 
-                    const tY = 11 + bodyY;
-                    PixelArt.rect(ctx, 8, tY, 8, 6, pal.C);
-                    PixelArt.rect(ctx, 9, tY + 1, 6, 3, pal.V);
-                    PixelArt.rect(ctx, 8, tY + 5, 8, 1, pal.U);
-                    PixelArt.rect(ctx, 7, 16 + bodyY, 10, 3, pal.P);
-                    PixelArt.rect(ctx, 7, 18 + bodyY, 10, 1, pal.Q);
+                    const tY = 17 + bodyY;
+                    PixelArt.rect(ctx, 11, tY, 10, 8, pal.C);
+                    PixelArt.rect(ctx, 12, tY + 1, 8, 5, pal.V);
+                    PixelArt.rect(ctx, 11, tY + 7, 10, 1, pal.U);
+                    PixelArt.rect(ctx, 10, 24 + bodyY, 12, 4, pal.P);
+                    PixelArt.rect(ctx, 10, 27 + bodyY, 12, 1, pal.Q);
 
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 7, 17 + bodyY, 10, 1, pal.A);
+                        PixelArt.rect(ctx, 10, 26 + bodyY, 12, 1, pal.A);
                     } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 7, tY - 1, 10, 3, pal.C);
-                        PixelArt.rect(ctx, 8, tY - 1, 8, 1, pal.G);
-                        PixelArt.rect(ctx, 11, tY + 1, 2, 6, pal.A);
-                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
-                        PixelArt.rect(ctx, 15, 16 + bodyY, 1, 4, pal.G);
+                        PixelArt.rect(ctx, 10, tY - 1, 12, 3, pal.C);
+                        PixelArt.rect(ctx, 11, tY - 1, 10, 1, pal.G);
+                        PixelArt.rect(ctx, 15, tY + 2, 2, 6, pal.A);
+                        PixelArt.rect(ctx, 10, 24 + bodyY, 2, 5, pal.C);
+                        PixelArt.rect(ctx, 20, 24 + bodyY, 2, 5, pal.C);
+                        PixelArt.rect(ctx, 10, 28 + bodyY, 2, 1, pal.G);
+                        PixelArt.rect(ctx, 20, 28 + bodyY, 2, 1, pal.G);
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 8, tY + 1, 2, 4, pal.A);
-                        PixelArt.rect(ctx, 14, tY + 1, 2, 4, pal.G);
+                        PixelArt.rect(ctx, 12, tY + 2, 2, 4, pal.A);
+                        PixelArt.rect(ctx, 18, tY + 2, 2, 4, pal.G);
                     } else if (charId === 'daisuke') {
-                        // Folded hoodie back with bright yellow trim
-                        PixelArt.rect(ctx, 7, tY, 10, 4, pal.U);
-                        PixelArt.rect(ctx, 8, tY + 3, 8, 1, pal.A);
-                        PixelArt.rect(ctx, 11, tY + 4, 2, 2, pal.A);
+                        // Folded hoodie back with bright yellow rim
+                        PixelArt.rect(ctx, 10, tY, 12, 5, pal.U);
+                        PixelArt.rect(ctx, 11, tY + 4, 10, 1, pal.A);
+                        PixelArt.rect(ctx, 15, tY + 5, 2, 2, pal.A);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 6, tY + 1, 12, 5, pal.C);
-                        PixelArt.rect(ctx, 7, tY + 1, 10, 1, pal.V);
-                        PixelArt.rect(ctx, 6, tY + 5, 12, 1, pal.G);
+                        PixelArt.rect(ctx, 8, tY + 1, 16, 7, pal.C);
+                        PixelArt.rect(ctx, 9, tY + 1, 14, 1, pal.V);
+                        PixelArt.rect(ctx, 8, tY + 7, 16, 1, pal.G);
                     }
 
                     drawArmsFrontBack();
 
                     // Full back of head & hair
-                    PixelArt.rect(ctx, 7, 3 + headY, 10, 8, pal.H);
-                    PixelArt.rect(ctx, 6, 4 + headY, 12, 6, pal.H);
-                    PixelArt.rect(ctx, 8, 4 + headY, 8, 2, pal.L);
-                    PixelArt.rect(ctx, 6, 9 + headY, 12, 2, pal.D);
+                    PixelArt.rect(ctx, 9, 4 + headY, 14, 12, pal.H);
+                    PixelArt.rect(ctx, 8, 5 + headY, 16, 10, pal.H);
+                    PixelArt.rect(ctx, 10, 5 + headY, 12, 2, pal.L);
+                    PixelArt.rect(ctx, 8, 13 + headY, 16, 3, pal.D);
 
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 6, 9 + headY, 12, 5, pal.H);
-                        PixelArt.rect(ctx, 6, 12 + headY, 12, 2, pal.D);
-                        PixelArt.rect(ctx, 15, 6 + headY, 2, 2, pal.X);
+                        PixelArt.rect(ctx, 8, 14 + headY, 16, 7, pal.H);
+                        PixelArt.rect(ctx, 8, 19 + headY, 16, 2, pal.D);
+                        PixelArt.rect(ctx, 20, 8 + headY, 3, 3, pal.X);
                     } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 10, 2 + headY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 11, 2 + headY, 2, 1, pal.L);
-                    } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 3, 9, pal.H);
-                        PixelArt.rect(ctx, 18, 6 + headY - tailSwing, 3, 9, pal.H);
-                        PixelArt.rect(ctx, 3, 12 + headY + tailSwing, 3, 3, pal.D);
-                        PixelArt.rect(ctx, 18, 12 + headY - tailSwing, 3, 3, pal.D);
-                        PixelArt.rect(ctx, 15, 5 + headY, 2, 2, '#00e676');
-                    } else if (charId === 'daisuke') {
-                        PixelArt.rect(ctx, 7, 2 + headY, 2, 2, pal.H);
-                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
                         PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
+                        PixelArt.rect(ctx, 15, 2 + headY, 2, 1, pal.L);
+                    } else if (charId === 'kanna') {
+                        PixelArt.rect(ctx, 3, 7 + headY + tailSwing, 5, 13, pal.H);
+                        PixelArt.rect(ctx, 3, 17 + headY + tailSwing, 5, 3, pal.D);
+                        PixelArt.rect(ctx, 24, 7 + headY - tailSwing, 5, 13, pal.H);
+                        PixelArt.rect(ctx, 24, 17 + headY - tailSwing, 5, 3, pal.D);
+                        PixelArt.rect(ctx, 20, 7 + headY, 3, 3, '#00e676');
+                    } else if (charId === 'daisuke') {
+                        PixelArt.rect(ctx, 7, 3 + headY, 3, 3, pal.H);
+                        PixelArt.rect(ctx, 11, 2 + headY, 3, 3, pal.L);
+                        PixelArt.rect(ctx, 15, 1 + headY, 3, 3, pal.L);
+                        PixelArt.rect(ctx, 19, 2 + headY, 3, 3, pal.H);
+                        PixelArt.rect(ctx, 22, 3 + headY, 3, 3, pal.H);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 6, 9 + headY, 12, 8, pal.H);
-                        PixelArt.rect(ctx, 7, 14 + headY, 10, 3, pal.D);
-                        PixelArt.rect(ctx, 9, 10 + headY, 6, 3, pal.L);
+                        PixelArt.rect(ctx, 7, 14 + headY, 18, 13, pal.H);
+                        PixelArt.rect(ctx, 8, 23 + headY, 16, 4, pal.D);
+                        PixelArt.rect(ctx, 11, 15 + headY, 10, 4, pal.L);
                     }
                 } else {
                     // Side profile view (facing RIGHT; mirrored horizontally for LEFT)
                     if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 3, 6 + headY + tailSwing, 4, 9, pal.D);
-                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 3, 6, pal.H);
-                        PixelArt.rect(ctx, 4, 6 + headY + tailSwing, 2, 3, pal.L);
+                        PixelArt.rect(ctx, 4, 7 + headY + tailSwing, 6, 13, pal.D);
+                        PixelArt.rect(ctx, 5, 7 + headY + tailSwing, 5, 9, pal.H);
+                        PixelArt.rect(ctx, 6, 7 + headY + tailSwing, 3, 4, pal.L);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 5, 6 + headY, 4, 12, pal.D);
-                        PixelArt.rect(ctx, 6, 7 + headY, 3, 9, pal.H);
+                        PixelArt.rect(ctx, 6, 9 + headY, 6, 18, pal.D);
+                        PixelArt.rect(ctx, 7, 10 + headY, 4, 14, pal.H);
                     } else if (charId === 'alya') {
-                        PixelArt.rect(ctx, 6, 7 + headY, 3, 7, pal.D);
-                        PixelArt.rect(ctx, 7, 7 + headY, 2, 5, pal.H);
+                        PixelArt.rect(ctx, 8, 10 + headY, 4, 11, pal.D);
+                        PixelArt.rect(ctx, 9, 10 + headY, 3, 8, pal.H);
                     }
 
                     drawLegsSide();
 
-                    const tY = 11 + bodyY;
-                    PixelArt.rect(ctx, 8, tY, 7, 6, pal.C);
-                    PixelArt.rect(ctx, 12, tY + 1, 3, 3, pal.V);
-                    PixelArt.rect(ctx, 8, tY + 1, 2, 5, pal.U);
-                    PixelArt.rect(ctx, 7, 16 + bodyY, 8, 3, pal.P);
-                    PixelArt.rect(ctx, 7, 18 + bodyY, 8, 1, pal.Q);
+                    const tY = 17 + bodyY;
+                    PixelArt.rect(ctx, 11, tY, 9, 8, pal.C);
+                    PixelArt.rect(ctx, 15, tY + 1, 5, 5, pal.V);
+                    PixelArt.rect(ctx, 11, tY + 1, 2, 7, pal.U);
+                    PixelArt.rect(ctx, 10, 24 + bodyY, 10, 4, pal.P);
+                    PixelArt.rect(ctx, 10, 27 + bodyY, 10, 1, pal.Q);
 
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 14, tY + 1, 2, 2, pal.A);
-                        PixelArt.rect(ctx, 13, tY + 1, 2, 3, pal.G);
-                        PixelArt.rect(ctx, 7, 17 + bodyY, 8, 1, pal.A);
+                        PixelArt.rect(ctx, 18, tY + 1, 3, 3, pal.A);
+                        PixelArt.rect(ctx, 17, tY + 1, 2, 3, pal.G);
+                        PixelArt.rect(ctx, 10, 26 + bodyY, 10, 1, pal.A);
                     } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 7, tY - 1, 9, 3, pal.C);
-                        PixelArt.rect(ctx, 7, tY - 1, 9, 1, pal.G);
-                        PixelArt.rect(ctx, 9, tY, 6, 2, pal.A);
-                        PixelArt.rect(ctx, 14, tY + 1, 1, 2, pal.G);
-                        PixelArt.rect(ctx, 8, 16 + bodyY, 1, 4, pal.G);
+                        PixelArt.rect(ctx, 10, tY - 1, 11, 3, pal.C);
+                        PixelArt.rect(ctx, 10, tY - 1, 11, 1, pal.G);
+                        PixelArt.rect(ctx, 12, tY, 8, 2, pal.A);
+                        PixelArt.rect(ctx, 19, tY + 1, 1, 3, pal.G);
+                        PixelArt.rect(ctx, 10, 24 + bodyY, 2, 5, pal.G);
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 13, tY + 1, 2, 3, pal.A);
-                        PixelArt.rect(ctx, 14, tY + 2, 1, 2, pal.G);
+                        PixelArt.rect(ctx, 17, tY + 1, 3, 4, pal.A);
+                        PixelArt.rect(ctx, 18, tY + 3, 2, 2, pal.G);
                     } else if (charId === 'daisuke') {
-                        // Folded hood back on left + lightning trim
-                        PixelArt.rect(ctx, 5, tY, 5, 4, pal.U);
-                        PixelArt.rect(ctx, 5, tY, 5, 1, pal.A);
-                        PixelArt.rect(ctx, 13, tY + 1, 2, 4, pal.A);
-                        PixelArt.rect(ctx, 7, 16 + bodyY, 8, 1, pal.A);
+                        PixelArt.rect(ctx, 7, tY, 6, 5, pal.U);
+                        PixelArt.rect(ctx, 7, tY, 6, 1, pal.A);
+                        PixelArt.rect(ctx, 18, tY + 1, 2, 6, pal.A);
+                        PixelArt.rect(ctx, 10, 24 + bodyY, 10, 1, pal.A);
                     } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 5, tY + 1, 10, 5, pal.C);
-                        PixelArt.rect(ctx, 6, tY + 1, 8, 1, pal.V);
-                        PixelArt.rect(ctx, 5, tY + 5, 10, 1, pal.G);
-                        PixelArt.rect(ctx, 11, tY + 2, 3, 2, pal.A);
+                        PixelArt.rect(ctx, 8, tY + 1, 12, 7, pal.C);
+                        PixelArt.rect(ctx, 9, tY + 1, 10, 1, pal.V);
+                        PixelArt.rect(ctx, 8, tY + 7, 12, 1, pal.G);
+                        PixelArt.rect(ctx, 17, tY + 2, 3, 3, pal.A);
                     }
 
-                    // Side head & profile face
-                    PixelArt.rect(ctx, 8, 4 + headY, 8, 7, pal.S);
-                    PixelArt.rect(ctx, 15, 9 + headY, 2, 1, pal.S); // crisp profile nose
-                    PixelArt.rect(ctx, 9, 10 + headY, 6, 1, pal.N);
-                    PixelArt.rect(ctx, 12, 9 + headY, 1, 1, pal.K);
-                    // Side eye
-                    PixelArt.rect(ctx, 13, 7 + headY, 1, 1, pal.W);
-                    PixelArt.rect(ctx, 14, 7 + headY, 1, 1, pal.O);
-                    PixelArt.rect(ctx, 13, 8 + headY, 2, 1, pal.E);
+                    // Side Head & Profile Face
+                    PixelArt.rect(ctx, 10, 7 + headY, 11, 10, pal.S);
+                    PixelArt.rect(ctx, 21, 13 + headY, 2, 2, pal.S); // profile nose
+                    PixelArt.rect(ctx, 11, 16 + headY, 9, 1, pal.N);
+                    PixelArt.rect(ctx, 16, 14 + headY, 2, 1, pal.K);
+                    // Side 3x3 Eye
+                    PixelArt.rect(ctx, 18, 11 + headY, 3, 1, pal.O);
+                    PixelArt.rect(ctx, 18, 12 + headY, 3, 2, pal.E);
+                    PixelArt.rect(ctx, 19, 12 + headY, 1, 1, pal.O);
+                    PixelArt.rect(ctx, 18, 12 + headY, 1, 1, pal.W);
+
+                    if (charId === 'elena') {
+                        PixelArt.rect(ctx, 16, 10 + headY, 5, 1, '#3c445c');
+                        PixelArt.rect(ctx, 16, 14 + headY, 5, 1, '#3c445c');
+                        PixelArt.rect(ctx, 15, 11 + headY, 2, 1, '#3c445c');
+                    }
 
                     // Hair on profile
-                    PixelArt.rect(ctx, 7, 3 + headY, 9, 3, pal.H);
-                    PixelArt.rect(ctx, 8, 3 + headY, 7, 1, pal.L);
-                    PixelArt.rect(ctx, 7, 5 + headY, 4, 5, pal.H);
-                    PixelArt.rect(ctx, 7, 8 + headY, 3, 2, pal.D);
-                    PixelArt.rect(ctx, 13, 5 + headY, 3, 2, pal.H);
+                    PixelArt.rect(ctx, 9, 4 + headY, 12, 4, pal.H);
+                    PixelArt.rect(ctx, 10, 5 + headY, 10, 1, pal.L);
+                    PixelArt.rect(ctx, 9, 7 + headY, 6, 8, pal.H);
+                    PixelArt.rect(ctx, 9, 12 + headY, 4, 3, pal.D);
+                    PixelArt.rect(ctx, 17, 7 + headY, 4, 3, pal.H);
 
                     if (charId === 'alya') {
-                        PixelArt.rect(ctx, 11, 5 + headY, 2, 2, pal.X);
+                        PixelArt.rect(ctx, 15, 7 + headY, 3, 3, pal.X);
+                        PixelArt.rect(ctx, 16, 8 + headY, 1, 1, '#fff3b0');
                     } else if (charId === 'ren') {
-                        PixelArt.rect(ctx, 9, 2 + headY, 4, 2, pal.H);
-                        PixelArt.rect(ctx, 10, 2 + headY, 2, 1, pal.L);
+                        PixelArt.rect(ctx, 12, 2 + headY, 4, 2, pal.H);
+                        PixelArt.rect(ctx, 13, 2 + headY, 2, 1, pal.L);
                     } else if (charId === 'kanna') {
-                        PixelArt.rect(ctx, 10, 5 + headY, 2, 2, '#00e676');
+                        PixelArt.rect(ctx, 15, 7 + headY, 3, 3, '#00e676');
                     } else if (charId === 'daisuke') {
-                        PixelArt.rect(ctx, 6, 2 + headY, 3, 2, pal.H);
-                        PixelArt.rect(ctx, 10, 1 + headY, 3, 2, pal.L);
-                        PixelArt.rect(ctx, 14, 2 + headY, 3, 2, pal.H);
-                    } else if (charId === 'elena') {
-                        PixelArt.rect(ctx, 11, 7 + headY, 4, 1, '#262b3b');
+                        PixelArt.rect(ctx, 7, 3 + headY, 4, 3, pal.H);
+                        PixelArt.rect(ctx, 12, 1 + headY, 4, 3, pal.L);
+                        PixelArt.rect(ctx, 17, 2 + headY, 4, 3, pal.H);
                     }
 
                     // Foreground arm with clear swing
-                    const armBase = (charId === 'elena') ? pal.A : pal.C;
-                    const armHi = (charId === 'elena') ? '#f56776' : pal.V;
-                    let armX = 10;
-                    let armY = 12 + bodyY;
+                    let armX = 14;
+                    let armY = 18 + bodyY;
                     if (!isIdle) {
-                        if (f === 0) {
-                            armX = 7;
-                            armY = 12 + bodyY;
-                        } else if (f === 2) {
-                            armX = 13;
-                            armY = 11 + bodyY;
-                        }
+                        if (f === 0) { armX = 11; armY = 19 + bodyY; }
+                        else if (f === 2) { armX = 17; armY = 17 + bodyY; }
                     }
-                    PixelArt.rect(ctx, armX, armY, 2, 3, armBase);
-                    PixelArt.rect(ctx, armX + 1, armY, 1, 2, armHi);
-                    PixelArt.rect(ctx, armX, armY + 3, 2, 1, pal.S);
+                    PixelArt.rect(ctx, armX, armY, 3, 5, pal.C);
+                    PixelArt.rect(ctx, armX + 1, armY + 1, 1, 3, pal.V);
+                    PixelArt.rect(ctx, armX, armY + 4, 3, 1, pal.A);
+                    PixelArt.rect(ctx, armX, armY + 5, 3, 2, pal.S);
                 }
 
                 PixelArt.applyOutline(canvas, '#14111f');
@@ -1232,7 +1489,9 @@
                 tick = 0,
                 trailParticles = [],
                 showParticles = true,
-                showNameTag = false
+                showNameTag = false,
+                isNpc = false,
+                isNearNpc = false
             } = opts;
 
             const charColor = char.color || '#4fc3f7';
@@ -1252,10 +1511,10 @@
             ctx.save();
             ctx.beginPath();
             ctx.ellipse(px, py, Math.round(22 * shadowScale), Math.round(8 * shadowScale), 0, 0, Math.PI * 2);
-            ctx.fillStyle = `${ringColor}28`;
+            ctx.fillStyle = isNearNpc ? 'rgba(255, 209, 82, 0.28)' : `${ringColor}28`;
             ctx.fill();
-            ctx.lineWidth = 1.8;
-            ctx.strokeStyle = `${ringColor}aa`;
+            ctx.lineWidth = isNearNpc ? 2.4 : 1.8;
+            ctx.strokeStyle = isNearNpc ? '#ffd152' : `${ringColor}aa`;
             ctx.stroke();
 
             ctx.beginPath();
@@ -1281,69 +1540,111 @@
                 }
             }
 
-            // 3. Pixel-crisp 24x28 sprite @ 3x (72x84) anchored at feet
+            // 3. Pixel-crisp 32x40 sprite @ 2.25x (72x90) anchored at feet
             ctx.save();
             ctx.translate(px, py);
             if (facing === 'left') {
                 ctx.scale(-1, 1);
             }
-            ctx.drawImage(sprite, -36, -78, 72, 84);
+            ctx.drawImage(sprite, -36, -84, 72, 90);
             ctx.restore();
 
-            // 4. Subtle character accent sparks
+            // 4. Signature character floating pixel motes
             if (showParticles) {
-                this.drawCharAccentSpark(ctx, char.id, charColor, px, py - 34, tick);
+                this.drawCharAccentSpark(ctx, char.id, charColor, px, py - 38, tick);
             }
 
-            // 5. Floating crisp pixel name tag above head
+            // 5. Floating crisp pixel name tag above head (+ NPC chat badge when near)
             if (showNameTag) {
                 const firstName = char.name.split(' ')[0];
-                ctx.font = 'bold 12px Consolas, "Courier New", monospace';
-                const nw = ctx.measureText(firstName).width + 12;
+                const label = isNpc ? `${firstName} • NPC` : firstName;
+                ctx.font = 'bold 11px Consolas, "Courier New", monospace';
+                const nw = ctx.measureText(label).width + 12;
                 const tagX = Math.floor(px - nw / 2);
                 const bounceLift = isBouncing ? -3 : (idleIdx === 1 && !isMoving ? 2 : 0);
-                const tagY = py - 92 + bounceLift;
-                ctx.fillStyle = 'rgba(12, 16, 28, 0.86)';
+                const tagY = py - 98 + bounceLift;
+                ctx.fillStyle = 'rgba(12, 16, 28, 0.88)';
                 ctx.fillRect(tagX, tagY, nw, 17);
-                ctx.strokeStyle = ringColor;
-                ctx.lineWidth = 1.5;
+                ctx.strokeStyle = isNearNpc ? '#ffd152' : ringColor;
+                ctx.lineWidth = isNearNpc ? 2 : 1.5;
                 ctx.strokeRect(tagX, tagY, nw, 17);
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
-                ctx.fillStyle = '#ffffff';
-                ctx.fillText(firstName, px, tagY + 9);
+                ctx.fillStyle = isNearNpc ? '#ffd152' : '#ffffff';
+                ctx.fillText(label, px, tagY + 9);
+
+                if (isNpc && isNearNpc) {
+                    const bY = tagY - 20 + ((tick % 2 === 0) ? 0 : -2);
+                    ctx.fillStyle = '#ffd152';
+                    ctx.fillRect(px - 11, bY, 22, 14);
+                    ctx.fillRect(px - 2, bY + 14, 4, 3);
+                    ctx.fillStyle = '#14111f';
+                    ctx.fillRect(px - 7, bY + 5, 3, 3);
+                    ctx.fillRect(px - 1, bY + 5, 3, 3);
+                    ctx.fillRect(px + 5, bY + 5, 3, 3);
+                }
             }
         },
 
         drawCharAccentSpark(ctx, charId, charColor, cx, cy, tick) {
-            const phase = tick % 4;
+            const p = tick % 6;
+            const wave = Math.round(Math.sin(tick * 0.7) * 4);
             if (charId === 'alya') {
-                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd4e8';
-                ctx.fillRect(cx + 24, cy - 10 + phase, 3, 3);
-                ctx.fillRect(cx - 27, cy + 5 - phase, 3, 3);
+                // Cyan math diamond + pink sakura petal
+                ctx.fillStyle = '#00e5ff';
+                ctx.fillRect(cx + 25, cy - 12 + wave, 3, 3);
+                ctx.fillRect(cx + 26, cy - 14 + wave, 1, 7);
+                ctx.fillRect(cx + 23, cy - 11 + wave, 7, 1);
+                ctx.fillStyle = '#ffb3d6';
+                ctx.fillRect(cx - 28, cy + 4 - wave, 4, 3);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(cx - 27, cy + 5 - wave, 2, 1);
             } else if (charId === 'ren') {
-                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd152';
-                ctx.fillRect(cx - 27, cy - 8 - (phase % 2) * 3, 3, 3);
-                ctx.fillRect(cx + 24, cy + 4 + (phase % 2) * 3, 3, 3);
+                // Orbiting gold & violet chronos sparkles
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(cx - 28, cy - 10 - wave, 4, 4);
+                ctx.fillStyle = '#14111f';
+                ctx.fillRect(cx - 27, cy - 9 - wave, 2, 2);
+                ctx.fillStyle = '#b388ff';
+                ctx.fillRect(cx + 24, cy + 2 + wave, 3, 5);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(cx + 25, cy + 4 + wave, 1, 1);
             } else if (charId === 'kanna') {
-                ctx.fillStyle = phase % 2 === 0 ? charColor : '#00e676';
-                ctx.fillRect(cx + 25, cy - 10 + (phase % 2) * 2, 3, 3);
-                ctx.fillRect(cx - 28, cy + 2, 3, 3);
+                // Emerald 4-leaf clover spark + golden coin glint
+                ctx.fillStyle = '#00e676';
+                ctx.fillRect(cx + 25, cy - 12 + wave, 4, 4);
+                ctx.fillStyle = '#b9f6ca';
+                ctx.fillRect(cx + 26, cy - 11 + wave, 2, 2);
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(cx - 28, cy + 1 - wave, 4, 4);
+                ctx.fillStyle = '#ffffff';
+                if (p % 2 === 0) ctx.fillRect(cx - 27, cy + 2 - wave, 2, 2);
             } else if (charId === 'daisuke') {
-                ctx.fillStyle = phase % 2 === 0 ? '#ffe033' : charColor;
-                const off = phase % 2 === 0 ? 0 : 3;
-                ctx.fillRect(cx - 28 + off, cy - 5, 4, 3);
-                ctx.fillRect(cx + 24 - off, cy + 4, 4, 3);
+                // Yellow & cyan lightning wind sparks
+                const off = (p % 2 === 0) ? 0 : 4;
+                ctx.fillStyle = '#ffe033';
+                ctx.fillRect(cx - 30 + off, cy - 8, 5, 2);
+                ctx.fillRect(cx - 28 + off, cy - 6, 5, 2);
+                ctx.fillStyle = '#00e5ff';
+                ctx.fillRect(cx + 23 - off, cy + 4, 6, 2);
+                ctx.fillRect(cx + 25 - off, cy + 1, 3, 2);
             } else if (charId === 'elena') {
-                ctx.fillStyle = phase % 2 === 0 ? charColor : '#ffd152';
-                ctx.fillRect(cx + 24, cy - 8 + phase, 3, 3);
-                ctx.fillRect(cx - 27, cy - 2 - (phase % 2) * 2, 3, 3);
+                // Crimson & gold arcane tome rune embers
+                ctx.fillStyle = '#ff5964';
+                ctx.fillRect(cx + 25, cy - 10 + wave, 3, 4);
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(cx + 26, cy - 9 + wave, 1, 2);
+                ctx.fillRect(cx - 28, cy - 2 - wave, 4, 3);
+                ctx.fillStyle = '#fff3b0';
+                if (p % 2 === 1) ctx.fillRect(cx - 27, cy - 1 - wave, 2, 1);
             }
         },
 
-        layoutDistricts(w, h) {
+        layoutDistricts() {
+            const w = this.worldWidth;
+            const h = this.worldHeight;
             const cx = Math.round(w / 2);
-            const cy = Math.round(h * 0.47);
+            const cy = Math.round(h / 2);
             this.plazaCenter = { x: cx, y: cy };
 
             const gate = this.districts.find(d => d.id === 'stage_gate');
@@ -1351,21 +1652,24 @@
             const market = this.districts.find(d => d.id === 'market');
             const library = this.districts.find(d => d.id === 'library');
 
-            if (gate) { gate.x = cx; gate.y = Math.max(94, Math.round(h * 0.16)); gate.radius = 70; }
-            if (altar) { altar.x = cx; altar.y = Math.min(h - 148, Math.round(h * 0.77)); altar.radius = 70; }
-            if (market) { market.x = Math.max(132, Math.round(w * 0.16)); market.y = cy; market.radius = 70; }
-            if (library) { library.x = Math.min(w - 132, Math.round(w * 0.84)); library.y = cy; library.radius = 70; }
+            if (gate) { gate.x = cx; gate.y = 230; gate.radius = 74; }
+            if (altar) { altar.x = cx; altar.y = h - 250; altar.radius = 74; }
+            if (market) { market.x = 340; market.y = cy; market.radius = 74; }
+            if (library) { library.x = w - 340; library.y = cy; library.radius = 74; }
         },
 
-        buildTilemap(w, h) {
+        buildTilemap() {
             this.buildPixelAssets();
+            this.layoutDistricts();
+            const w = this.worldWidth;
+            const h = this.worldHeight;
             const s = this.sprites;
             const { canvas, ctx } = PixelArt.makeCanvas(w, h);
             const tileSize = 32;
             const cx = this.plazaCenter.x;
             const cy = this.plazaCenter.y;
 
-            // 1. Grass meadow grid
+            // 1. Grass meadow grid across 2000x1400 world
             for (let ty = 0; ty < h; ty += tileSize) {
                 for (let tx = 0; tx < w; tx += tileSize) {
                     const hash = Math.abs((tx * 73 + ty * 139) >> 4) % s.grass.length;
@@ -1373,7 +1677,7 @@
                 }
             }
 
-            // 2. Cobblestone paths connecting 4 districts
+            // 2. Main Cobblestone Roads connecting 4 districts + Scenic Quadrant Paths
             const gate = this.districts.find(d => d.id === 'stage_gate');
             const altar = this.districts.find(d => d.id === 'altar');
             const market = this.districts.find(d => d.id === 'market');
@@ -1394,13 +1698,19 @@
                 }
             };
 
-            drawPathStrip(market.x, cy - 36, library.x, cy + 36);
-            drawPathStrip(cx - 36, gate.y, cx + 36, altar.y);
+            // Main cross roads
+            drawPathStrip(market.x, cy - 42, library.x, cy + 42);
+            drawPathStrip(cx - 42, gate.y, cx + 42, altar.y);
+            // Scenic side walkways to the 4 park quadrants
+            drawPathStrip(560, 410, cx - 42, 460); // NW pond walkway
+            drawPathStrip(cx + 42, 410, 1440, 460); // NE study garden walkway
+            drawPathStrip(560, 920, cx - 42, 970); // SW flower garden walkway
+            drawPathStrip(cx + 42, 940, 1440, 990); // SE crystal monument walkway
 
             // 3. Stone clearing pads under each building
             this.districts.forEach(d => {
-                const padW = 160;
-                const padH = 128;
+                const padW = 192;
+                const padH = 152;
                 const px0 = Math.round(d.x - padW / 2);
                 const py0 = Math.round(d.y - padH / 2 + 12);
                 PixelArt.rect(ctx, px0 - 4, py0 - 4, padW + 8, padH + 8, '#3f4756');
@@ -1413,44 +1723,110 @@
                 }
             });
 
-            // 4. Central Plaza Terrace
-            const plazaW = 192;
-            const plazaH = 192;
+            // 4. Grand Central Plaza Terrace (288x288)
+            const plazaW = 288;
+            const plazaH = 288;
             const plX = Math.round(cx - plazaW / 2);
             const plY = Math.round(cy - plazaH / 2);
-            PixelArt.rect(ctx, plX - 4, plY - 4, plazaW + 8, plazaH + 8, '#3b4354');
+            PixelArt.rect(ctx, plX - 6, plY - 6, plazaW + 12, plazaH + 12, '#3b4354');
             for (let py = plY; py < plY + plazaH; py += tileSize) {
                 for (let px = plX; px < plX + plazaW; px += tileSize) {
                     ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
                 }
             }
 
-            // Helper to avoid placing props on roads or buildings
-            const isClear = (x, y, margin = 52) => {
-                if (Math.abs(x - cx) < 70 && y >= gate.y - 30 && y <= altar.y + 30) return false;
-                if (Math.abs(y - cy) < 68 && x >= market.x - 30 && x <= library.x + 30) return false;
-                if (Math.hypot(x - cx, y - cy) < 130) return false;
+            // 4B. Northwest Serene Pond + Wooden Bridge + Lily Pads
+            const pond = this.pondRect;
+            PixelArt.rect(ctx, pond.x - 10, pond.y - 10, pond.w + 20, pond.h + 20, '#3d7843');
+            PixelArt.rect(ctx, pond.x - 6, pond.y - 6, pond.w + 12, pond.h + 12, '#7d7463');
+            PixelArt.rect(ctx, pond.x, pond.y, pond.w, pond.h, '#1a7594');
+            PixelArt.rect(ctx, pond.x + 8, pond.y + 8, pond.w - 16, pond.h - 16, '#249ec2');
+            PixelArt.rect(ctx, pond.x + 18, pond.y + 16, pond.w - 36, pond.h - 32, '#2fb7db');
+            // Lily pads
+            [[pond.x + 36, pond.y + 34], [pond.x + 68, pond.y + 98], [pond.x + 205, pond.y + 40], [pond.x + 190, pond.y + 106]].forEach(([lx, ly]) => {
+                PixelArt.rect(ctx, lx, ly, 16, 12, '#2d7a40');
+                PixelArt.rect(ctx, lx + 2, ly + 2, 12, 8, '#47a154');
+                PixelArt.rect(ctx, lx + 10, ly + 4, 4, 2, '#1a7594');
+                PixelArt.rect(ctx, lx + 5, ly + 3, 4, 4, '#ff85b3'); // lotus blossom
+            });
+            // Wooden bridge crossing pond center
+            const brX = pond.x + Math.floor(pond.w / 2) - 34;
+            PixelArt.rect(ctx, brX - 4, pond.y - 8, 76, pond.h + 16, '#4d301c');
+            for (let by = pond.y - 4; by < pond.y + pond.h + 4; by += 12) {
+                PixelArt.rect(ctx, brX, by, 68, 10, '#9c663d');
+                PixelArt.rect(ctx, brX, by, 68, 2, '#bd8355');
+            }
+            // Bridge side rails
+            PixelArt.rect(ctx, brX - 4, pond.y - 8, 6, pond.h + 16, '#6e472b');
+            PixelArt.rect(ctx, brX + 66, pond.y - 8, 6, pond.h + 16, '#6e472b');
+
+            // 4C. Northeast Study Terrace (under Notice Board)
+            PixelArt.rect(ctx, 1320, 320, 210, 120, '#3b4354');
+            for (let py = 324; py < 436; py += tileSize) {
+                for (let px = 1324; px < 1524; px += tileSize) {
+                    ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
+                }
+            }
+
+            // 4D. Southwest Flower Garden Border Fences
+            for (let fx = 420; fx <= 644; fx += 32) {
+                ctx.drawImage(s.fenceH, fx, 980, 32, 20);
+                ctx.drawImage(s.fenceH, fx, 1130, 32, 20);
+            }
+            for (let fgy = 1015; fgy <= 1105; fgy += 28) {
+                for (let fgx = 440; fgx <= 640; fgx += 28) {
+                    const fi = ((fgx + fgy) >> 4) % s.flowers.length;
+                    ctx.drawImage(s.flowers[fi], fgx, fgy, 18, 18);
+                }
+            }
+
+            // 4E. Southeast Crystal Garden Pad
+            PixelArt.rect(ctx, 1330, 960, 200, 150, '#3a3254');
+            for (let py = 964; py < 1104; py += tileSize) {
+                for (let px = 1334; px < 1526; px += tileSize) {
+                    ctx.drawImage(s.plaza, px, py, tileSize, tileSize);
+                }
+            }
+
+            // Helper to avoid placing random trees/flowers on roads, pond, pads, or buildings
+            const isClear = (x, y, margin = 56) => {
+                if (Math.abs(x - cx) < 84 && y >= gate.y - 40 && y <= altar.y + 40) return false;
+                if (Math.abs(y - cy) < 84 && x >= market.x - 40 && x <= library.x + 40) return false;
+                if (Math.hypot(x - cx, y - cy) < 195) return false;
+                if (x >= pond.x - 45 && x <= pond.x + pond.w + 45 && y >= pond.y - 45 && y <= pond.y + pond.h + 45) return false;
+                if (x >= 1290 && x <= 1560 && y >= 290 && y <= 490) return false;
+                if (x >= 390 && x <= 700 && y >= 900 && y <= 1170) return false;
+                if (x >= 1300 && x <= 1560 && y >= 920 && y <= 1140) return false;
                 for (const d of this.districts) {
                     if (Math.hypot(x - d.x, y - d.y) < d.radius + margin) return false;
                 }
                 return true;
             };
 
-            // 5. Border trees around perimeter & corners
-            for (let tx = 20; tx < w - 50; tx += 58) {
-                if (isClear(tx + 24, 34, 40)) ctx.drawImage(s.tree, tx, 4, 48, 60);
-                if (isClear(tx + 24, h - 50, 40)) ctx.drawImage(s.tree, tx, h - 72, 48, 60);
+            // 5. Lush Forest Perimeter around 2000x1400 world
+            for (let tx = 16; tx < w - 56; tx += 54) {
+                if (isClear(tx + 24, 34, 42)) ctx.drawImage(s.tree, tx, 6, 48, 60);
+                if (isClear(tx + 24, h - 50, 42)) ctx.drawImage(s.tree, tx, h - 72, 48, 60);
             }
-            for (let ty = 70; ty < h - 100; ty += 66) {
-                if (isClear(34, ty + 30, 40)) ctx.drawImage(s.tree, 8, ty, 48, 60);
-                if (isClear(w - 34, ty + 30, 40)) ctx.drawImage(s.tree, w - 56, ty, 48, 60);
+            for (let ty = 64; ty < h - 90; ty += 60) {
+                if (isClear(34, ty + 30, 42)) ctx.drawImage(s.tree, 8, ty, 48, 60);
+                if (isClear(w - 34, ty + 30, 42)) ctx.drawImage(s.tree, w - 56, ty, 48, 60);
             }
+            // Extra decorative park trees in open grass areas
+            const parkTrees = [
+                [210, 220], [280, 310], [820, 220], [1180, 220], [1740, 230], [1690, 360],
+                [210, 1060], [290, 1180], [810, 1140], [1190, 1140], [1720, 1080], [1680, 1190],
+                [760, 500], [1220, 490], [770, 880], [1210, 870]
+            ];
+            parkTrees.forEach(([tx, ty]) => {
+                if (isClear(tx + 24, ty + 30, 28)) ctx.drawImage(s.tree, tx, ty, 48, 60);
+            });
 
-            // 6. Decorative Bushes & Flowers in the 4 grass quadrants
-            for (let i = 0; i < 48; i++) {
-                const fx = ((i * 197 + 61) % Math.max(100, w - 120)) + 60;
-                const fy = ((i * 263 + 47) % Math.max(100, h - 140)) + 50;
-                if (!isClear(fx, fy, 30)) continue;
+            // 6. Decorative Bushes & Flowers across the 4 grass quadrants
+            for (let i = 0; i < 120; i++) {
+                const fx = ((i * 227 + 83) % (w - 160)) + 80;
+                const fy = ((i * 293 + 71) % (h - 160)) + 80;
+                if (!isClear(fx, fy, 32)) continue;
                 if (i % 4 === 0) {
                     ctx.drawImage(s.bush, Math.floor(fx - 12), Math.floor(fy - 10), 24, 20);
                 } else {
@@ -1458,20 +1834,80 @@
                 }
             }
 
-            // 7. Pixel Lampposts near plaza corners
+            // 7. Pixel Lampposts around Plaza & Main Avenues
             this.lamps = [];
             const lampPositions = [
-                [cx - 112, cy - 106],
-                [cx + 112, cy - 106],
-                [cx - 112, cy + 88],
-                [cx + 112, cy + 88]
+                [cx - 154, cy - 150], [cx + 154, cy - 150],
+                [cx - 154, cy + 148], [cx + 154, cy + 148],
+                [cx - 72, 390], [cx + 72, 390],
+                [cx - 72, 990], [cx + 72, 990],
+                [560, cy - 68], [1440, cy - 68],
+                [1310, 390], [1540, 390],
+                [1320, 1030], [1540, 1030]
             ];
             lampPositions.forEach(([lx, ly]) => {
                 ctx.drawImage(s.lamp, Math.floor(lx - 10), Math.floor(ly - 44), 20, 48);
                 this.lamps.push({ x: lx, y: ly - 36 });
             });
 
+            // 8. Y-Sorted Interactive/Scenic World Props (benches, notice board, crystal pillars)
+            this.worldProps = [
+                { type: 'bench', x: cx - 105, y: cy - 110, w: 48, h: 28 },
+                { type: 'bench', x: cx + 105, y: cy - 110, w: 48, h: 28 },
+                { type: 'bench', x: cx - 105, y: cy + 115, w: 48, h: 28 },
+                { type: 'bench', x: cx + 105, y: cy + 115, w: 48, h: 28 },
+                { type: 'bench', x: 745, y: 365, w: 48, h: 28 },
+                { type: 'noticeBoard', x: 1425, y: 355, w: 70, h: 70, label: 'Papan Misi' },
+                { type: 'crystalPillar', x: 1380, y: 1035, w: 40, h: 64 },
+                { type: 'crystalPillar', x: 1480, y: 1035, w: 40, h: 64 }
+            ];
+
             this.mapCanvas = canvas;
+        },
+
+        getActiveNpcs() {
+            const activeId = playerState.characterId || 'alya';
+            return (window.GAME_DATA.characters || [])
+                .filter(c => c.id !== activeId)
+                .map(c => {
+                    const spot = NPC_SPOTS[c.id] || { x: 1000, y: 700, defaultFacing: 'down' };
+                    return {
+                        char: c,
+                        x: spot.x,
+                        y: spot.y,
+                        defaultFacing: spot.defaultFacing,
+                        facing: spot.defaultFacing,
+                        area: spot.area || 'Kota Numeria'
+                    };
+                });
+        },
+
+        updateCamera(immediate = false) {
+            const viewW = this.canvas ? this.canvas.width : 1100;
+            const viewH = this.canvas ? this.canvas.height : 740;
+            const maxX = Math.max(0, this.worldWidth - viewW);
+            const maxY = Math.max(0, this.worldHeight - viewH);
+            const targetX = Math.max(0, Math.min(maxX, this.player.x - viewW / 2));
+            const targetY = Math.max(0, Math.min(maxY, this.player.y - viewH / 2));
+            if (immediate) {
+                this.camera.x = targetX;
+                this.camera.y = targetY;
+            } else {
+                this.camera.x += (targetX - this.camera.x) * 0.14;
+                this.camera.y += (targetY - this.camera.y) * 0.14;
+                this.camera.x = Math.max(0, Math.min(maxX, this.camera.x));
+                this.camera.y = Math.max(0, Math.min(maxY, this.camera.y));
+            }
+        },
+
+        triggerActiveInteraction() {
+            if (!this.activeInteractTarget) return;
+            AudioEngine.playClick();
+            if (this.activeInteractTarget.type === 'district') {
+                this.activeInteractTarget.ref.action();
+            } else if (this.activeInteractTarget.type === 'npc') {
+                NpcDialogue.open(this.activeInteractTarget.ref.char);
+            }
         },
 
         init() {
@@ -1479,15 +1915,16 @@
             this.ctx = this.canvas.getContext('2d');
             this.ctx.imageSmoothingEnabled = false;
             this.buildPixelAssets();
+            this.buildTilemap();
 
             window.addEventListener('resize', () => this.resize());
 
-            // Floating fireflies / petals
+            // Floating fireflies / petals across expanded 2000x1400 world
             this.particles = [];
-            for (let i = 0; i < 28; i++) {
+            for (let i = 0; i < 56; i++) {
                 this.particles.push({
-                    x: Math.random() * 1100,
-                    y: Math.random() * 750,
+                    x: Math.random() * this.worldWidth,
+                    y: Math.random() * this.worldHeight,
                     size: (i % 3 === 0) ? 4 : 3,
                     speedY: Math.random() * 0.35 + 0.15,
                     speedX: (Math.random() - 0.5) * 0.3,
@@ -1495,12 +1932,17 @@
                 });
             }
 
-            // Keyboard listeners (keep [E] & Space interaction intact!)
+            // Keyboard listeners (E & Space only fire when Overworld is active and no modal is open)
             window.addEventListener('keydown', (e) => {
                 this.keys[e.key.toLowerCase()] = true;
-                if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && this.activeNearDistrict) {
-                    AudioEngine.playClick();
-                    this.activeNearDistrict.action();
+                const owScreen = document.getElementById('screen-overworld');
+                const hasOpenModal = document.querySelector('.modal-overlay.active') !== null;
+                if (!owScreen || !owScreen.classList.contains('active') || hasOpenModal || (Numeria.PrologueManager && Numeria.PrologueManager.isActive)) {
+                    return;
+                }
+                if ((e.key === 'e' || e.key === 'E' || e.key === ' ') && this.activeInteractTarget) {
+                    e.preventDefault();
+                    this.triggerActiveInteraction();
                 }
             });
 
@@ -1508,21 +1950,47 @@
                 this.keys[e.key.toLowerCase()] = false;
             });
 
-            // Click to walk & click-on-district
+            // Camera-aware Click-to-Move, Minimap Click, Click-on-District & Click-on-NPC
             this.canvas.addEventListener('click', (e) => {
                 const rect = this.canvas.getBoundingClientRect();
                 const scaleX = this.canvas.width / rect.width;
                 const scaleY = this.canvas.height / rect.height;
-                const clickX = (e.clientX - rect.left) * scaleX;
-                const clickY = (e.clientY - rect.top) * scaleY;
+                const screenX = (e.clientX - rect.left) * scaleX;
+                const screenY = (e.clientY - rect.top) * scaleY;
 
-                this.player.targetX = clickX;
-                this.player.targetY = clickY;
-                this.targetMarker = { x: clickX, y: clickY, size: 12, alpha: 1 };
+                // Click inside Minimap -> walk toward clicked world coordinate
+                const mm = this.minimapRect;
+                if (mm && screenX >= mm.x && screenX <= mm.x + mm.w && screenY >= mm.y && screenY <= mm.y + mm.h) {
+                    const worldX = ((screenX - mm.x) / mm.w) * this.worldWidth;
+                    const worldY = ((screenY - mm.y) / mm.h) * this.worldHeight;
+                    this.player.targetX = Math.max(64, Math.min(this.worldWidth - 64, worldX));
+                    this.player.targetY = Math.max(80, Math.min(this.worldHeight - 80, worldY));
+                    this.targetMarker = { x: this.player.targetX, y: this.player.targetY, size: 12, alpha: 1 };
+                    return;
+                }
 
+                const clickX = screenX + this.camera.x;
+                const clickY = screenY + this.camera.y;
+
+                this.player.targetX = Math.max(64, Math.min(this.worldWidth - 64, clickX));
+                this.player.targetY = Math.max(80, Math.min(this.worldHeight - 80, clickY));
+                this.targetMarker = { x: this.player.targetX, y: this.player.targetY, size: 12, alpha: 1 };
+
+                // Check click on NPC first (smaller target)
+                const npcs = this.getActiveNpcs();
+                for (const npc of npcs) {
+                    if (Math.hypot(clickX - npc.x, clickY - (npc.y - 30)) < 48) {
+                        AudioEngine.playClick();
+                        NpcDialogue.open(npc.char);
+                        return;
+                    }
+                }
+
+                // Check click on 4 districts
                 for (const d of this.districts) {
                     const dist = Math.hypot(clickX - d.x, clickY - d.y);
                     if (dist < d.radius + 20) {
+                        AudioEngine.playClick();
                         d.action();
                         break;
                     }
@@ -1531,10 +1999,7 @@
 
             // Tooltip click
             document.getElementById('interact-tooltip').addEventListener('click', () => {
-                if (this.activeNearDistrict) {
-                    AudioEngine.playClick();
-                    this.activeNearDistrict.action();
-                }
+                this.triggerActiveInteraction();
             });
         },
 
@@ -1547,8 +2012,10 @@
                 this.canvas.width = w;
                 this.canvas.height = h;
                 this.ctx.imageSmoothingEnabled = false;
-                this.layoutDistricts(w, h);
-                this.buildTilemap(w, h);
+                if (!this.mapCanvas) {
+                    this.buildTilemap();
+                }
+                this.updateCamera(true);
             }
         },
 
@@ -1559,11 +2026,12 @@
             this.resize();
             if (!this.hasPositionedPlayer) {
                 this.player.x = this.plazaCenter.x;
-                this.player.y = this.plazaCenter.y + 62;
+                this.player.y = this.plazaCenter.y + 72;
                 this.player.targetX = this.player.x;
                 this.player.targetY = this.player.y;
                 this.hasPositionedPlayer = true;
             }
+            this.updateCamera(true);
             const loop = () => {
                 if (!this.running) return;
                 this.update();
@@ -1579,6 +2047,7 @@
         },
 
         update() {
+            const hasOpenModal = document.querySelector('.modal-overlay.active') !== null;
             const char = getActiveCharacter();
             const speedMultiplier = 1 + (char.stats.kecepatan / 100) * 0.45;
             const windStride = char.id === 'daisuke' ? 1.5 : 1; // Passive Wind Stride: +50%
@@ -1589,10 +2058,12 @@
             let dx = 0;
             let dy = 0;
 
-            if (this.keys['w'] || this.keys['arrowup']) moveY -= 1;
-            if (this.keys['s'] || this.keys['arrowdown']) moveY += 1;
-            if (this.keys['a'] || this.keys['arrowleft']) moveX -= 1;
-            if (this.keys['d'] || this.keys['arrowright']) moveX += 1;
+            if (!hasOpenModal) {
+                if (this.keys['w'] || this.keys['arrowup']) moveY -= 1;
+                if (this.keys['s'] || this.keys['arrowdown']) moveY += 1;
+                if (this.keys['a'] || this.keys['arrowleft']) moveX -= 1;
+                if (this.keys['d'] || this.keys['arrowright']) moveX += 1;
+            }
 
             if (moveX !== 0 || moveY !== 0) {
                 const len = Math.hypot(moveX, moveY);
@@ -1604,7 +2075,7 @@
                 this.player.targetY = this.player.y;
                 this.targetMarker = null;
                 this.player.isMoving = true;
-            } else {
+            } else if (!hasOpenModal) {
                 const toX = this.player.targetX - this.player.x;
                 const toY = this.player.targetY - this.player.y;
                 const dist = Math.hypot(toX, toY);
@@ -1618,6 +2089,8 @@
                     this.player.isMoving = false;
                     this.targetMarker = null;
                 }
+            } else {
+                this.player.isMoving = false;
             }
 
             // Facing 4-direction & walk/idle animation frames
@@ -1639,13 +2112,14 @@
                 this.player.idleTimer += 0.06;
             }
 
-            // Boundary constraints
-            const w = this.canvas.width || 1100;
-            const h = this.canvas.height || 740;
-            this.player.x = Math.max(50, Math.min(w - 50, this.player.x));
-            this.player.y = Math.max(70, Math.min(h - 85, this.player.y));
+            // World boundary constraints (2000x1400)
+            this.player.x = Math.max(64, Math.min(this.worldWidth - 64, this.player.x));
+            this.player.y = Math.max(80, Math.min(this.worldHeight - 80, this.player.y));
 
-            // Character movement trail particles (using window.GAME_DATA.characters color)
+            // Smooth follow camera clamped to world bounds
+            this.updateCamera(false);
+
+            // Character movement trail particles
             this.trailSpawnTimer = this.updateTrailParticles(
                 this.trailParticles,
                 this.trailSpawnTimer,
@@ -1657,16 +2131,16 @@
                 this.player.isMoving
             );
 
-            // Floating fireflies update
+            // Floating fireflies update across world bounds
             this.particles.forEach(p => {
                 p.y -= p.speedY;
                 p.x += p.speedX;
                 if (p.y < 0) {
-                    p.y = h;
-                    p.x = Math.random() * w;
+                    p.y = this.worldHeight;
+                    p.x = Math.random() * this.worldWidth;
                 }
-                if (p.x < 0) p.x = w;
-                if (p.x > w) p.x = 0;
+                if (p.x < 0) p.x = this.worldWidth;
+                if (p.x > this.worldWidth) p.x = 0;
             });
 
             if (this.targetMarker) {
@@ -1674,30 +2148,145 @@
                 if (this.targetMarker.alpha <= 0) this.targetMarker = null;
             }
 
-            // Proximity detection for 4 districts
-            this.activeNearDistrict = null;
-            let foundNear = false;
+            // Nearest-target priority between 4 districts & 4 town NPCs (never clash!)
+            let bestTarget = null;
             for (const d of this.districts) {
                 const dist = Math.hypot(this.player.x - d.x, this.player.y - d.y);
-                if (dist < d.radius + 40) {
-                    this.activeNearDistrict = d;
-                    foundNear = true;
-                    break;
+                if (dist < d.radius + 45 && (!bestTarget || dist < bestTarget.dist)) {
+                    bestTarget = { type: 'district', ref: d, dist };
                 }
             }
+            const npcs = this.getActiveNpcs();
+            for (const npc of npcs) {
+                const dist = Math.hypot(this.player.x - npc.x, this.player.y - npc.y);
+                if (dist < 95 && (!bestTarget || dist < bestTarget.dist)) {
+                    bestTarget = { type: 'npc', ref: npc, dist };
+                }
+            }
+
+            this.activeInteractTarget = bestTarget;
+            this.activeNearDistrict = (bestTarget && bestTarget.type === 'district') ? bestTarget.ref : null;
+            this.activeNearNpc = (bestTarget && bestTarget.type === 'npc') ? bestTarget.ref : null;
 
             const tooltipEl = document.getElementById('interact-tooltip');
             const tooltipText = document.getElementById('interact-tooltip-text');
             const districtHudLabel = document.getElementById('hud-district-label');
 
-            if (foundNear && this.activeNearDistrict) {
+            if (bestTarget && bestTarget.type === 'district') {
+                const dName = bestTarget.ref.name.split('(')[0].trim();
                 tooltipEl.style.display = 'flex';
-                tooltipText.innerText = `Masuk ke ${this.activeNearDistrict.name.split('(')[0]}`;
-                districtHudLabel.innerText = `📍 Dekat ${this.activeNearDistrict.name.split('(')[0]}`;
+                tooltipText.innerText = `Masuk ke ${dName}`;
+                districtHudLabel.innerText = `📍 Dekat ${dName}`;
+            } else if (bestTarget && bestTarget.type === 'npc') {
+                const npcFirst = bestTarget.ref.char.name.split(' ')[0];
+                tooltipEl.style.display = 'flex';
+                tooltipText.innerText = `Bicara dengan ${npcFirst}`;
+                districtHudLabel.innerText = `💬 ${bestTarget.ref.area}`;
             } else {
                 tooltipEl.style.display = 'none';
-                districtHudLabel.innerText = '📍 Alun-Alun Pusat Numeria';
+                // Dynamic area label based on quadrant
+                const px = this.player.x;
+                const py = this.player.y;
+                if (Math.hypot(px - this.plazaCenter.x, py - this.plazaCenter.y) < 210) {
+                    districtHudLabel.innerText = '📍 Alun-Alun Pusat Numeria';
+                } else if (px < 850 && py < 560) {
+                    districtHudLabel.innerText = '📍 Taman Kolam Barat Laut';
+                } else if (px > 1150 && py < 560) {
+                    districtHudLabel.innerText = '📍 Taman Belajar Timur Laut';
+                } else if (px < 850 && py > 840) {
+                    districtHudLabel.innerText = '📍 Taman Bunga Barat Daya';
+                } else if (px > 1150 && py > 840) {
+                    districtHudLabel.innerText = '📍 Taman Kristal Tenggara';
+                } else {
+                    districtHudLabel.innerText = '📍 Jalan Raya Kota Numeria';
+                }
             }
+        },
+
+        drawMinimap(ctx, viewW, viewH, npcs, tick) {
+            const mmW = 170;
+            const mmH = Math.round(mmW * (this.worldHeight / this.worldWidth)); // 119
+            const mmX = viewW - mmW - 14;
+            const mmY = viewH - mmH - 14;
+            this.minimapRect = { x: mmX, y: mmY, w: mmW, h: mmH };
+
+            const sx = mmW / this.worldWidth;
+            const sy = mmH / this.worldHeight;
+
+            ctx.save();
+            // Frame backdrop
+            ctx.fillStyle = 'rgba(10, 14, 26, 0.86)';
+            ctx.fillRect(mmX - 3, mmY - 18, mmW + 6, mmH + 21);
+            ctx.strokeStyle = 'rgba(79, 195, 247, 0.7)';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(mmX - 3, mmY - 18, mmW + 6, mmH + 21);
+
+            // Header label
+            ctx.font = 'bold 10px Consolas, "Courier New", monospace';
+            ctx.fillStyle = '#8ce9ff';
+            ctx.textAlign = 'left';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🗺️ PETA NUMERIA', mmX + 2, mmY - 9);
+
+            // Base grass fill
+            ctx.fillStyle = '#2d5c36';
+            ctx.fillRect(mmX, mmY, mmW, mmH);
+
+            // Roads & Plaza
+            ctx.fillStyle = '#8f8878';
+            ctx.fillRect(mmX + Math.round(340 * sx), mmY + Math.round((this.plazaCenter.y - 42) * sy), Math.round(1320 * sx), Math.max(4, Math.round(84 * sy)));
+            ctx.fillRect(mmX + Math.round((this.plazaCenter.x - 42) * sx), mmY + Math.round(230 * sy), Math.max(4, Math.round(84 * sx)), Math.round(920 * sy));
+            ctx.fillStyle = '#9aa5b4';
+            ctx.fillRect(mmX + Math.round((this.plazaCenter.x - 144) * sx), mmY + Math.round((this.plazaCenter.y - 144) * sy), Math.round(288 * sx), Math.round(288 * sy));
+
+            // Pond
+            const p = this.pondRect;
+            ctx.fillStyle = '#249ec2';
+            ctx.fillRect(mmX + Math.round(p.x * sx), mmY + Math.round(p.y * sy), Math.round(p.w * sx), Math.round(p.h * sy));
+
+            // 4 Districts
+            this.districts.forEach(d => {
+                const dx = mmX + Math.round(d.x * sx);
+                const dy = mmY + Math.round(d.y * sy);
+                ctx.fillStyle = d.color;
+                ctx.fillRect(dx - 4, dy - 4, 8, 8);
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 1;
+                ctx.strokeRect(dx - 4, dy - 4, 8, 8);
+            });
+
+            // 4 Town NPCs
+            npcs.forEach(npc => {
+                const nx = mmX + Math.round(npc.x * sx);
+                const ny = mmY + Math.round(npc.y * sy);
+                ctx.fillStyle = npc.char.color || '#ffd152';
+                ctx.beginPath();
+                ctx.arc(nx, ny, 3, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            // Camera viewport rectangle
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.35)';
+            ctx.lineWidth = 1;
+            ctx.strokeRect(
+                mmX + Math.round(this.camera.x * sx),
+                mmY + Math.round(this.camera.y * sy),
+                Math.round(viewW * sx),
+                Math.round(viewH * sy)
+            );
+
+            // Pulsing Player dot
+            const plX = mmX + Math.round(this.player.x * sx);
+            const plY = mmY + Math.round(this.player.y * sy);
+            ctx.fillStyle = (tick % 2 === 0) ? '#ffffff' : '#00e5ff';
+            ctx.beginPath();
+            ctx.arc(plX, plY, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#090c14';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.restore();
         },
 
         render() {
@@ -1705,11 +2294,29 @@
             if (!ctx || !this.mapCanvas) return;
             ctx.imageSmoothingEnabled = false;
 
+            const viewW = this.canvas.width;
+            const viewH = this.canvas.height;
+            const camX = Math.round(this.camera.x);
+            const camY = Math.round(this.camera.y);
             const t = Date.now();
             const tick = Math.floor(t / 140);
 
-            // 1. Pre-baked Pixel Tilemap
-            ctx.drawImage(this.mapCanvas, 0, 0);
+            // 1. Pre-baked Pixel Tilemap (camera viewport slice)
+            const sliceW = Math.min(viewW, this.worldWidth - camX);
+            const sliceH = Math.min(viewH, this.worldHeight - camY);
+            ctx.clearRect(0, 0, viewW, viewH);
+            ctx.drawImage(this.mapCanvas, camX, camY, sliceW, sliceH, 0, 0, sliceW, sliceH);
+
+            ctx.save();
+            ctx.translate(-camX, -camY);
+
+            // 1B. Animated Pond Water Ripples
+            const pond = this.pondRect;
+            const rippleOff = (tick % 4) * 3;
+            ctx.fillStyle = '#8ce9ff';
+            ctx.fillRect(pond.x + 28 + rippleOff, pond.y + 56, 12, 2);
+            ctx.fillRect(pond.x + 175 - rippleOff, pond.y + 82, 14, 2);
+            ctx.fillRect(pond.x + 195 + rippleOff, pond.y + 26, 10, 2);
 
             // 2. Pixel Click-to-Move Target Marker
             if (this.targetMarker) {
@@ -1723,7 +2330,7 @@
                 ctx.fillRect(tx - 2, ty + sz - 4, 4, 4);
             }
 
-            // 3. Y-Sorted World Entities (Fountain, 4 Pixel Buildings, Player Chibi)
+            // 3. Y-Sorted World Entities (Fountain, Props, 4 Buildings, 4 NPCs, Player)
             const drawables = [];
             const cx = this.plazaCenter.x;
             const cy = this.plazaCenter.y;
@@ -1735,7 +2342,6 @@
                     const fx = Math.floor(cx - 48);
                     const fy = Math.floor(cy - 45);
                     ctx.drawImage(this.sprites.fountain, fx, fy, 96, 90);
-                    // Animated water droplets / ripple pixels
                     const phase = tick % 4;
                     ctx.fillStyle = '#9ef4ff';
                     ctx.fillRect(fx + 44, fy + 6 - phase * 2, 4, 4);
@@ -1744,6 +2350,24 @@
                     ctx.fillRect(fx + 24 + phase * 4, fy + 53, 8, 2);
                     ctx.fillRect(fx + 62 - phase * 4, fy + 57, 8, 2);
                 }
+            });
+
+            // World Props (Benches, Notice Board, Crystal Pillars)
+            this.worldProps.forEach(prop => {
+                const spr = this.sprites[prop.type];
+                if (!spr) return;
+                drawables.push({
+                    sortY: prop.y + Math.floor(prop.h / 2) - 4,
+                    draw: () => {
+                        const dx = Math.floor(prop.x - prop.w / 2);
+                        const dy = Math.floor(prop.y - prop.h / 2);
+                        ctx.drawImage(spr, dx, dy, prop.w, prop.h);
+                        if (prop.type === 'crystalPillar' && tick % 2 === 0) {
+                            ctx.fillStyle = 'rgba(179, 136, 255, 0.35)';
+                            ctx.fillRect(dx + 8, dy + 2, 24, 22);
+                        }
+                    }
+                });
             });
 
             // 4 District Buildings
@@ -1763,7 +2387,6 @@
                         const bx = Math.floor(d.x - 72);
                         const by = Math.floor(d.y - 68);
 
-                        // Crisp glowing pixel highlight on ground when player is near
                         if (isNear) {
                             ctx.fillStyle = `${d.color}44`;
                             ctx.fillRect(bx - 6, by + 98, 156, 36);
@@ -1772,12 +2395,9 @@
                             ctx.strokeRect(bx - 6, by + 98, 156, 36);
                         }
 
-                        // Blit pixel building sprite (48x44 @ 3x = 144x132)
                         ctx.drawImage(spr, bx, by, 144, 132);
 
-                        // Animated details per building
                         if (d.id === 'stage_gate') {
-                            // Swirling pixel portal inside archway
                             const portalX = bx + 48;
                             const portalY = by + 45;
                             const pCol = (tick % 2 === 0) ? '#7b2cbf' : '#9d4edd';
@@ -1787,7 +2407,6 @@
                             ctx.fillRect(portalX + 10 + (tick % 3) * 4, portalY + 12, 16, 34);
                             ctx.fillStyle = '#ffd6ff';
                             ctx.fillRect(portalX + 18, portalY + 20 + (tick % 2) * 4, 8, 16);
-                            // Animated brazier flames on twin pedestals
                             const flameH = 6 + (tick % 2) * 3;
                             [bx + 12, bx + 123].forEach(tx => {
                                 ctx.fillStyle = '#ff6d00';
@@ -1796,7 +2415,6 @@
                                 ctx.fillRect(tx + 3, by + 78 - flameH, 3, flameH - 2);
                             });
                         } else if (d.id === 'altar') {
-                            // Bobbing levitating purple/cyan crystal
                             const bobY = Math.round(Math.sin(t * 0.005) * 6);
                             const crX = bx + 60;
                             const crY = by + 26 + bobY;
@@ -1809,7 +2427,6 @@
                             ctx.fillRect(crX + 6, crY, 12, 24);
                             ctx.fillStyle = '#ffffff';
                             ctx.fillRect(crX + 9, crY + 6, 4, 10);
-                            // Sparkles
                             if (tick % 2 === 0) {
                                 ctx.fillStyle = '#8ce9ff';
                                 ctx.fillRect(crX - 8, crY + 8, 4, 4);
@@ -1820,17 +2437,14 @@
                                 ctx.fillRect(crX - 6, crY + 22, 4, 4);
                             }
                         } else if (d.id === 'market' && tick % 2 === 0) {
-                            // Subtle warm lantern shimmer
                             ctx.fillStyle = 'rgba(255, 224, 130, 0.35)';
                             ctx.fillRect(bx + 26, by + 60, 14, 18);
                         } else if (d.id === 'library' && tick % 2 === 1) {
-                            // Subtle window glint
                             ctx.fillStyle = 'rgba(130, 230, 255, 0.35)';
                             ctx.fillRect(bx + 36, by + 66, 9, 27);
                             ctx.fillRect(bx + 99, by + 66, 9, 27);
                         }
 
-                        // Bouncing golden pixel arrow when near
                         if (isNear) {
                             const arrowY = by - 14 + Math.round(Math.sin(t * 0.008) * 4);
                             ctx.fillStyle = '#ffd152';
@@ -1839,7 +2453,6 @@
                             ctx.fillRect(Math.floor(d.x - 3), arrowY + 9, 6, 4);
                         }
 
-                        // Clear pixel-bordered nameplate below building
                         const title = d.name.split('(')[0].trim();
                         const labelY = by + 136;
                         ctx.font = 'bold 13px Consolas, "Courier New", monospace';
@@ -1868,12 +2481,51 @@
                 });
             });
 
+            const particlesToggle = document.getElementById('setting-particles');
+            const showParticles = !particlesToggle || particlesToggle.checked;
+
+            // 4 Interactive Town NPCs (unused characters)
+            const npcs = this.getActiveNpcs();
+            npcs.forEach((npc, idx) => {
+                const distToPlayer = Math.hypot(this.player.x - npc.x, this.player.y - npc.y);
+                let npcFacing = npc.defaultFacing;
+                if (distToPlayer < 130) {
+                    const ndx = this.player.x - npc.x;
+                    const ndy = this.player.y - npc.y;
+                    if (Math.abs(ndx) >= Math.abs(ndy)) {
+                        npcFacing = ndx < 0 ? 'left' : 'right';
+                    } else {
+                        npcFacing = ndy < 0 ? 'up' : 'down';
+                    }
+                }
+                const isNearNpc = Boolean(this.activeNearNpc && this.activeNearNpc.char.id === npc.char.id);
+                drawables.push({
+                    sortY: npc.y + 16,
+                    draw: () => {
+                        this.drawCharacterEntity(ctx, {
+                            char: npc.char,
+                            px: Math.floor(npc.x),
+                            py: Math.floor(npc.y + 14),
+                            facing: npcFacing,
+                            isMoving: false,
+                            walkFrame: 0,
+                            idleTimer: t * 0.002 + idx * 1.4,
+                            auraColor: npc.char.color || '#4fc3f7',
+                            tick: tick + idx,
+                            trailParticles: [],
+                            showParticles,
+                            showNameTag: true,
+                            isNpc: true,
+                            isNearNpc
+                        });
+                    }
+                });
+            });
+
             // Player Chibi Sprite
             const char = getActiveCharacter();
             const px = Math.floor(this.player.x);
             const py = Math.floor(this.player.y);
-            const particlesToggle = document.getElementById('setting-particles');
-            const showParticles = !particlesToggle || particlesToggle.checked;
 
             drawables.push({
                 sortY: py + 16,
@@ -1912,6 +2564,11 @@
                     ctx.fillRect(Math.floor(p.x), Math.floor(p.y), p.size, p.size);
                 });
             }
+
+            ctx.restore();
+
+            // 5. Screen-Space Corner Minimap
+            this.drawMinimap(ctx, viewW, viewH, npcs, tick);
         }
     };
 

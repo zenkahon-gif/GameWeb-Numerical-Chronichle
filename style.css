@@ -2167,18 +2167,18 @@ body {
     background: linear-gradient(180deg, #161d34 0%, #111629 100%);
     border: 2px solid #313d66;
     border-radius: 16px;
-    padding: 16px;
+    padding: 12px 14px;
     display: flex;
     flex-direction: column;
-    gap: 12px;
+    gap: 8px;
     overflow-y: auto;
     min-height: 0;
 }
 
 .vn-portrait-frame {
     width: 100%;
-    aspect-ratio: 4 / 4.3;
-    max-height: 278px;
+    aspect-ratio: 4 / 4.1;
+    max-height: min(232px, 34vh);
     border-radius: 14px;
     border: 3px solid var(--accent-cyan);
     overflow: hidden;
@@ -2228,11 +2228,12 @@ body {
     background: #0e1324;
     border: 1px solid #2b375d;
     border-radius: 12px;
-    padding: 10px 12px;
+    padding: 8px 10px;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    margin-top: auto;
+    gap: 6px;
+    margin-top: 0;
+    flex-shrink: 0;
 }
 
 .sprite-preview-header {
@@ -2264,7 +2265,7 @@ body {
 
 .sprite-canvas-stage {
     width: 100%;
-    height: 126px;
+    height: 120px;
     border-radius: 10px;
     overflow: hidden;
     border: 1px solid #32416d;
@@ -2276,7 +2277,7 @@ body {
 
 #roster-sprite-canvas {
     width: 180px;
-    height: 126px;
+    height: 120px;
     display: block;
     image-rendering: pixelated;
     image-rendering: crisp-edges;
@@ -2286,7 +2287,8 @@ body {
     font-size: 11px;
     color: var(--text-muted);
     text-align: center;
-    line-height: 1.4;
+    line-height: 1.35;
+    padding: 2px 2px 0;
 }
 
 @media (max-width: 1020px) {
@@ -3193,3 +3195,123 @@ body {
 .pause-actions { display: flex; flex-direction: column; gap: 12px; }
 .pause-lobby-btn { background: #4a1c2a; border-color: #8c2f48; }
 .pause-lobby-btn:hover { background: #6b2238; }
+
+/* ----------------------------------------------------
+   NPC DIALOGUE MODAL (TAHAP 3A - OVERWORLD TOWN NPC)
+   ---------------------------------------------------- */
+.npc-dialogue-overlay {
+    align-items: flex-end;
+    padding-bottom: 36px;
+}
+
+.npc-dialogue-box {
+    max-width: 720px;
+    width: 94%;
+    padding: 18px 20px;
+    border: 2px solid rgba(79, 195, 247, 0.55);
+    background: linear-gradient(145deg, rgba(16, 22, 42, 0.97), rgba(11, 15, 29, 0.98));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 24px rgba(79, 195, 247, 0.18);
+}
+
+.npc-dialogue-layout {
+    display: flex;
+    gap: 18px;
+    align-items: stretch;
+}
+
+.npc-dialogue-avatar {
+    width: 112px;
+    height: 126px;
+    flex-shrink: 0;
+    border-radius: 12px;
+    border: 2px solid var(--accent-cyan);
+    overflow: hidden;
+    background: #0d1224;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 46px;
+}
+
+.npc-dialogue-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: top center;
+    display: block;
+}
+
+.npc-dialogue-body {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.npc-dialogue-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 10px;
+}
+
+.npc-dialogue-name {
+    font-size: 18px;
+    font-weight: 800;
+    color: #ffffff;
+    line-height: 1.2;
+}
+
+.npc-dialogue-role {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--accent-cyan);
+    margin-top: 2px;
+}
+
+.npc-dialogue-text {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #e6eeff;
+    background: rgba(10, 14, 28, 0.75);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 10px;
+    padding: 12px 14px;
+    min-height: 64px;
+}
+
+.npc-dialogue-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: auto;
+}
+
+.npc-dialogue-counter {
+    font-size: 12px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+}
+
+.npc-dialogue-actions {
+    display: flex;
+    gap: 8px;
+}
+
+@media (max-width: 600px) {
+    .npc-dialogue-layout {
+        flex-direction: column;
+        align-items: center;
+        text-align: center;
+    }
+
+    .npc-dialogue-header {
+        width: 100%;
+    }
+
+    .npc-dialogue-footer {
+        flex-direction: column;
+    }
+}

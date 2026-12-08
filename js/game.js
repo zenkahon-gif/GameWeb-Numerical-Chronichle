@@ -134,11 +134,27 @@
             showScreen('screen-roster');
         });
 
-        // Tutup Quick Menu / Pause jika klik area backdrop luar
-        ['modal-quickmenu', 'modal-pause'].forEach(id => {
+        // Tutup Quick Menu / Pause / NPC Dialogue jika klik area backdrop luar
+        ['modal-quickmenu', 'modal-pause', 'modal-npc-dialogue'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
+
+        // Tombol Dialog NPC
+        const btnNpcNext = document.getElementById('btn-npc-next');
+        if (btnNpcNext) {
+            btnNpcNext.addEventListener('click', () => {
+                AudioEngine.playClick();
+                Numeria.NpcDialogue.nextLine();
+            });
+        }
+        const btnNpcClose = document.getElementById('btn-npc-close');
+        if (btnNpcClose) {
+            btnNpcClose.addEventListener('click', () => {
+                AudioEngine.playClick();
+                Numeria.NpcDialogue.close();
+            });
+        }
 
         // Prioritas keyboard TAB (Quick Menu) & ESC (Tutup modal / Pause) — tanpa tumpang tindih
         const getOpenModals = () => Array.from(document.querySelectorAll('.modal-overlay.active'));

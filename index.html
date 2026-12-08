@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=0.95">
+    <link rel="stylesheet" href="style.css?v=0.96">
 </head>
 <body>
 
@@ -75,7 +75,7 @@
                             <button type="button" id="btn-preview-flip" class="sprite-flip-btn" title="Balik arah hadap sprite">🔄 Hadap</button>
                         </div>
                         <div class="sprite-canvas-stage">
-                            <canvas id="roster-sprite-canvas" width="180" height="126"></canvas>
+                            <canvas id="roster-sprite-canvas" width="180" height="120"></canvas>
                         </div>
                         <div class="sprite-preview-caption" id="preview-sprite-caption">Pita &amp; trim blazer cyan • Jepit bunga sakura</div>
                     </div>
@@ -858,6 +858,34 @@
             </div>
         </div>
 
+        <!-- ============================================== -->
+        <!-- MODAL: DIALOG NPC KOTA NUMERIA                 -->
+        <!-- ============================================== -->
+        <div id="modal-npc-dialogue" class="modal-overlay npc-dialogue-overlay">
+            <div class="modal-box npc-dialogue-box">
+                <div class="npc-dialogue-layout">
+                    <div id="npc-dialogue-avatar" class="npc-dialogue-avatar">🌸</div>
+                    <div class="npc-dialogue-body">
+                        <div class="npc-dialogue-header">
+                            <div>
+                                <h3 id="npc-dialogue-name" class="npc-dialogue-name">Alya Von Leibniz</h3>
+                                <div id="npc-dialogue-role" class="npc-dialogue-role">Intelektual Tinggi • Taman Belajar</div>
+                            </div>
+                            <button class="close-btn" data-close="modal-npc-dialogue">&times;</button>
+                        </div>
+                        <p id="npc-dialogue-text" class="npc-dialogue-text">"Halo! Selamat menjelajahi kota Numeria!"</p>
+                        <div class="npc-dialogue-footer">
+                            <span id="npc-dialogue-counter" class="npc-dialogue-counter">1 / 3</span>
+                            <div class="npc-dialogue-actions">
+                                <button type="button" id="btn-npc-next" class="hud-btn">💬 Obrolan Lain</button>
+                                <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
     </div>
 
     <!-- ============================================== -->
@@ -915,11 +943,11 @@
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
     <script src="js/core.js?v=0.92"></script>
-    <script src="js/overworld.js?v=0.92"></script>
+    <script src="js/overworld.js?v=0.96"></script>
     <script src="js/menus.js?v=0.92"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
     <script src="js/stage.js?v=0.92"></script>
     <script src="js/prologue.js?v=0.92"></script>
-    <script src="js/game.js?v=0.94"></script>
+    <script src="js/game.js?v=0.96"></script>
 </body>
 </html>
