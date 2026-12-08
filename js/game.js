@@ -1,4 +1,4 @@
-﻿// ===================================================
+// ===================================================
 // NUMERIA CHRONICLES - BOOTSTRAP (event binding & init)
 // Modul lain: core.js, overworld.js, menus.js, stage.js, prologue.js
 // ===================================================
@@ -41,8 +41,11 @@
             }
         }, true);
 
+        let rosterReturnScreen = 'screen-lobby';
+
         document.getElementById('btn-lobby-roster').addEventListener('click', () => {
             AudioEngine.playClick();
+            rosterReturnScreen = 'screen-lobby';
             Numeria.ui.previewCharId = playerState.characterId || 'alya';
             Numeria.initRosterScreen();
             showScreen('screen-roster');
@@ -50,6 +53,7 @@
 
         // Guidebook / Panduan
         const openGuide = () => {
+            closeModal('modal-quickmenu');
             openModal('modal-guidebook');
             const active = document.querySelector('[data-guide-tab].active');
             if (!active) showGuideTab('dasar');
@@ -74,7 +78,7 @@
         // Roster
         document.getElementById('btn-roster-back').addEventListener('click', () => {
             AudioEngine.playClick();
-            showScreen('screen-lobby');
+            showScreen(rosterReturnScreen);
         });
 
         const previewFlipBtn = document.getElementById('btn-preview-flip');
@@ -99,16 +103,80 @@
             playerState.characterId = Numeria.ui.previewCharId;
             saveGame();
             updateHUD();
-            showScreen('screen-lobby');
+            showScreen(rosterReturnScreen);
         });
 
-        // Numeria.Overworld HUD
+        // Overworld HUD: Quick Menu (TAB) & Pause Menu (ESC)
+        document.getElementById('btn-open-quickmenu').addEventListener('click', () => openModal('modal-quickmenu'));
+        document.getElementById('btn-open-pause').addEventListener('click', () => openModal('modal-pause'));
+        document.getElementById('btn-pause-resume').addEventListener('click', () => closeModal('modal-pause'));
+        document.getElementById('btn-pause-settings').addEventListener('click', () => {
+            closeModal('modal-pause');
+            openModal('modal-settings');
+        });
         document.getElementById('btn-world-lobby').addEventListener('click', () => {
-            AudioEngine.playClick();
+            closeModal('modal-pause');
             showScreen('screen-lobby');
         });
-        document.getElementById('btn-open-bag').addEventListener('click', () => Numeria.BagManager.open());
-        document.getElementById('btn-open-altar').addEventListener('click', () => Numeria.AltarManager.open());
+        document.getElementById('btn-open-bag').addEventListener('click', () => {
+            closeModal('modal-quickmenu');
+            Numeria.BagManager.open();
+        });
+        document.getElementById('btn-open-altar').addEventListener('click', () => {
+            closeModal('modal-quickmenu');
+            Numeria.AltarManager.open();
+        });
+        document.getElementById('btn-open-roster-world').addEventListener('click', () => {
+            closeModal('modal-quickmenu');
+            rosterReturnScreen = 'screen-overworld';
+            Numeria.ui.previewCharId = playerState.characterId || 'alya';
+            Numeria.initRosterScreen();
+            showScreen('screen-roster');
+        });
+
+        // Tutup Quick Menu / Pause jika klik area backdrop luar
+        ['modal-quickmenu', 'modal-pause'].forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
+        });
+
+        // Prioritas keyboard TAB (Quick Menu) & ESC (Tutup modal / Pause) — tanpa tumpang tindih
+        const getOpenModals = () => Array.from(document.querySelectorAll('.modal-overlay.active'));
+        const isOverworldClean = () => {
+            const ow = document.getElementById('screen-overworld');
+            return Boolean(ow && ow.classList.contains('active') && !Numeria.PrologueManager.isActive);
+        };
+
+        window.addEventListener('keydown', (e) => {
+            if (Numeria.PrologueManager.isActive) return;
+
+            if (e.key === 'Tab') {
+                if (!isOverworldClean()) return;
+                e.preventDefault();
+                const openModals = getOpenModals();
+                const qm = document.getElementById('modal-quickmenu');
+                if (qm && qm.classList.contains('active')) {
+                    closeModal('modal-quickmenu');
+                } else if (openModals.length === 0) {
+                    openModal('modal-quickmenu');
+                }
+                return;
+            }
+
+            if (e.key === 'Escape') {
+                const openModals = getOpenModals();
+                if (openModals.length > 0) {
+                    e.preventDefault();
+                    const topModal = openModals[openModals.length - 1];
+                    closeModal(topModal.id);
+                    return;
+                }
+                if (isOverworldClean()) {
+                    e.preventDefault();
+                    openModal('modal-pause');
+                }
+            }
+        });
 
         // Modals close buttons
         document.querySelectorAll('[data-close]').forEach(btn => {

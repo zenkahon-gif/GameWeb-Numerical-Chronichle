@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=0.93">
+    <link rel="stylesheet" href="style.css?v=0.94">
 </head>
 <body>
 
@@ -186,21 +186,19 @@
 
                 <div class="hud-currencies">
                     <div class="currency-badge">
-                        <span>🪙</span> <span class="gold-text" id="hud-gold">250</span> Koin
+                        <span>🪙</span> <span class="gold-text" id="hud-gold">250</span>
                     </div>
                     <div class="currency-badge">
-                        <span>🎟️</span> <span class="token-text" id="hud-tokens">5</span> Token
+                        <span>🎟️</span> <span class="token-text" id="hud-tokens">5</span>
                     </div>
                     <div class="currency-badge" style="border-color: var(--accent-purple);">
-                        <span>🏆</span> Stage Terbuka: <span style="color:var(--accent-purple); margin-left:4px;" id="hud-stage-tracker">Stage 1</span>
+                        <span>🏆</span> <span style="color:var(--accent-purple);" id="hud-stage-tracker">Stage 1</span>
                     </div>
                 </div>
 
                 <div class="hud-quick-actions">
-                    <button id="btn-open-bag" class="hud-btn"><span>🎒</span> Tas / Bag</button>
-                    <button id="btn-open-altar" class="hud-btn" style="background:#3b2d61;"><span>🔮</span> Altar Ability</button>
-                    <button id="btn-open-guidebook" class="hud-btn" style="background:#1b3a54;"><span>📘</span> Panduan</button>
-                    <button id="btn-world-lobby" class="hud-btn"><span>🏠</span> Lobby</button>
+                    <button id="btn-open-quickmenu" class="hud-btn quickmenu-trigger"><span>📱</span> Menu <span class="hud-kbd">TAB</span></button>
+                    <button id="btn-open-pause" class="hud-btn pause-trigger" title="Menu Pause (ESC)"><span>⚙️</span> <span class="hud-kbd">ESC</span></button>
                 </div>
             </div>
 
@@ -216,7 +214,7 @@
 
                 <!-- Petunjuk Kontrol -->
                 <div class="controls-hint">
-                    🎮 <b>Kontrol Gerak:</b> Tombol <b>W A S D</b> / <b>Panah</b> atau <b>Klik Pada Peta</b> untuk berjalan ke lokasi.
+                    🎮 <b>Kontrol:</b> <b>W A S D</b> / <b>Klik Peta</b> jalan &bull; <b>E</b> interaksi &bull; <b>TAB</b> Menu Cepat &bull; <b>ESC</b> Pause
                 </div>
             </div>
         </div>
@@ -719,6 +717,66 @@
             </div>
         </div>
         <!-- ============================================== -->
+        <!-- MODAL: QUICK MENU (TAB) — NUMERINA PAD         -->
+        <!-- ============================================== -->
+        <div id="modal-quickmenu" class="modal-overlay">
+            <div class="modal-box quickmenu-box">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📱</span> Menu Cepat <span class="hud-kbd" style="margin-left:6px;">TAB</span></h3>
+                    <button class="close-btn" data-close="modal-quickmenu">&times;</button>
+                </div>
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                    Akses cepat perlengkapan, altar ability, panduan, dan karakter tanpa meninggalkan peta.
+                </p>
+                <div class="quickmenu-grid">
+                    <button id="btn-open-bag" class="quickmenu-card">
+                        <span class="qm-icon">🎒</span>
+                        <span class="qm-title">Tas / Inventory</span>
+                        <span class="qm-desc">Buku materi, perkakas &amp; Kalkulator Ilmiah</span>
+                    </button>
+                    <button id="btn-open-altar" class="quickmenu-card qm-purple">
+                        <span class="qm-icon">🔮</span>
+                        <span class="qm-title">Altar &amp; Gacha</span>
+                        <span class="qm-desc">Kelola 5 slot ability &amp; spin kristal</span>
+                    </button>
+                    <button id="btn-open-guidebook" class="quickmenu-card qm-cyan">
+                        <span class="qm-icon">📘</span>
+                        <span class="qm-title">Panduan (Guidebook)</span>
+                        <span class="qm-desc">Peta, aturan Boss, Endless &amp; tips</span>
+                    </button>
+                    <button id="btn-open-roster-world" class="quickmenu-card qm-gold">
+                        <span class="qm-icon">👗</span>
+                        <span class="qm-title">Karakter &amp; Aura</span>
+                        <span class="qm-desc">Ganti karakter aktif &amp; warna aura</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: PAUSE / SYSTEM MENU (ESC)               -->
+        <!-- ============================================== -->
+        <div id="modal-pause" class="modal-overlay">
+            <div class="modal-box pause-box">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>⏸️</span> Menu Sistem <span class="hud-kbd" style="margin-left:6px;">ESC</span></h3>
+                    <button class="close-btn" data-close="modal-pause">&times;</button>
+                </div>
+                <div class="pause-actions">
+                    <button id="btn-pause-resume" class="menu-btn primary">
+                        <span>▶️</span> Lanjutkan Petualangan
+                    </button>
+                    <button id="btn-pause-settings" class="menu-btn">
+                        <span>⚙️</span> Pengaturan (Settings)
+                    </button>
+                    <button id="btn-world-lobby" class="menu-btn pause-lobby-btn">
+                        <span>🏠</span> Kembali ke Lobby
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
         <!-- MODAL: SETTINGS & CREDITS                      -->
         <!-- ============================================== -->
         <div id="modal-settings" class="modal-overlay">
@@ -862,6 +920,6 @@
     <script src="js/physics_gen.js?v=0.92"></script>
     <script src="js/stage.js?v=0.92"></script>
     <script src="js/prologue.js?v=0.92"></script>
-    <script src="js/game.js?v=0.92"></script>
+    <script src="js/game.js?v=0.94"></script>
 </body>
 </html>
