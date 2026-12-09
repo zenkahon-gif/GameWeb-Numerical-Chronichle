@@ -646,18 +646,20 @@
                 card.className = `quest-card ${st.claimed ? 'claimed' : (isReady ? 'ready' : '')}`;
 
                 const tokenTag = def.rewardTokens > 0 ? `<span class="quest-reward-chip token">🎟️ +${def.rewardTokens}</span>` : '';
+                const qTitle = Numeria.t(`quest.${def.id}.title`);
+                const qDesc = Numeria.t(`quest.${def.id}.desc`);
                 const actionHtml = st.claimed
-                    ? '<span class="quest-status-done">✅ Selesai</span>'
+                    ? `<span class="quest-status-done">${escapeHtml(Numeria.t('quest.done'))}</span>`
                     : (isReady
-                        ? `<button type="button" class="hud-btn quest-claim-btn" data-claim-quest="${def.id}">🎁 Klaim Hadiah</button>`
+                        ? `<button type="button" class="hud-btn quest-claim-btn" data-claim-quest="${def.id}">${escapeHtml(Numeria.t('quest.claim'))}</button>`
                         : `<span class="quest-status-prog">${st.progress} / ${def.target}</span>`);
 
                 card.innerHTML = `
                     <div class="quest-card-top">
-                        <div class="quest-card-title"><span class="quest-icon">${def.icon}</span> ${escapeHtml(def.title)}</div>
+                        <div class="quest-card-title"><span class="quest-icon">${def.icon}</span> ${escapeHtml(qTitle)}</div>
                         ${actionHtml}
                     </div>
-                    <div class="quest-card-desc">${escapeHtml(def.desc)}</div>
+                    <div class="quest-card-desc">${escapeHtml(qDesc)}</div>
                     <div class="quest-progress-track"><div class="quest-progress-fill" style="width:${pct}%;"></div></div>
                     <div class="quest-reward-row">
                         <span class="quest-reward-chip gold">🪙 +${def.rewardGold}</span>
@@ -681,10 +683,10 @@
                 const seen = playerState.epiloguesSeen || {};
                 const btns = [];
                 if (seen.boss) {
-                    btns.push('<button type="button" class="hud-btn" data-replay-epilogue="boss">🎬 Putar Ulang Epilog Boss</button>');
+                    btns.push(`<button type="button" class="hud-btn" data-replay-epilogue="boss">${escapeHtml(Numeria.t('quest.replayBoss'))}</button>`);
                 }
                 if (seen.physics) {
-                    btns.push('<button type="button" class="hud-btn" data-replay-epilogue="physics">🎬 Putar Ulang Epilog Fisika</button>');
+                    btns.push(`<button type="button" class="hud-btn" data-replay-epilogue="physics">${escapeHtml(Numeria.t('quest.replayPhysics'))}</button>`);
                 }
                 if (btns.length > 0) {
                     epilogueBar.style.display = 'flex';
@@ -755,7 +757,7 @@
             this.state = 'idle';
             openModal('modal-fishing');
             this.updateStatsUI();
-            this.setUIState('idle', '🎣 Siap memancing di Kolam Numeria! Klik "Lempar Kail" atau tekan SPASI.');
+            this.setUIState('idle', Numeria.t('fish.ready'));
         },
 
         close() {
@@ -778,13 +780,13 @@
             const actionBtn = document.getElementById('btn-fishing-action');
             if (actionBtn) {
                 if (nextState === 'idle' || nextState === 'result') {
-                    actionBtn.innerText = '🎣 Lempar Kail (SPASI)';
+                    actionBtn.innerText = Numeria.t('fish.btnCast');
                     actionBtn.disabled = false;
                 } else if (nextState === 'casting') {
-                    actionBtn.innerText = '⏳ Menunggu Ikan...';
+                    actionBtn.innerText = Numeria.t('fish.btnWait');
                     actionBtn.disabled = true;
                 } else if (nextState === 'bite') {
-                    actionBtn.innerText = '⚡ TARIK KAIL SEKARANG! (SPASI)';
+                    actionBtn.innerText = Numeria.t('fish.btnPull');
                     actionBtn.disabled = false;
                 }
             }
@@ -826,12 +828,12 @@
             this.stopLoop();
             AudioEngine.playClick();
             this.setupZones();
-            this.setUIState('casting', '🌊 Kail dilempar ke kolam... tunggu riak ikan menyambar...');
+            this.setUIState('casting', Numeria.t('fish.casting'));
             const delay = 700 + Math.floor(Math.random() * 900);
             this.biteTimer = setTimeout(() => {
                 if (!this.isOpen()) return;
                 AudioEngine.playHit(false);
-                this.setUIState('bite', '🐟 IKAN MENYAMBAR! Tekan SPASI atau klik TARIK pas di zona hijau/emas!');
+                this.setUIState('bite', Numeria.t('fish.bite'));
                 const tick = () => {
                     if (this.state !== 'bite' || !this.isOpen()) return;
                     this.cursorPos += this.cursorDir * this.cursorSpeed;
@@ -876,15 +878,18 @@
             this.updateStatsUI();
 
             const badgeClass = tier === 'rare' ? 'rare' : (tier === 'normal' ? 'normal' : 'miss');
+            const rarityLabel = caught.rarity === 'LEGENDARIS'
+                ? Numeria.t('fish.rarity.legend')
+                : (tier === 'rare' ? Numeria.t('fish.rarity.rare') : (tier === 'normal' ? Numeria.t('fish.rarity.normal') : Numeria.t('fish.rarity.miss')));
             const headline = tier === 'rare'
-                ? '🌟 TANGKAPAN SEMPURNA!'
-                : (tier === 'normal' ? '✨ Berhasil Menangkap Ikan!' : '😅 Meleset Tipis!');
+                ? Numeria.t('fish.winRare')
+                : (tier === 'normal' ? Numeria.t('fish.winNormal') : Numeria.t('fish.winMiss'));
 
             const resHtml = `
                 <div class="fish-res-icon">${caught.icon}</div>
                 <div class="fish-res-info">
-                    <div class="fish-res-title">${escapeHtml(caught.name)} <span class="fish-rarity-tag ${badgeClass}">${caught.rarity}</span></div>
-                    <div class="fish-res-rewards">+${caught.gold} Koin 🪙 &bull; +${caught.exp} EXP ⭐</div>
+                    <div class="fish-res-title">${escapeHtml(caught.name)} <span class="fish-rarity-tag ${badgeClass}">${escapeHtml(rarityLabel)}</span></div>
+                    <div class="fish-res-rewards">+${caught.gold} ${escapeHtml(Numeria.t('fish.goldLabel'))} 🪙 &bull; +${caught.exp} EXP ⭐</div>
                 </div>
             `;
             this.setUIState('result', headline, resHtml);
@@ -920,17 +925,17 @@
             const st = playerState.stats || {};
 
             if (progressEl) {
-                progressEl.innerText = `🏆 ${unlocked.length} / ${defs.length} Prestasi Terbuka`;
+                progressEl.innerText = Numeria.t('ach.progress', { done: unlocked.length, total: defs.length });
             }
 
             if (statsEl) {
                 const statItems = [
-                    { label: 'Level & Gelar', val: `Lv.${playerState.level || 1} (${Numeria.getLevelTitle(playerState.level || 1)})` },
-                    { label: 'Stage Menang', val: `${st.stagesCleared || 0}` },
-                    { label: 'Boss Tumbang', val: `${st.bossDefeats || 0}` },
-                    { label: 'Rekor Endless', val: `Wave ${playerState.endlessBestWave || 0} (${playerState.endlessBestScore || 0})` },
-                    { label: 'Ikan Tertangkap', val: `${playerState.fishCaught || 0} 🐟` },
-                    { label: 'Buku Dibaca', val: `${(playerState.readBooks || []).length} 📚` }
+                    { label: Numeria.t('ach.stat.level'), val: `Lv.${playerState.level || 1} (${Numeria.getLevelTitle(playerState.level || 1)})` },
+                    { label: Numeria.t('ach.stat.stages'), val: `${st.stagesCleared || 0}` },
+                    { label: Numeria.t('ach.stat.boss'), val: `${st.bossDefeats || 0}` },
+                    { label: Numeria.t('ach.stat.endless'), val: `Wave ${playerState.endlessBestWave || 0} (${playerState.endlessBestScore || 0})` },
+                    { label: Numeria.t('ach.stat.fish'), val: `${playerState.fishCaught || 0} 🐟` },
+                    { label: Numeria.t('ach.stat.books'), val: `${(playerState.readBooks || []).length} 📚` }
                 ];
                 statsEl.innerHTML = statItems.map(item => `
                     <div class="ach-stat-card">
@@ -948,10 +953,10 @@
                 card.innerHTML = `
                     <div class="ach-icon">${isUnlocked ? ach.icon : '🔒'}</div>
                     <div class="ach-body">
-                        <div class="ach-title">${escapeHtml(ach.title)}</div>
-                        <div class="ach-desc">${escapeHtml(ach.desc)}</div>
+                        <div class="ach-title">${escapeHtml(Numeria.t(`ach.${ach.id}.title`))}</div>
+                        <div class="ach-desc">${escapeHtml(Numeria.t(`ach.${ach.id}.desc`))}</div>
                     </div>
-                    <span class="ach-badge ${isUnlocked ? 'unlocked' : ''}">${isUnlocked ? 'TERBUKA' : 'TERKUNCI'}</span>
+                    <span class="ach-badge ${isUnlocked ? 'unlocked' : ''}">${escapeHtml(isUnlocked ? Numeria.t('ach.unlocked') : Numeria.t('ach.locked'))}</span>
                 `;
                 listEl.appendChild(card);
             });

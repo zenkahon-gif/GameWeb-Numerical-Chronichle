@@ -1,0 +1,525 @@
+// ===================================================
+// NUMERIA CHRONICLES - I18N (INDONESIA & ENGLISH)
+// Zero-dependency offline localization with automatic ID fallback
+// ===================================================
+window.Numeria = window.Numeria || {};
+
+(function() {
+    'use strict';
+    const Numeria = window.Numeria;
+
+    const DICT = {
+        id: {
+            // Lobby
+            'lobby.subtitle': 'The Arithmancy & Mystery of Numbers RPG',
+            'lobby.start': 'Mulai Petualangan',
+            'lobby.roster': 'Pilihan & Kostum Karakter',
+            'lobby.guidebook': 'Panduan (Guidebook)',
+            'lobby.achievements': 'Prestasi & Statistik',
+            'lobby.settings': 'Pengaturan (Settings)',
+            'lobby.credits': 'Kredit & Informasi',
+            'lobby.activeChar': 'Karakter Aktif:',
+
+            // Roster
+            'roster.title': 'Pemilihan & Kustomisasi Karakter Anime (5 Pilihan)',
+            'roster.back': '⬅️ Kembali ke Menu',
+            'roster.previewTitle': '🎮 Preview Sprite Overworld',
+            'roster.auraTitle': 'Warna Aura Karakter:',
+            'roster.auraSub': 'Pilih aura bercahaya saat menjelajah',
+            'roster.accTitle': '🎩 Aksesoris Sprite Overworld:',
+            'roster.confirm': '✨ Pilih & Konfirmasi Karakter Ini',
+            'roster.accEquipped': 'Dipakai',
+            'roster.accEquip': 'Pasang',
+
+            // Overworld HUD & Controls
+            'ow.menu': 'Menu',
+            'ow.controlsHtml': '🎮 <b>Kontrol:</b> <b>W A S D</b> / <b>Klik Peta</b> jalan &bull; <b>E</b> interaksi &bull; <b>TAB</b> Menu Cepat &bull; <b>ESC</b> Pause',
+            'ow.minimapTitle': '🗺️ PETA NUMERIA',
+            'ow.enterDistrict': 'Masuk ke {name}',
+            'ow.nearDistrict': '📍 Dekat {name}',
+            'ow.talkNpc': 'Bicara dengan {name}',
+            'ow.openBoard': 'Buka Papan Misi (Quest Log)',
+            'ow.boardArea': '📜 Papan Misi Akademi',
+            'ow.areaPlaza': '📍 Alun-Alun Pusat Numeria',
+            'ow.areaPond': '📍 Taman Kolam Barat Laut',
+            'ow.areaStudy': '📍 Taman Belajar Timur Laut',
+            'ow.areaFlower': '📍 Taman Bunga Barat Daya',
+            'ow.areaCrystal': '📍 Taman Kristal Tenggara',
+            'ow.areaRoad': '📍 Jalan Raya Kota Numeria',
+
+            // Districts
+            'dist.stage_gate.name': 'Gerbang Ujian Stage',
+            'dist.stage_gate.sub': 'Masuk Ujian Tebak Angka',
+            'dist.library.name': 'Perpustakaan Agung',
+            'dist.library.sub': 'Baca Buku & Trik Rumus',
+            'dist.market.name': 'Pasar & Toko Perkakas',
+            'dist.market.sub': 'Beli Tools & Buku Langka',
+            'dist.altar.name': 'Altar Kemampuan & Gacha',
+            'dist.altar.sub': 'Kelola Slot & Spin Kristal',
+
+            // Quick Menu & Pause
+            'qm.title': 'Menu Cepat',
+            'qm.desc': 'Akses cepat perlengkapan, altar ability, panduan, dan karakter tanpa meninggalkan peta.',
+            'qm.bagTitle': 'Tas / Inventory',
+            'qm.bagDesc': 'Buku materi, perkakas & Kalkulator Ilmiah',
+            'qm.altarTitle': 'Altar & Gacha',
+            'qm.altarDesc': 'Kelola 5 slot ability & spin kristal',
+            'qm.guideTitle': 'Panduan (Guidebook)',
+            'qm.guideDesc': 'Peta, aturan Boss, Endless & tips',
+            'qm.rosterTitle': 'Karakter & Aura',
+            'qm.rosterDesc': 'Ganti karakter aktif, aura & aksesoris',
+            'qm.questTitle': 'Quest & Misi',
+            'qm.questDesc': 'Klaim hadiah Koin, EXP & Token Spin',
+            'qm.achTitle': 'Prestasi & Statistik',
+            'qm.achDesc': 'Lihat Trophy Room & catatan petualangan',
+            'qm.claimable': '{n} Siap Klaim',
+
+            'pause.title': 'Menu Sistem',
+            'pause.resume': '▶️ Lanjutkan Petualangan',
+            'pause.settings': '⚙️ Pengaturan',
+            'pause.lobby': '🏠 Kembali ke Lobby',
+
+            // Settings
+            'set.title': 'Pengaturan Permainan',
+            'set.langLabel': '🌐 Bahasa / Language',
+            'set.bgm': '🎵 Musik Latar (BGM Lo-Fi / Chiptune)',
+            'set.bgmVol': 'Volume BGM',
+            'set.sfx': '🔊 Efek Suara Audio (SFX)',
+            'set.sfxVol': 'Volume SFX',
+            'set.particles': '✨ Animasi Tampilan Halus & Partikel',
+            'set.saveTitle': '💾 Cadangkan / Pulihkan Save (Export & Import)',
+            'set.savePlaceholder': 'Klik "Ekspor Kode" untuk menyalin save, atau tempel kode NUM1:... / JSON di sini lalu klik "Impor Save".',
+            'set.export': '📤 Ekspor Kode',
+            'set.download': '⬇️ Unduh .json',
+            'set.import': '📥 Impor Save',
+            'set.reset': '⚠️ Reset Ulang Data Permainan',
+
+            // Credits
+            'cred.title': 'Kredit Pengembang',
+            'cred.by': 'Dibuat oleh:',
+            'cred.desc': 'Konsep Game: Perpaduan Tebak Angka, Petualangan RPG Mini Open-World, Pembelajaran Matematika & Fisika, serta Karakter Anime.',
+
+            // Level Titles
+            'lv.1': 'Murid Baru',
+            'lv.3': 'Analis Muda',
+            'lv.5': 'Cendekia Numeria',
+            'lv.8': 'Master Logika',
+            'lv.10': 'Legenda Numeria',
+
+            // Quests
+            'quest.modalTitle': 'Papan Misi & Quest Akademi',
+            'quest.claim': '🎁 Klaim Hadiah',
+            'quest.done': '✅ Selesai',
+            'quest.replayBoss': '🎬 Putar Ulang Epilog Boss',
+            'quest.replayPhysics': '🎬 Putar Ulang Epilog Fisika',
+            'quest.q_talk_npcs.title': 'Sapa Teman Akademi',
+            'quest.q_talk_npcs.desc': 'Berbicara dengan 2 NPC karakter berbeda di Kota Numeria.',
+            'quest.q_clear_stage1.title': 'Pemanasan Logika',
+            'quest.q_clear_stage1.desc': 'Selesaikan Stage 1 di jalur Matematika.',
+            'quest.q_read_book.title': 'Pelajar Arsip Agung',
+            'quest.q_read_book.desc': 'Baca minimal 1 buku materi di Perpustakaan Agung.',
+            'quest.q_clear_physics.title': 'Eksperimen Fisika',
+            'quest.q_clear_physics.desc': 'Selesaikan 1 Stage di jalur Fisika CLO 1.',
+            'quest.q_endless_wave3.title': 'Ketahanan Tanpa Batas',
+            'quest.q_endless_wave3.desc': 'Capai minimal Wave 3 dalam Mode Endless.',
+            'quest.q_defeat_boss.title': 'Penakluk Penjaga Numeria',
+            'quest.q_defeat_boss.desc': 'Kalahkan Boss Stage 5 (Altar Kalkulus).',
+            'quest.q_fish_catch.title': 'Pemancing Santai Numeria',
+            'quest.q_fish_catch.desc': 'Tangkap 3 ikan di Kolam Barat Laut bersama Pak Kaito.',
+
+            // Achievements
+            'ach.modalTitle': 'Trophy Room & Statistik Petualang',
+            'ach.progress': '🏆 {done} / {total} Prestasi Terbuka',
+            'ach.unlocked': 'TERBUKA',
+            'ach.locked': 'TERKUNCI',
+            'ach.stat.level': 'Level & Gelar',
+            'ach.stat.stages': 'Stage Menang',
+            'ach.stat.boss': 'Boss Tumbang',
+            'ach.stat.endless': 'Rekor Endless',
+            'ach.stat.fish': 'Ikan Tertangkap',
+            'ach.stat.books': 'Buku Dibaca',
+            'ach.ach_first_step.title': 'Langkah Pertama',
+            'ach.ach_first_step.desc': 'Selesaikan minimal 1 Stage Matematika.',
+            'ach.ach_bookworm.title': 'Kutu Buku Arsip',
+            'ach.ach_bookworm.desc': 'Baca minimal 2 buku di Perpustakaan Agung.',
+            'ach.ach_social.title': 'Sahabat Numeria',
+            'ach.ach_social.desc': 'Berbicara dengan 4 NPC berbeda di Kota Numeria.',
+            'ach.ach_fisher.title': 'Pemancing Andal',
+            'ach.ach_fisher.desc': 'Tangkap minimal 3 ikan di Kolam Barat Laut.',
+            'ach.ach_physicist.title': 'Sarjana Fisika CLO 1',
+            'ach.ach_physicist.desc': 'Tuntaskan seluruh Stage Fisika F1, F2, dan F3.',
+            'ach.ach_endless5.title': 'Tak Terhentikan',
+            'ach.ach_endless5.desc': 'Capai minimal Wave 5 di Mode Endless.',
+            'ach.ach_boss_slayer.title': 'Penakluk Penjaga',
+            'ach.ach_boss_slayer.desc': 'Kalahkan Boss Stage 5 (Altar Kalkulus).',
+            'ach.ach_fashion.title': 'Gaya Cendekia',
+            'ach.ach_fashion.desc': 'Miliki minimal 2 Aksesoris Sprite Overworld.',
+            'ach.ach_level5.title': 'Cendekia Numeria',
+            'ach.ach_level5.desc': 'Capai Level 5 pada profil karakter.',
+            'ach.ach_quest_master.title': 'Pahlawan Akademi',
+            'ach.ach_quest_master.desc': 'Klaim hadiah dari minimal 4 Quest Akademi.',
+
+            // NPC Dialogue
+            'npc.activeRole': 'Karakter Aktif',
+            'npc.next': '💬 Lanjut ▶',
+            'npc.replay': '🔄 Ulangi Obrolan',
+            'npc.close': 'Tutup (ESC)',
+            'npc.fishBtn': '🎣 Mulai Mancing!',
+            'npc.hintHtml': 'Klik teks atau tekan <b>SPASI</b> untuk lanjut',
+
+            // Fishing Mini-Game
+            'fish.modalTitle': 'Kolam Pancing Numeria (Pak Kaito)',
+            'fish.caughtLabel': 'Tangkapan:',
+            'fish.goldLabel': 'Koin',
+            'fish.ready': '🎣 Siap memancing di Kolam Numeria! Klik "Lempar Kail" atau tekan SPASI.',
+            'fish.casting': '🌊 Kail dilempar ke kolam... tunggu riak ikan menyambar...',
+            'fish.bite': '🐟 IKAN MENYAMBAR! Tekan SPASI atau klik TARIK pas di zona hijau/emas!',
+            'fish.btnCast': '🎣 Lempar Kail (SPASI)',
+            'fish.btnWait': '⏳ Menunggu Ikan...',
+            'fish.btnPull': '⚡ TARIK KAIL SEKARANG! (SPASI)',
+            'fish.legendGreen': '■ Zona Hijau = Ikan Umum',
+            'fish.legendGold': '■ Zona Emas = Ikan Langka / Legendaris',
+            'fish.winRare': '🌟 TANGKAPAN SEMPURNA!',
+            'fish.winNormal': '✨ Berhasil Menangkap Ikan!',
+            'fish.winMiss': '😅 Meleset Tipis!',
+            'fish.rarity.rare': 'LANGKA',
+            'fish.rarity.legend': 'LEGENDARIS',
+            'fish.rarity.normal': 'UMUM',
+            'fish.rarity.miss': 'HIBURAN',
+
+            // Stage UI
+            'stage.forfeit': '🏳️ Kembali ke Kota',
+            'stage.submit': 'Tebak!',
+            'stage.winTitle': 'Kemenangan Luar Biasa!',
+            'stage.loseTitle': 'Tantangan Gagal!',
+            'stage.continue': 'Lanjutkan Petualangan ➡️',
+            'stage.tabMath': '📐 Matematika',
+            'stage.tabPhysics': '⚛️ Fisika CLO 1',
+            'stage.tabBoss': '🐉 Boss Battle',
+            'stage.tabEndless': '🔥 Mode Endless'
+        },
+
+        en: {
+            // Lobby
+            'lobby.subtitle': 'The Arithmancy & Mystery of Numbers RPG',
+            'lobby.start': 'Start Adventure',
+            'lobby.roster': 'Characters & Costumes',
+            'lobby.guidebook': 'Guidebook',
+            'lobby.achievements': 'Achievements & Stats',
+            'lobby.settings': 'Settings',
+            'lobby.credits': 'Credits & Info',
+            'lobby.activeChar': 'Active Character:',
+
+            // Roster
+            'roster.title': 'Anime Character Selection & Customization (5 Heroes)',
+            'roster.back': '⬅️ Back to Menu',
+            'roster.previewTitle': '🎮 Overworld Sprite Preview',
+            'roster.auraTitle': 'Character Aura Color:',
+            'roster.auraSub': 'Choose your glowing aura while exploring',
+            'roster.accTitle': '🎩 Overworld Sprite Accessories:',
+            'roster.confirm': '✨ Select & Confirm Character',
+            'roster.accEquipped': 'Equipped',
+            'roster.accEquip': 'Equip',
+
+            // Overworld HUD & Controls
+            'ow.menu': 'Menu',
+            'ow.controlsHtml': '🎮 <b>Controls:</b> <b>W A S D</b> / <b>Click Map</b> move &bull; <b>E</b> interact &bull; <b>TAB</b> Quick Menu &bull; <b>ESC</b> Pause',
+            'ow.minimapTitle': '🗺️ NUMERIA MAP',
+            'ow.enterDistrict': 'Enter {name}',
+            'ow.nearDistrict': '📍 Near {name}',
+            'ow.talkNpc': 'Talk to {name}',
+            'ow.openBoard': 'Open Quest Board (Quest Log)',
+            'ow.boardArea': '📜 Academy Quest Board',
+            'ow.areaPlaza': '📍 Numeria Central Plaza',
+            'ow.areaPond': '📍 Northwest Pond Park',
+            'ow.areaStudy': '📍 Northeast Study Garden',
+            'ow.areaFlower': '📍 Southwest Flower Garden',
+            'ow.areaCrystal': '📍 Southeast Crystal Garden',
+            'ow.areaRoad': '📍 Numeria Town Avenue',
+
+            // Districts
+            'dist.stage_gate.name': 'Exam Stage Gate',
+            'dist.stage_gate.sub': 'Enter Number & Physics Trials',
+            'dist.library.name': 'Grand Library',
+            'dist.library.sub': 'Read Books & Formula Guides',
+            'dist.market.name': 'Market & Tool Shop',
+            'dist.market.sub': 'Buy Tools & Rare Books',
+            'dist.altar.name': 'Ability & Gacha Altar',
+            'dist.altar.sub': 'Manage Slots & Spin Crystals',
+
+            // Quick Menu & Pause
+            'qm.title': 'Quick Menu',
+            'qm.desc': 'Fast access to your bag, ability altar, guidebook, and character without leaving town.',
+            'qm.bagTitle': 'Bag / Inventory',
+            'qm.bagDesc': 'Study books, tools & Scientific Calculator',
+            'qm.altarTitle': 'Altar & Gacha',
+            'qm.altarDesc': 'Manage 5 ability slots & spin crystals',
+            'qm.guideTitle': 'Guidebook',
+            'qm.guideDesc': 'Map, Boss rules, Endless & tips',
+            'qm.rosterTitle': 'Character & Aura',
+            'qm.rosterDesc': 'Switch active hero, aura & accessories',
+            'qm.questTitle': 'Quests & Missions',
+            'qm.questDesc': 'Claim Gold, EXP & Spin Token rewards',
+            'qm.achTitle': 'Achievements & Stats',
+            'qm.achDesc': 'View Trophy Room & adventure records',
+            'qm.claimable': '{n} Ready',
+
+            'pause.title': 'System Menu',
+            'pause.resume': '▶️ Resume Adventure',
+            'pause.settings': '⚙️ Settings',
+            'pause.lobby': '🏠 Return to Lobby',
+
+            // Settings
+            'set.title': 'Game Settings',
+            'set.langLabel': '🌐 Language / Bahasa',
+            'set.bgm': '🎵 Background Music (Lo-Fi / Chiptune)',
+            'set.bgmVol': 'BGM Volume',
+            'set.sfx': '🔊 Sound Effects (SFX)',
+            'set.sfxVol': 'SFX Volume',
+            'set.particles': '✨ Smooth Animations & Particles',
+            'set.saveTitle': '💾 Backup / Restore Save (Export & Import)',
+            'set.savePlaceholder': 'Click "Export Code" to copy your save, or paste a NUM1:... / JSON code here and click "Import Save".',
+            'set.export': '📤 Export Code',
+            'set.download': '⬇️ Download .json',
+            'set.import': '📥 Import Save',
+            'set.reset': '⚠️ Reset All Game Data',
+
+            // Credits
+            'cred.title': 'Developer Credits',
+            'cred.by': 'Created by:',
+            'cred.desc': 'Game Concept: A blend of Number Guessing, 2D Mini Open-World RPG, Math & Physics Learning, and Anime Characters.',
+
+            // Level Titles
+            'lv.1': 'Novice',
+            'lv.3': 'Junior Analyst',
+            'lv.5': 'Numeria Scholar',
+            'lv.8': 'Logic Master',
+            'lv.10': 'Numeria Legend',
+
+            // Quests
+            'quest.modalTitle': 'Academy Quest Board & Missions',
+            'quest.claim': '🎁 Claim Reward',
+            'quest.done': '✅ Completed',
+            'quest.replayBoss': '🎬 Replay Boss Epilogue',
+            'quest.replayPhysics': '🎬 Replay Physics Epilogue',
+            'quest.q_talk_npcs.title': 'Greet Academy Friends',
+            'quest.q_talk_npcs.desc': 'Talk to 2 different character NPCs in Numeria Town.',
+            'quest.q_clear_stage1.title': 'Logic Warm-Up',
+            'quest.q_clear_stage1.desc': 'Clear Stage 1 in the Math track.',
+            'quest.q_read_book.title': 'Archive Scholar',
+            'quest.q_read_book.desc': 'Read at least 1 study book in the Grand Library.',
+            'quest.q_clear_physics.title': 'Physics Experiment',
+            'quest.q_clear_physics.desc': 'Clear 1 stage in the Physics CLO 1 track.',
+            'quest.q_endless_wave3.title': 'Endless Endurance',
+            'quest.q_endless_wave3.desc': 'Reach at least Wave 3 in Endless Mode.',
+            'quest.q_defeat_boss.title': 'Guardian Vanquisher',
+            'quest.q_defeat_boss.desc': 'Defeat the Stage 5 Boss (Calculus Altar).',
+            'quest.q_fish_catch.title': 'Relaxed Angler',
+            'quest.q_fish_catch.desc': 'Catch 3 fish at the Northwest Pond with Pak Kaito.',
+
+            // Achievements
+            'ach.modalTitle': 'Trophy Room & Adventurer Stats',
+            'ach.progress': '🏆 {done} / {total} Achievements Unlocked',
+            'ach.unlocked': 'UNLOCKED',
+            'ach.locked': 'LOCKED',
+            'ach.stat.level': 'Level & Title',
+            'ach.stat.stages': 'Stages Cleared',
+            'ach.stat.boss': 'Bosses Defeated',
+            'ach.stat.endless': 'Endless Record',
+            'ach.stat.fish': 'Fish Caught',
+            'ach.stat.books': 'Books Read',
+            'ach.ach_first_step.title': 'First Step',
+            'ach.ach_first_step.desc': 'Clear at least 1 Math Stage.',
+            'ach.ach_bookworm.title': 'Archive Bookworm',
+            'ach.ach_bookworm.desc': 'Read at least 2 books in the Grand Library.',
+            'ach.ach_social.title': 'Friend of Numeria',
+            'ach.ach_social.desc': 'Talk to 4 different NPCs in Numeria Town.',
+            'ach.ach_fisher.title': 'Skilled Angler',
+            'ach.ach_fisher.desc': 'Catch at least 3 fish at the Northwest Pond.',
+            'ach.ach_physicist.title': 'Physics CLO 1 Graduate',
+            'ach.ach_physicist.desc': 'Clear all Physics Stages F1, F2, and F3.',
+            'ach.ach_endless5.title': 'Unstoppable',
+            'ach.ach_endless5.desc': 'Reach at least Wave 5 in Endless Mode.',
+            'ach.ach_boss_slayer.title': 'Guardian Slayer',
+            'ach.ach_boss_slayer.desc': 'Defeat the Stage 5 Boss (Calculus Altar).',
+            'ach.ach_fashion.title': 'Scholar Style',
+            'ach.ach_fashion.desc': 'Own at least 2 Overworld Sprite Accessories.',
+            'ach.ach_level5.title': 'Numeria Scholar',
+            'ach.ach_level5.desc': 'Reach Level 5 on your character profile.',
+            'ach.ach_quest_master.title': 'Academy Hero',
+            'ach.ach_quest_master.desc': 'Claim rewards from at least 4 Academy Quests.',
+
+            // NPC Dialogue
+            'npc.activeRole': 'Active Character',
+            'npc.next': '💬 Next ▶',
+            'npc.replay': '🔄 Replay Chat',
+            'npc.close': 'Close (ESC)',
+            'npc.fishBtn': '🎣 Start Fishing!',
+            'npc.hintHtml': 'Click text or press <b>SPACE</b> to continue',
+
+            // Fishing Mini-Game
+            'fish.modalTitle': 'Numeria Fishing Pond (Pak Kaito)',
+            'fish.caughtLabel': 'Caught:',
+            'fish.goldLabel': 'Gold',
+            'fish.ready': '🎣 Ready to fish at Numeria Pond! Click "Cast Line" or press SPACE.',
+            'fish.casting': '🌊 Line cast into the pond... waiting for a bite...',
+            'fish.bite': '🐟 FISH ON! Press SPACE or click PULL inside the green/gold zone!',
+            'fish.btnCast': '🎣 Cast Line (SPACE)',
+            'fish.btnWait': '⏳ Waiting for Fish...',
+            'fish.btnPull': '⚡ PULL LINE NOW! (SPACE)',
+            'fish.legendGreen': '■ Green Zone = Common Fish',
+            'fish.legendGold': '■ Gold Zone = Rare / Legendary Fish',
+            'fish.winRare': '🌟 PERFECT CATCH!',
+            'fish.winNormal': '✨ Nice Catch!',
+            'fish.winMiss': '😅 Just Missed!',
+            'fish.rarity.rare': 'RARE',
+            'fish.rarity.legend': 'LEGENDARY',
+            'fish.rarity.normal': 'COMMON',
+            'fish.rarity.miss': 'CONSOLATION',
+
+            // Stage UI
+            'stage.forfeit': '🏳️ Back to Town',
+            'stage.submit': 'Guess!',
+            'stage.winTitle': 'Outstanding Victory!',
+            'stage.loseTitle': 'Challenge Failed!',
+            'stage.continue': 'Continue Adventure ➡️',
+            'stage.tabMath': '📐 Math',
+            'stage.tabPhysics': '⚛️ Physics CLO 1',
+            'stage.tabBoss': '🐉 Boss Battle',
+            'stage.tabEndless': '🔥 Endless Mode'
+        }
+    };
+
+    // English 2-way NPC conversations (ID stays in overworld.js as default)
+    const NPC_CONVO_EN = {
+        playerReplies: {
+            alya: {
+                ack: 'Interesting! I will note that down to make my analysis even sharper.',
+                outro: 'Thanks for the tip. Let us conquer Numeria’s challenges together!'
+            },
+            ren: {
+                ack: 'Makes sense. With proper timing, anything can be overcome.',
+                outro: 'Understood. See you around the plaza later.'
+            },
+            kanna: {
+                ack: 'Ooh, that sounds super fun! My intuition says today is our lucky day!',
+                outro: 'Awesome, thanks a bunch! Good luck to you too!'
+            },
+            daisuke: {
+                ack: 'Nice! Sounds like a real challenge—I cannot wait to try it!',
+                outro: 'Got it, leave it to me! Heading to the arena now!'
+            },
+            elena: {
+                ack: 'A valuable note. Combining theory with field practice is always the best method.',
+                outro: 'Thank you for the chat. Let us keep expanding our knowledge in Numeria!'
+            }
+        },
+        npcs: {
+            alya: [
+                { side: 'npc', mood: 'happy', text: 'Hello! I am organizing sequence and calculus notes right in front of the Quest Board.' },
+                { side: 'player', mood: 'thinking', text: 'Any quick tips for tackling tricky Physics or Calculus problems?' },
+                { side: 'npc', mood: 'determined', text: 'Use the Scientific Calculator in your Bag (TAB) for trigonometry, and check the Quest Board behind me for bonus Gold & EXP!' },
+                { side: 'player', mood: 'happy', replyKey: 'outro' }
+            ],
+            ren: [
+                { side: 'npc', mood: 'idle', text: 'Time flows calmly in Numeria today... but inside the Boss arena, every second counts.' },
+                { side: 'player', mood: 'surprised', text: 'How much does answer speed matter against the Stage 5 Boss?' },
+                { side: 'npc', mood: 'determined', text: 'Answering within 12 seconds triggers a 35-damage CRITICAL hit! And try Endless Mode to practice combos.' },
+                { side: 'player', mood: 'determined', replyKey: 'ack' }
+            ],
+            kanna: [
+                { side: 'npc', mood: 'happy', text: 'Hey hey! The flowers near the Market are blooming bright today—a sign of huge luck!' },
+                { side: 'player', mood: 'happy', text: 'You are always full of energy! Anything good to check out at the Shop or Altar?' },
+                { side: 'npc', mood: 'determined', text: 'Stock up on Focus Potions at the Market for +15s in Stages, then spin the Crystal at the South Altar!' },
+                { side: 'player', mood: 'happy', replyKey: 'outro' }
+            ],
+            daisuke: [
+                { side: 'npc', mood: 'happy', text: 'Yo! Running around Numeria Town feels so spacious now, right? Perfect warm-up!' },
+                { side: 'player', mood: 'thinking', text: 'You look pumped up. What is your go-to strategy for tough exams?' },
+                { side: 'npc', mood: 'determined', text: 'Speed and focus! With me you get +50% town speed and Instant Recovery in Stages. Let us crush the Boss!' },
+                { side: 'player', mood: 'determined', replyKey: 'ack' }
+            ],
+            elena: [
+                { side: 'npc', mood: 'happy', text: 'Welcome to central Numeria. Have you read the Physics CLO 1 books at the Grand Library?' },
+                { side: 'player', mood: 'thinking', text: 'Besides helping with exam questions, do Library books give any other bonuses?' },
+                { side: 'npc', mood: 'determined', text: 'Reading new books grants EXP, completes the Archive Quest, and saves them to your Bag (TAB) forever!' },
+                { side: 'player', mood: 'happy', replyKey: 'outro' }
+            ],
+            kaito: [
+                { side: 'npc', mood: 'happy', text: 'Ho-ho! The pond water is crystal clear today! Prime Koi and Legendary Goldfish are biting!' },
+                { side: 'player', mood: 'surprised', text: 'Whoa, can we go fishing here at Numeria Pond, Pak Kaito?' },
+                { side: 'npc', mood: 'determined', text: 'Of course! Click "🎣 Start Fishing!" below, then pull the line right inside the green or gold zone!' },
+                { side: 'player', mood: 'happy', text: 'Awesome, Pak Kaito! Time to relax and hunt for rare fish!' }
+            ]
+        }
+    };
+
+    function getLang() {
+        const l = Numeria.playerState && Numeria.playerState.language;
+        return l === 'en' ? 'en' : 'id';
+    }
+
+    function t(key, params) {
+        const lang = getLang();
+        let str = (DICT[lang] && DICT[lang][key] !== undefined)
+            ? DICT[lang][key]
+            : (DICT.id[key] !== undefined ? DICT.id[key] : key);
+        if (params && typeof params === 'object') {
+            Object.keys(params).forEach(k => {
+                str = str.replace(new RegExp('\\{' + k + '\\}', 'g'), String(params[k]));
+            });
+        }
+        return str;
+    }
+
+    function applyI18n() {
+        const lang = getLang();
+        document.documentElement.lang = lang;
+
+        document.querySelectorAll('[data-i18n]').forEach(el => {
+            el.innerText = t(el.dataset.i18n);
+        });
+        document.querySelectorAll('[data-i18n-html]').forEach(el => {
+            el.innerHTML = t(el.dataset.i18nHtml);
+        });
+        document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+            el.placeholder = t(el.dataset.i18nPlaceholder);
+        });
+
+        // Update language switchers in Lobby & Settings
+        const lobbyBtn = document.getElementById('btn-lang-toggle-lobby');
+        if (lobbyBtn) {
+            lobbyBtn.innerText = lang === 'en' ? '🌐 EN ⇄ ID' : '🌐 ID ⇄ EN';
+        }
+        const btnId = document.getElementById('btn-lang-id');
+        const btnEn = document.getElementById('btn-lang-en');
+        if (btnId) btnId.classList.toggle('active', lang === 'id');
+        if (btnEn) btnEn.classList.toggle('active', lang === 'en');
+
+        if (Numeria.updateHUD) Numeria.updateHUD();
+        if (Numeria.QuestManager && document.getElementById('modal-quests')?.classList.contains('active')) {
+            Numeria.QuestManager.render();
+        }
+        if (Numeria.AchievementManager && document.getElementById('modal-achievements')?.classList.contains('active')) {
+            Numeria.AchievementManager.render();
+        }
+    }
+
+    function setLang(lang) {
+        const next = (lang === 'en') ? 'en' : 'id';
+        if (Numeria.playerState) {
+            Numeria.playerState.language = next;
+            if (Numeria.saveGame) Numeria.saveGame();
+        }
+        applyI18n();
+        if (Numeria.showToast) {
+            Numeria.showToast(next === 'en' ? '🌐 Language switched to English!' : '🌐 Bahasa diubah ke Bahasa Indonesia!', '#4fc3f7');
+        }
+    }
+
+    Numeria.I18n = { DICT, NPC_CONVO_EN, getLang, t, applyI18n, setLang };
+    Numeria.t = t;
+    Numeria.getLang = getLang;
+    Numeria.setLang = setLang;
+    Numeria.applyI18n = applyI18n;
+})();

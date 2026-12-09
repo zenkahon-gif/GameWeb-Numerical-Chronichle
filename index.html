@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 1.0)</title>
-    <link rel="stylesheet" href="style.css?v=1.01">
+    <link rel="stylesheet" href="style.css?v=1.10">
 </head>
 <body>
 
@@ -14,38 +14,39 @@
         <!-- ============================================== -->
         <div id="screen-lobby" class="screen active">
             <!-- PATCH BADGE (Hanya tampil di Lobby agar tidak menutupi HUD in-game) -->
-            <div class="patch-badge">PATCH 1.0 RELEASE</div>
+            <div class="patch-badge">PATCH 1.1 BILINGUAL</div>
+            <button type="button" id="btn-lang-toggle-lobby" class="lobby-lang-btn" title="Ganti Bahasa / Switch Language">🌐 ID ⇄ EN</button>
 
             <div class="lobby-header">
                 <h1 class="game-title">Numeria Chronicles</h1>
-                <p class="game-subtitle">The Arithmancy & Mystery of Numbers RPG</p>
+                <p class="game-subtitle" data-i18n="lobby.subtitle">The Arithmancy & Mystery of Numbers RPG</p>
             </div>
 
             <div class="lobby-menu">
                 <button id="btn-lobby-start" class="menu-btn primary">
-                    <span>⚔️</span> Mulai Petualangan
+                    <span>⚔️</span> <span data-i18n="lobby.start">Mulai Petualangan</span>
                 </button>
                 <button id="btn-lobby-roster" class="menu-btn">
-                    <span>👗</span> Pilihan & Kostum Karakter
+                    <span>👗</span> <span data-i18n="lobby.roster">Pilihan &amp; Kostum Karakter</span>
                 </button>
                 <button id="btn-lobby-guidebook" class="menu-btn">
-                    <span>📘</span> Panduan (Guidebook)
+                    <span>📘</span> <span data-i18n="lobby.guidebook">Panduan (Guidebook)</span>
                 </button>
                 <button id="btn-lobby-achievements" class="menu-btn">
-                    <span>🏆</span> Prestasi &amp; Statistik
+                    <span>🏆</span> <span data-i18n="lobby.achievements">Prestasi &amp; Statistik</span>
                 </button>
                 <button id="btn-lobby-settings" class="menu-btn">
-                    <span>⚙️</span> Pengaturan (Settings)
+                    <span>⚙️</span> <span data-i18n="lobby.settings">Pengaturan (Settings)</span>
                 </button>
                 <button id="btn-lobby-credits" class="menu-btn">
-                    <span>📜</span> Kredit & Informasi
+                    <span>📜</span> <span data-i18n="lobby.credits">Kredit &amp; Informasi</span>
                 </button>
             </div>
 
             <div class="lobby-current-hero">
                 <div class="lobby-hero-avatar" id="lobby-hero-avatar">🌸</div>
                 <div style="text-align: left;">
-                    <div style="font-size: 11px; color: var(--text-muted);">Karakter Aktif:</div>
+                    <div style="font-size: 11px; color: var(--text-muted);" data-i18n="lobby.activeChar">Karakter Aktif:</div>
                     <div style="font-weight: 700; color: #fff;" id="lobby-hero-name">Alya Von Leibniz</div>
                 </div>
             </div>
@@ -56,8 +57,8 @@
         <!-- ============================================== -->
         <div id="screen-roster" class="screen">
             <div class="modal-header" style="border:none; margin-bottom:12px;">
-                <h2 class="modal-title"><span>👗</span> Pemilihan & Kustomisasi Karakter Anime (5 Pilihan)</h2>
-                <button id="btn-roster-back" class="hud-btn">⬅️ Kembali ke Menu</button>
+                <h2 class="modal-title"><span>👗</span> <span data-i18n="roster.title">Pemilihan &amp; Kustomisasi Karakter Anime (5 Pilihan)</span></h2>
+                <button id="btn-roster-back" class="hud-btn" data-i18n="roster.back">⬅️ Kembali ke Menu</button>
             </div>
 
             <div class="roster-layout">
@@ -74,7 +75,7 @@
 
                     <div class="sprite-preview-card">
                         <div class="sprite-preview-header">
-                            <span>🎮 Preview Sprite Overworld</span>
+                            <span data-i18n="roster.previewTitle">🎮 Preview Sprite Overworld</span>
                             <button type="button" id="btn-preview-flip" class="sprite-flip-btn" title="Balik arah hadap sprite">🔄 Hadap</button>
                         </div>
                         <div class="sprite-canvas-stage">
@@ -152,8 +153,8 @@
                     <!-- Kustomisasi Warna Aura & Aksesoris -->
                     <div class="customization-row">
                         <div>
-                            <div style="font-size: 13px; font-weight: 700;">Warna Aura Karakter:</div>
-                            <div style="font-size: 11px; color: var(--text-muted);">Pilih aura bercahaya saat menjelajah</div>
+                            <div style="font-size: 13px; font-weight: 700;" data-i18n="roster.auraTitle">Warna Aura Karakter:</div>
+                            <div style="font-size: 11px; color: var(--text-muted);" data-i18n="roster.auraSub">Pilih aura bercahaya saat menjelajah</div>
                         </div>
                         <div class="color-options" id="color-picker-list">
                             <div class="color-dot active" style="background: #4fc3f7;" data-color="#4fc3f7"></div>
@@ -166,13 +167,13 @@
 
                     <!-- Kustomisasi Aksesoris Pixel Art (Buka dengan Level & Koin) -->
                     <div class="accessory-section">
-                        <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">🎩 Aksesoris Sprite Overworld:</div>
+                        <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;" data-i18n="roster.accTitle">🎩 Aksesoris Sprite Overworld:</div>
                         <div class="accessory-picker-list" id="accessory-picker-list"></div>
                     </div>
 
                     <div style="display: flex; gap: 15px; margin-top: auto;">
-                        <button id="btn-select-character" class="menu-btn primary" style="flex: 1;">
-                            ✨ Pilih & Konfirmasi Karakter Ini
+                        <button id="btn-select-character" class="menu-btn primary" style="flex: 1;" data-i18n="roster.confirm">
+                            ✨ Pilih &amp; Konfirmasi Karakter Ini
                         </button>
                     </div>
                 </div>
@@ -212,7 +213,7 @@
                 </div>
 
                 <div class="hud-quick-actions">
-                    <button id="btn-open-quickmenu" class="hud-btn quickmenu-trigger"><span>📱</span> Menu <span id="hud-quest-dot" class="hud-quest-dot" style="display:none;">1</span> <span class="hud-kbd">TAB</span></button>
+                    <button id="btn-open-quickmenu" class="hud-btn quickmenu-trigger"><span>📱</span> <span data-i18n="ow.menu">Menu</span> <span id="hud-quest-dot" class="hud-quest-dot" style="display:none;">1</span> <span class="hud-kbd">TAB</span></button>
                     <button id="btn-open-pause" class="hud-btn pause-trigger" title="Menu Pause (ESC)"><span>⚙️</span> <span class="hud-kbd">ESC</span></button>
                 </div>
             </div>
@@ -228,7 +229,7 @@
                 </div>
 
                 <!-- Petunjuk Kontrol -->
-                <div class="controls-hint">
+                <div class="controls-hint" data-i18n-html="ow.controlsHtml">
                     🎮 <b>Kontrol:</b> <b>W A S D</b> / <b>Klik Peta</b> jalan &bull; <b>E</b> interaksi &bull; <b>TAB</b> Menu Cepat &bull; <b>ESC</b> Pause
                 </div>
             </div>
@@ -254,7 +255,7 @@
                     </div>
                 </div>
 
-                <button id="btn-forfeit-stage" class="hud-btn" style="background:#541b27;">🏳️ Kembali ke Kota</button>
+                <button id="btn-forfeit-stage" class="hud-btn" style="background:#541b27;" data-i18n="stage.forfeit">🏳️ Kembali ke Kota</button>
             </div>
 
             <!-- Arena Tengah: Monster Puzzle & Soal -->
@@ -737,42 +738,42 @@
         <div id="modal-quickmenu" class="modal-overlay">
             <div class="modal-box quickmenu-box">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>📱</span> Menu Cepat <span class="hud-kbd" style="margin-left:6px;">TAB</span></h3>
+                    <h3 class="modal-title"><span>📱</span> <span data-i18n="qm.title">Menu Cepat</span> <span class="hud-kbd" style="margin-left:6px;">TAB</span></h3>
                     <button class="close-btn" data-close="modal-quickmenu">&times;</button>
                 </div>
-                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;">
+                <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 14px;" data-i18n="qm.desc">
                     Akses cepat perlengkapan, altar ability, panduan, dan karakter tanpa meninggalkan peta.
                 </p>
                 <div class="quickmenu-grid">
                     <button id="btn-open-bag" class="quickmenu-card">
                         <span class="qm-icon">🎒</span>
-                        <span class="qm-title">Tas / Inventory</span>
-                        <span class="qm-desc">Buku materi, perkakas &amp; Kalkulator Ilmiah</span>
+                        <span class="qm-title" data-i18n="qm.bagTitle">Tas / Inventory</span>
+                        <span class="qm-desc" data-i18n="qm.bagDesc">Buku materi, perkakas &amp; Kalkulator Ilmiah</span>
                     </button>
                     <button id="btn-open-altar" class="quickmenu-card qm-purple">
                         <span class="qm-icon">🔮</span>
-                        <span class="qm-title">Altar &amp; Gacha</span>
-                        <span class="qm-desc">Kelola 5 slot ability &amp; spin kristal</span>
+                        <span class="qm-title" data-i18n="qm.altarTitle">Altar &amp; Gacha</span>
+                        <span class="qm-desc" data-i18n="qm.altarDesc">Kelola 5 slot ability &amp; spin kristal</span>
                     </button>
                     <button id="btn-open-guidebook" class="quickmenu-card qm-cyan">
                         <span class="qm-icon">📘</span>
-                        <span class="qm-title">Panduan (Guidebook)</span>
-                        <span class="qm-desc">Peta, aturan Boss, Endless &amp; tips</span>
+                        <span class="qm-title" data-i18n="qm.guideTitle">Panduan (Guidebook)</span>
+                        <span class="qm-desc" data-i18n="qm.guideDesc">Peta, aturan Boss, Endless &amp; tips</span>
                     </button>
                     <button id="btn-open-roster-world" class="quickmenu-card qm-gold">
                         <span class="qm-icon">👗</span>
-                        <span class="qm-title">Karakter &amp; Aura</span>
-                        <span class="qm-desc">Ganti karakter aktif, aura &amp; aksesoris</span>
+                        <span class="qm-title" data-i18n="qm.rosterTitle">Karakter &amp; Aura</span>
+                        <span class="qm-desc" data-i18n="qm.rosterDesc">Ganti karakter aktif, aura &amp; aksesoris</span>
                     </button>
                     <button id="btn-open-quests" class="quickmenu-card qm-green">
                         <span class="qm-icon">📜</span>
-                        <span class="qm-title">Quest &amp; Misi <span id="qm-quest-badge" class="qm-quest-badge" style="display:none;">1 Siap Klaim</span></span>
-                        <span class="qm-desc">Klaim hadiah Koin, EXP &amp; Token Spin</span>
+                        <span class="qm-title"><span data-i18n="qm.questTitle">Quest &amp; Misi</span> <span id="qm-quest-badge" class="qm-quest-badge" style="display:none;">1 Siap Klaim</span></span>
+                        <span class="qm-desc" data-i18n="qm.questDesc">Klaim hadiah Koin, EXP &amp; Token Spin</span>
                     </button>
                     <button id="btn-open-achievements" class="quickmenu-card qm-gold">
                         <span class="qm-icon">🏆</span>
-                        <span class="qm-title">Prestasi &amp; Statistik</span>
-                        <span class="qm-desc">Lihat Trophy Room &amp; catatan petualangan</span>
+                        <span class="qm-title" data-i18n="qm.achTitle">Prestasi &amp; Statistik</span>
+                        <span class="qm-desc" data-i18n="qm.achDesc">Lihat Trophy Room &amp; catatan petualangan</span>
                     </button>
                 </div>
             </div>
@@ -784,18 +785,18 @@
         <div id="modal-pause" class="modal-overlay">
             <div class="modal-box pause-box">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>⏸️</span> Menu Sistem <span class="hud-kbd" style="margin-left:6px;">ESC</span></h3>
+                    <h3 class="modal-title"><span>⏸️</span> <span data-i18n="pause.title">Menu Sistem</span> <span class="hud-kbd" style="margin-left:6px;">ESC</span></h3>
                     <button class="close-btn" data-close="modal-pause">&times;</button>
                 </div>
                 <div class="pause-actions">
-                    <button id="btn-pause-resume" class="menu-btn primary">
-                        <span>▶️</span> Lanjutkan Petualangan
+                    <button id="btn-pause-resume" class="menu-btn primary" data-i18n="pause.resume">
+                        ▶️ Lanjutkan Petualangan
                     </button>
-                    <button id="btn-pause-settings" class="menu-btn">
-                        <span>⚙️</span> Pengaturan (Settings)
+                    <button id="btn-pause-settings" class="menu-btn" data-i18n="pause.settings">
+                        ⚙️ Pengaturan
                     </button>
-                    <button id="btn-world-lobby" class="menu-btn pause-lobby-btn">
-                        <span>🏠</span> Kembali ke Lobby
+                    <button id="btn-world-lobby" class="menu-btn pause-lobby-btn" data-i18n="pause.lobby">
+                        🏠 Kembali ke Lobby
                     </button>
                 </div>
             </div>
@@ -807,49 +808,57 @@
         <div id="modal-settings" class="modal-overlay">
             <div class="modal-box" style="max-width: 540px;">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>⚙️</span> Pengaturan Permainan</h3>
+                    <h3 class="modal-title"><span>⚙️</span> <span data-i18n="set.title">Pengaturan Permainan</span></h3>
                     <button class="close-btn" data-close="modal-settings">&times;</button>
                 </div>
                 <div class="settings-stack">
                     <div class="setting-row">
-                        <span>🎵 Musik Latar (BGM Lo-Fi / Chiptune)</span>
+                        <span data-i18n="set.langLabel">🌐 Bahasa / Language</span>
+                        <div class="lang-switch-group">
+                            <button type="button" id="btn-lang-id" class="lang-pill-btn active">🇮🇩 ID</button>
+                            <button type="button" id="btn-lang-en" class="lang-pill-btn">🇬🇧 EN</button>
+                        </div>
+                    </div>
+
+                    <div class="setting-row">
+                        <span data-i18n="set.bgm">🎵 Musik Latar (BGM Lo-Fi / Chiptune)</span>
                         <input type="checkbox" id="setting-bgm" checked style="transform: scale(1.35);">
                     </div>
                     <div class="setting-slider-row">
-                        <label for="setting-bgm-vol">Volume BGM</label>
+                        <label for="setting-bgm-vol" data-i18n="set.bgmVol">Volume BGM</label>
                         <input type="range" id="setting-bgm-vol" min="0" max="100" value="35">
                         <span id="setting-bgm-vol-val" class="slider-val">35%</span>
                     </div>
 
                     <div class="setting-row">
-                        <span>🔊 Efek Suara Audio (SFX)</span>
+                        <span data-i18n="set.sfx">🔊 Efek Suara Audio (SFX)</span>
                         <input type="checkbox" id="setting-sfx" checked style="transform: scale(1.35);">
                     </div>
                     <div class="setting-slider-row">
-                        <label for="setting-sfx-vol">Volume SFX</label>
+                        <label for="setting-sfx-vol" data-i18n="set.sfxVol">Volume SFX</label>
                         <input type="range" id="setting-sfx-vol" min="0" max="100" value="75">
                         <span id="setting-sfx-vol-val" class="slider-val">75%</span>
                     </div>
 
                     <div class="setting-row">
-                        <span>✨ Animasi Tampilan Halus &amp; Partikel</span>
+                        <span data-i18n="set.particles">✨ Animasi Tampilan Halus &amp; Partikel</span>
                         <input type="checkbox" id="setting-particles" checked style="transform: scale(1.35);">
                     </div>
 
                     <hr style="border: 0; border-top: 1px solid #2d3858; margin: 6px 0;">
 
                     <div class="save-io-box">
-                        <div style="font-size: 13px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 6px;">💾 Cadangkan / Pulihkan Save (Export &amp; Import)</div>
-                        <textarea id="save-io-textarea" class="save-io-textarea" rows="3" placeholder="Klik 'Ekspor Kode' untuk menyalin save, atau tempel kode NUM1:... / JSON di sini lalu klik 'Impor Save'."></textarea>
+                        <div style="font-size: 13px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 6px;" data-i18n="set.saveTitle">💾 Cadangkan / Pulihkan Save (Export &amp; Import)</div>
+                        <textarea id="save-io-textarea" class="save-io-textarea" rows="3" data-i18n-placeholder="set.savePlaceholder" placeholder="Klik 'Ekspor Kode' untuk menyalin save, atau tempel kode NUM1:... / JSON di sini lalu klik 'Impor Save'."></textarea>
                         <div class="save-io-actions">
-                            <button type="button" id="btn-export-save" class="hud-btn">📤 Ekspor Kode</button>
-                            <button type="button" id="btn-download-save" class="hud-btn">⬇️ Unduh .json</button>
-                            <button type="button" id="btn-import-save" class="hud-btn" style="background:#1c4d3b; border-color:#00e676;">📥 Impor Save</button>
+                            <button type="button" id="btn-export-save" class="hud-btn" data-i18n="set.export">📤 Ekspor Kode</button>
+                            <button type="button" id="btn-download-save" class="hud-btn" data-i18n="set.download">⬇️ Unduh .json</button>
+                            <button type="button" id="btn-import-save" class="hud-btn" style="background:#1c4d3b; border-color:#00e676;" data-i18n="set.import">📥 Impor Save</button>
                         </div>
                     </div>
 
                     <hr style="border: 0; border-top: 1px solid #2d3858; margin: 6px 0;">
-                    <button id="btn-reset-save" class="menu-btn" style="background:#6b1928; font-size:13px;">
+                    <button id="btn-reset-save" class="menu-btn" style="background:#6b1928; font-size:13px;" data-i18n="set.reset">
                         ⚠️ Reset Ulang Data Permainan
                     </button>
                 </div>
@@ -859,16 +868,16 @@
         <div id="modal-credits" class="modal-overlay">
             <div class="modal-box" style="max-width: 520px; text-align: center;">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>📜</span> Kredit Pengembang</h3>
+                    <h3 class="modal-title"><span>📜</span> <span data-i18n="cred.title">Kredit Pengembang</span></h3>
                     <button class="close-btn" data-close="modal-credits">&times;</button>
                 </div>
                 <div style="line-height: 1.8; font-size: 14px;">
                     <h2 style="color: var(--accent-cyan); font-size: 22px;">Numeria Chronicles</h2>
-                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 1.0 Release Edition</p>
+                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 1.1 Bilingual Edition</p>
                     <p style="margin-top: 8px; font-weight: 700; color: #ffffff;">
-                        Dibuat oleh: <span style="color: var(--accent-cyan);">Zenkahon</span>
+                        <span data-i18n="cred.by">Dibuat oleh:</span> <span style="color: var(--accent-cyan);">Zenkahon</span>
                     </p>
-                    <p style="color: var(--text-muted); margin: 10px 0;">
+                    <p style="color: var(--text-muted); margin: 10px 0;" data-i18n="cred.desc">
                         Konsep Game: Perpaduan Tebak Angka, Petualangan RPG Mini Open-World, Pembelajaran Matematika &amp; Fisika, serta Karakter Anime.
                     </p>
                     <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">
@@ -898,7 +907,7 @@
                     <div style="font-weight: 800; font-size: 15px; color: var(--accent-cyan);">+<span id="reward-exp-val">65</span> EXP ⭐</div>
                 </div>
 
-                <button id="btn-result-continue" class="menu-btn primary" style="width: 100%;">
+                <button id="btn-result-continue" class="menu-btn primary" style="width: 100%;" data-i18n="stage.continue">
                     Lanjutkan Petualangan ➡️
                 </button>
             </div>
@@ -956,11 +965,11 @@
                     </div>
                     <div class="npc-dialogue-footer">
                         <span id="npc-dialogue-counter" class="npc-dialogue-counter">1 / 4</span>
-                        <span class="npc-hint-key">Klik teks atau tekan <b>SPASI</b> untuk lanjut</span>
+                        <span class="npc-hint-key" data-i18n-html="npc.hintHtml">Klik teks atau tekan <b>SPASI</b> untuk lanjut</span>
                         <div class="npc-dialogue-actions">
-                            <button type="button" id="btn-npc-fish" class="hud-btn npc-fish-btn" style="display:none;">🎣 Mulai Mancing!</button>
+                            <button type="button" id="btn-npc-fish" class="hud-btn npc-fish-btn" style="display:none;" data-i18n="npc.fishBtn">🎣 Mulai Mancing!</button>
                             <button type="button" id="btn-npc-next" class="hud-btn">💬 Lanjut ▶</button>
-                            <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
+                            <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;" data-i18n="npc.close">Tutup (ESC)</button>
                         </div>
                     </div>
                 </div>
@@ -973,7 +982,7 @@
         <div id="modal-quests" class="modal-overlay">
             <div class="modal-box" style="max-width: 720px;">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>📜</span> Papan Misi &amp; Quest Akademi</h3>
+                    <h3 class="modal-title"><span>📜</span> <span data-i18n="quest.modalTitle">Papan Misi &amp; Quest Akademi</span></h3>
                     <button class="close-btn" data-close="modal-quests">&times;</button>
                 </div>
                 <div id="quest-level-summary" class="quest-level-summary"></div>
@@ -988,13 +997,13 @@
         <div id="modal-fishing" class="modal-overlay">
             <div class="modal-box fishing-modal-box">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>🎣</span> Kolam Pancing Numeria (Pak Kaito)</h3>
+                    <h3 class="modal-title"><span>🎣</span> <span data-i18n="fish.modalTitle">Kolam Pancing Numeria (Pak Kaito)</span></h3>
                     <button class="close-btn" id="btn-fishing-x" data-close="modal-fishing">&times;</button>
                 </div>
 
                 <div class="fishing-stats-row">
-                    <div class="currency-badge"><span>🐟</span> Tangkapan: <b id="fishing-total-caught">0</b></div>
-                    <div class="currency-badge"><span>🪙</span> <span class="gold-text" id="fishing-gold-display">250</span> Koin</div>
+                    <div class="currency-badge"><span>🐟</span> <span data-i18n="fish.caughtLabel">Tangkapan:</span> <b id="fishing-total-caught">0</b></div>
+                    <div class="currency-badge"><span>🪙</span> <span class="gold-text" id="fishing-gold-display">250</span> <span data-i18n="fish.goldLabel">Koin</span></div>
                 </div>
 
                 <div id="fishing-status-text" class="fishing-status-text">
@@ -1008,16 +1017,16 @@
                         <div id="fishing-cursor" class="fishing-cursor"></div>
                     </div>
                     <div class="fishing-legend">
-                        <span style="color:#00e676;">■ Zona Hijau = Ikan Umum</span>
-                        <span style="color:#ffd152;">■ Zona Emas = Ikan Langka / Legendaris</span>
+                        <span style="color:#00e676;" data-i18n="fish.legendGreen">■ Zona Hijau = Ikan Umum</span>
+                        <span style="color:#ffd152;" data-i18n="fish.legendGold">■ Zona Emas = Ikan Langka / Legendaris</span>
                     </div>
                 </div>
 
                 <div id="fishing-result-box" class="fishing-result-box" style="display:none;"></div>
 
                 <div class="fishing-footer">
-                    <button type="button" id="btn-fishing-action" class="menu-btn primary" style="flex:1;">🎣 Lempar Kail (SPASI)</button>
-                    <button type="button" id="btn-fishing-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
+                    <button type="button" id="btn-fishing-action" class="menu-btn primary" style="flex:1;" data-i18n="fish.btnCast">🎣 Lempar Kail (SPASI)</button>
+                    <button type="button" id="btn-fishing-close" class="hud-btn" style="background:#263152;" data-i18n="npc.close">Tutup (ESC)</button>
                 </div>
             </div>
         </div>
@@ -1028,7 +1037,7 @@
         <div id="modal-achievements" class="modal-overlay">
             <div class="modal-box" style="max-width: 780px;">
                 <div class="modal-header">
-                    <h3 class="modal-title"><span>🏆</span> Trophy Room &amp; Statistik Petualang</h3>
+                    <h3 class="modal-title"><span>🏆</span> <span data-i18n="ach.modalTitle">Trophy Room &amp; Statistik Petualang</span></h3>
                     <button class="close-btn" data-close="modal-achievements">&times;</button>
                 </div>
                 <div id="ach-progress-label" class="ach-progress-label">🏆 0 / 10 Prestasi Terbuka</div>
@@ -1096,12 +1105,13 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=1.01"></script>
-    <script src="js/overworld.js?v=1.00"></script>
-    <script src="js/menus.js?v=1.01"></script>
+    <script src="js/core.js?v=1.10"></script>
+    <script src="js/i18n.js?v=1.10"></script>
+    <script src="js/overworld.js?v=1.10"></script>
+    <script src="js/menus.js?v=1.10"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
-    <script src="js/stage.js?v=1.01"></script>
+    <script src="js/stage.js?v=1.10"></script>
     <script src="js/prologue.js?v=0.98"></script>
-    <script src="js/game.js?v=1.01"></script>
+    <script src="js/game.js?v=1.10"></script>
 </body>
 </html>

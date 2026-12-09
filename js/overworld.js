@@ -233,8 +233,8 @@
             btn.className = `acc-chip ${isEquipped ? 'active' : ''} ${lockedByLevel ? 'locked' : ''}`;
             btn.title = `${acc.name}: ${acc.desc}`;
             const statusText = isEquipped
-                ? 'Dipakai'
-                : (isOwned ? 'Pasang' : (lockedByLevel ? `Lv.${acc.reqLevel}` : `🪙${acc.cost}`));
+                ? Numeria.t('roster.accEquipped')
+                : (isOwned ? Numeria.t('roster.accEquip') : (lockedByLevel ? `Lv.${acc.reqLevel}` : `🪙${acc.cost}`));
 
             btn.innerHTML = `<span class="acc-chip-icon">${acc.icon}</span><span class="acc-chip-name">${escapeHtml(acc.name)}</span><span class="acc-chip-tag">${statusText}</span>`;
 
@@ -467,6 +467,16 @@
         },
 
         buildConversation(npcChar, playerChar) {
+            const isEn = Numeria.getLang && Numeria.getLang() === 'en';
+            const enPack = Numeria.I18n && Numeria.I18n.NPC_CONVO_EN;
+            if (isEn && enPack && enPack.npcs[npcChar.id]) {
+                const replies = enPack.playerReplies[playerChar.id] || enPack.playerReplies.alya;
+                return enPack.npcs[npcChar.id].map(item => ({
+                    side: item.side || 'npc',
+                    mood: item.mood || 'idle',
+                    text: item.replyKey ? (replies[item.replyKey] || replies.outro) : item.text
+                }));
+            }
             const spot = NPC_SPOTS[npcChar.id];
             const raw = (spot && Array.isArray(spot.convo) && spot.convo.length)
                 ? spot.convo
@@ -586,7 +596,7 @@
             const roleEl = document.getElementById('npc-dialogue-role');
             if (roleEl) {
                 roleEl.innerText = isPlayerTurn
-                    ? `${speaker.role} • Karakter Aktif`
+                    ? `${speaker.role} • ${Numeria.t('npc.activeRole')}`
                     : (spot ? `${speaker.role} • ${spot.area}` : speaker.role);
                 roleEl.style.color = speakerColor;
             }
@@ -597,7 +607,7 @@
             const nextBtn = document.getElementById('btn-npc-next');
             if (nextBtn) {
                 const isLast = this.lineIndex >= this.currentLines.length - 1;
-                nextBtn.innerText = isLast ? '🔄 Ulangi Obrolan' : '💬 Lanjut ▶';
+                nextBtn.innerText = isLast ? Numeria.t('npc.replay') : Numeria.t('npc.next');
             }
 
             const fishBtn = document.getElementById('btn-npc-fish');
@@ -2632,36 +2642,35 @@
             const districtHudLabel = document.getElementById('hud-district-label');
 
             if (bestTarget && bestTarget.type === 'district') {
-                const dName = bestTarget.ref.name.split('(')[0].trim();
+                const dName = Numeria.t(`dist.${bestTarget.ref.id}.name`);
                 tooltipEl.style.display = 'flex';
-                tooltipText.innerText = `Masuk ke ${dName}`;
-                districtHudLabel.innerText = `📍 Dekat ${dName}`;
+                tooltipText.innerText = Numeria.t('ow.enterDistrict', { name: dName });
+                districtHudLabel.innerText = Numeria.t('ow.nearDistrict', { name: dName });
             } else if (bestTarget && bestTarget.type === 'npc') {
                 const npcFirst = bestTarget.ref.char.name.split(' ')[0];
                 tooltipEl.style.display = 'flex';
-                tooltipText.innerText = `Bicara dengan ${npcFirst}`;
+                tooltipText.innerText = Numeria.t('ow.talkNpc', { name: npcFirst });
                 districtHudLabel.innerText = `💬 ${bestTarget.ref.area}`;
             } else if (bestTarget && bestTarget.type === 'board') {
                 tooltipEl.style.display = 'flex';
-                tooltipText.innerText = 'Buka Papan Misi (Quest Log)';
-                districtHudLabel.innerText = '📜 Papan Misi Akademi';
+                tooltipText.innerText = Numeria.t('ow.openBoard');
+                districtHudLabel.innerText = Numeria.t('ow.boardArea');
             } else {
                 tooltipEl.style.display = 'none';
-                // Dynamic area label based on quadrant
                 const px = this.player.x;
                 const py = this.player.y;
                 if (Math.hypot(px - this.plazaCenter.x, py - this.plazaCenter.y) < 210) {
-                    districtHudLabel.innerText = '📍 Alun-Alun Pusat Numeria';
+                    districtHudLabel.innerText = Numeria.t('ow.areaPlaza');
                 } else if (px < 850 && py < 560) {
-                    districtHudLabel.innerText = '📍 Taman Kolam Barat Laut';
+                    districtHudLabel.innerText = Numeria.t('ow.areaPond');
                 } else if (px > 1150 && py < 560) {
-                    districtHudLabel.innerText = '📍 Taman Belajar Timur Laut';
+                    districtHudLabel.innerText = Numeria.t('ow.areaStudy');
                 } else if (px < 850 && py > 840) {
-                    districtHudLabel.innerText = '📍 Taman Bunga Barat Daya';
+                    districtHudLabel.innerText = Numeria.t('ow.areaFlower');
                 } else if (px > 1150 && py > 840) {
-                    districtHudLabel.innerText = '📍 Taman Kristal Tenggara';
+                    districtHudLabel.innerText = Numeria.t('ow.areaCrystal');
                 } else {
-                    districtHudLabel.innerText = '📍 Jalan Raya Kota Numeria';
+                    districtHudLabel.innerText = Numeria.t('ow.areaRoad');
                 }
             }
         },
@@ -2693,7 +2702,7 @@
             ctx.fillStyle = '#8ce9ff';
             ctx.textAlign = 'left';
             ctx.textBaseline = 'middle';
-            ctx.fillText('🗺️ PETA NUMERIA', mmX + 2, mmY - 9);
+            ctx.fillText(Numeria.t('ow.minimapTitle'), mmX + 2, mmY - 9);
 
             // Base grass fill + forest border tint
             ctx.fillStyle = '#244a2c';
@@ -2979,12 +2988,13 @@
                             ctx.fillRect(Math.floor(d.x - 3), arrowY + 9, 6, 4);
                         }
 
-                        const title = d.name.split('(')[0].trim();
+                        const title = Numeria.t(`dist.${d.id}.name`);
+                        const subText = Numeria.t(`dist.${d.id}.sub`);
                         const labelY = by + 136;
                         ctx.font = 'bold 13px Consolas, "Courier New", monospace';
                         const titleW = ctx.measureText(title).width;
                         ctx.font = '11px Consolas, "Courier New", monospace';
-                        const subW = ctx.measureText(d.sub).width;
+                        const subW = ctx.measureText(subText).width;
                         const boxW = Math.max(titleW, subW) + 20;
                         const boxX = Math.floor(d.x - boxW / 2);
 
@@ -3002,7 +3012,7 @@
 
                         ctx.font = '11px Consolas, "Courier New", monospace';
                         ctx.fillStyle = '#b4c0d9';
-                        ctx.fillText(d.sub, Math.floor(d.x), labelY + 25);
+                        ctx.fillText(subText, Math.floor(d.x), labelY + 25);
                     }
                 });
             });

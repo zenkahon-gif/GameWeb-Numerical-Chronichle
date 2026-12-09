@@ -79,6 +79,30 @@
             btnLobbyAch.addEventListener('click', () => Numeria.AchievementManager.open());
         }
 
+        // Switch Bahasa (Lobby & Settings)
+        const btnLangLobby = document.getElementById('btn-lang-toggle-lobby');
+        if (btnLangLobby) {
+            btnLangLobby.addEventListener('click', () => {
+                AudioEngine.playClick();
+                const next = Numeria.getLang() === 'en' ? 'id' : 'en';
+                Numeria.setLang(next);
+            });
+        }
+        const btnLangId = document.getElementById('btn-lang-id');
+        if (btnLangId) {
+            btnLangId.addEventListener('click', () => {
+                AudioEngine.playClick();
+                Numeria.setLang('id');
+            });
+        }
+        const btnLangEn = document.getElementById('btn-lang-en');
+        if (btnLangEn) {
+            btnLangEn.addEventListener('click', () => {
+                AudioEngine.playClick();
+                Numeria.setLang('en');
+            });
+        }
+
         // Roster
         document.getElementById('btn-roster-back').addEventListener('click', () => {
             AudioEngine.playClick();
@@ -557,10 +581,11 @@
     window.addEventListener('DOMContentLoaded', () => {
         loadSave();
         Numeria.syncAudioFromState();
+        if (Numeria.applyI18n) Numeria.applyI18n();
         Numeria.Overworld.init();
         bindEvents();
         updateHUD();
-        console.log('Numeria Chronicles Patch 1.0 Ready!');
+        console.log('Numeria Chronicles Patch 1.1 Bilingual Ready!');
     });
 
 })();

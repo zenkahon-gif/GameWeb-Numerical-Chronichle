@@ -1398,7 +1398,7 @@
 
             if (won) {
                 icon.innerText = '🏆';
-                title.innerText = 'Kemenangan Luar Biasa!';
+                title.innerText = Numeria.t ? Numeria.t('stage.winTitle') : 'Kemenangan Luar Biasa!';
                 title.style.color = 'var(--accent-green)';
                 rewardsBox.style.display = 'flex';
 

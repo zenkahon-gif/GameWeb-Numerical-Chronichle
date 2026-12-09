@@ -203,6 +203,7 @@ window.Numeria = window.Numeria || {};
         return {
             characterId: 'alya',
             characterColor: '#4fc3f7',
+            language: 'id',
             gold: 250,
             tokens: 5,
             level: 1,
@@ -338,11 +339,12 @@ window.Numeria = window.Numeria || {};
 
     function getLevelTitle(level) {
         const lv = Math.max(1, Math.floor(Number(level) || 1));
-        if (lv >= 10) return 'Legenda Numeria';
-        if (lv >= 8) return 'Master Logika';
-        if (lv >= 5) return 'Cendekia Numeria';
-        if (lv >= 3) return 'Analis Muda';
-        return 'Murid Baru';
+        const tr = Numeria.t ? Numeria.t : (k => k);
+        if (lv >= 10) return Numeria.t ? tr('lv.10') : 'Legenda Numeria';
+        if (lv >= 8) return Numeria.t ? tr('lv.8') : 'Master Logika';
+        if (lv >= 5) return Numeria.t ? tr('lv.5') : 'Cendekia Numeria';
+        if (lv >= 3) return Numeria.t ? tr('lv.3') : 'Analis Muda';
+        return Numeria.t ? tr('lv.1') : 'Murid Baru';
     }
 
     let toastTimer = null;
@@ -580,6 +582,7 @@ window.Numeria = window.Numeria || {};
             localStorage.setItem('numeria_save_p09', JSON.stringify(parsed));
             loadSave();
             syncAudioFromState();
+            if (Numeria.applyI18n) Numeria.applyI18n();
             updateHUD();
             return { ok: true };
         } catch (e) {
@@ -660,6 +663,7 @@ window.Numeria = window.Numeria || {};
                 playerState.stats = Object.assign({ stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 }, parsed && parsed.stats);
                 if (!Array.isArray(playerState.unlockedAchievements)) playerState.unlockedAchievements = [];
                 playerState.audioSettings = Object.assign({ sfxEnabled: true, sfxVolume: 0.75, bgmEnabled: true, bgmVolume: 0.35 }, parsed && parsed.audioSettings);
+                playerState.language = (parsed && parsed.language === 'en') ? 'en' : 'id';
                 checkAchievements(true);
             } else {
                 replaceState(base);
@@ -793,7 +797,7 @@ window.Numeria = window.Numeria || {};
         const qmQuestBadge = document.getElementById('qm-quest-badge');
         if (qmQuestBadge) {
             qmQuestBadge.style.display = claimable > 0 ? 'inline-flex' : 'none';
-            qmQuestBadge.innerText = `${claimable} Siap Klaim`;
+            qmQuestBadge.innerText = Numeria.t ? Numeria.t('qm.claimable', { n: claimable }) : `${claimable} Siap Klaim`;
         }
 
         // Update Lobby Avatar
