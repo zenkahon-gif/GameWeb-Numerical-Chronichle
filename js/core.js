@@ -86,7 +86,8 @@ window.Numeria = window.Numeria || {};
                 ren: { freq: 430, type: 'triangle' },
                 kanna: { freq: 790, type: 'sine' },
                 daisuke: { freq: 550, type: 'triangle' },
-                elena: { freq: 610, type: 'sine' }
+                elena: { freq: 610, type: 'sine' },
+                kaito: { freq: 370, type: 'triangle' }
             };
             const p = profiles[charId] || { freq: 620, type: 'triangle' };
             const jitter = (Math.random() - 0.5) * 44;
@@ -148,6 +149,7 @@ window.Numeria = window.Numeria || {};
             equippedAccessory: 'none',
             talkedNpcs: [],
             readBooks: [],
+            fishCaught: 0,
             quests: {},
             epiloguesSeen: { boss: false, physics: false },
             // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
@@ -226,6 +228,16 @@ window.Numeria = window.Numeria || {};
             rewardGold: 450,
             rewardExp: 240,
             rewardTokens: 3
+        },
+        {
+            id: 'q_fish_catch',
+            icon: '🎣',
+            title: 'Pemancing Santai Numeria',
+            desc: 'Tangkap 3 ikan di Kolam Barat Laut bersama Pak Kaito.',
+            target: 3,
+            rewardGold: 160,
+            rewardExp: 85,
+            rewardTokens: 1
         }
     ];
 
@@ -396,6 +408,7 @@ window.Numeria = window.Numeria || {};
                 }
                 if (!Array.isArray(playerState.talkedNpcs)) playerState.talkedNpcs = [];
                 if (!Array.isArray(playerState.readBooks)) playerState.readBooks = [];
+                playerState.fishCaught = Number.isFinite(Number(playerState.fishCaught)) ? Math.max(0, Math.floor(Number(playerState.fishCaught))) : 0;
                 if (!playerState.quests || typeof playerState.quests !== 'object') playerState.quests = {};
                 playerState.epiloguesSeen = Object.assign({ boss: false, physics: false }, parsed && parsed.epiloguesSeen);
                 // Sinkronkan progres quest dari save lama secara otomatis
@@ -404,6 +417,7 @@ window.Numeria = window.Numeria || {};
                 if (playerState.endlessBestWave >= 1) getQuestState('q_endless_wave3').progress = Math.max(getQuestState('q_endless_wave3').progress, Math.min(3, playerState.endlessBestWave));
                 if (playerState.talkedNpcs.length >= 1) getQuestState('q_talk_npcs').progress = Math.max(getQuestState('q_talk_npcs').progress, Math.min(2, playerState.talkedNpcs.length));
                 if (playerState.readBooks.length >= 1) getQuestState('q_read_book').progress = Math.max(getQuestState('q_read_book').progress, 1);
+                if (playerState.fishCaught >= 1) getQuestState('q_fish_catch').progress = Math.max(getQuestState('q_fish_catch').progress, Math.min(3, playerState.fishCaught));
             } else {
                 replaceState(base);
             }

@@ -177,6 +177,33 @@
                 Numeria.NpcDialogue.close();
             });
         }
+        const btnNpcFish = document.getElementById('btn-npc-fish');
+        if (btnNpcFish) {
+            btnNpcFish.addEventListener('click', () => {
+                Numeria.NpcDialogue.close();
+                Numeria.FishingGame.open();
+            });
+        }
+
+        // Kontrol Mini-Game Mancing (Pak Kaito)
+        const btnFishAction = document.getElementById('btn-fishing-action');
+        if (btnFishAction) {
+            btnFishAction.addEventListener('click', () => Numeria.FishingGame.handleAction());
+        }
+        const btnFishClose = document.getElementById('btn-fishing-close');
+        if (btnFishClose) {
+            btnFishClose.addEventListener('click', () => Numeria.FishingGame.close());
+        }
+        const btnFishX = document.getElementById('btn-fishing-x');
+        if (btnFishX) {
+            btnFishX.addEventListener('click', () => Numeria.FishingGame.close());
+        }
+        const fishModalEl = document.getElementById('modal-fishing');
+        if (fishModalEl) {
+            fishModalEl.addEventListener('click', (e) => {
+                if (e.target === fishModalEl) Numeria.FishingGame.close();
+            });
+        }
 
         // Prioritas keyboard TAB (Quick Menu) & ESC (Tutup modal / Pause) — tanpa tumpang tindih
         const getOpenModals = () => Array.from(document.querySelectorAll('.modal-overlay.active'));
@@ -187,6 +214,24 @@
 
         window.addEventListener('keydown', (e) => {
             if (Numeria.PrologueManager.isActive) return;
+
+            // Kontrol cepat Mini-Game Mancing: SPASI / ENTER lempar & tarik, ESC tutup bersih
+            if (Numeria.FishingGame && Numeria.FishingGame.isOpen()) {
+                if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    Numeria.FishingGame.handleAction();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    Numeria.FishingGame.close();
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    return;
+                }
+            }
 
             // Kontrol cepat Dialog NPC 2-Arah: SPASI / ENTER untuk lanjut, ESC untuk tutup bersih
             if (Numeria.NpcDialogue && Numeria.NpcDialogue.isOpen()) {

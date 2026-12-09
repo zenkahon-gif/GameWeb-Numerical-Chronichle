@@ -701,6 +701,203 @@
     };
 
     // -------------------------------------------------------------
+    // 9C. MINI-GAME MANCING KOLAM NUMERIA (PAK KAITO)
+    // -------------------------------------------------------------
+    const FISH_POOL = {
+        rare: [
+            { name: 'Ikan Emas Legendaris', icon: '🐠', gold: 90, exp: 45, rarity: 'LEGENDARIS' },
+            { name: 'Koi Prima Berkilau', icon: '🐟', gold: 65, exp: 35, rarity: 'LANGKA' },
+            { name: 'Belut Kalkulus', icon: '🐍', gold: 55, exp: 30, rarity: 'LANGKA' }
+        ],
+        normal: [
+            { name: 'Ikan Mas Numeria', icon: '🐡', gold: 35, exp: 20, rarity: 'UMUM' },
+            { name: 'Gurame Vektor', icon: '🐟', gold: 30, exp: 18, rarity: 'UMUM' },
+            { name: 'Lele Aljabar', icon: '🐟', gold: 25, exp: 15, rarity: 'UMUM' }
+        ],
+        miss: [
+            { name: 'Sepatu Tua Akademi', icon: '🥾', gold: 5, exp: 5, rarity: 'HIBURAN' },
+            { name: 'Rumpun Teratai', icon: '🌿', gold: 5, exp: 5, rarity: 'HIBURAN' }
+        ]
+    };
+
+    const FishingGame = Numeria.FishingGame = {
+        state: 'idle', // 'idle' | 'casting' | 'bite' | 'result'
+        cursorPos: 0,
+        cursorDir: 1,
+        cursorSpeed: 1.75,
+        greenStart: 32,
+        greenWidth: 34,
+        goldStart: 44,
+        goldWidth: 10,
+        biteTimer: null,
+        rafId: null,
+
+        isOpen() {
+            const m = document.getElementById('modal-fishing');
+            return Boolean(m && m.classList.contains('active'));
+        },
+
+        stopLoop() {
+            if (this.biteTimer) {
+                clearTimeout(this.biteTimer);
+                this.biteTimer = null;
+            }
+            if (this.rafId) {
+                cancelAnimationFrame(this.rafId);
+                this.rafId = null;
+            }
+        },
+
+        open() {
+            this.stopLoop();
+            this.state = 'idle';
+            openModal('modal-fishing');
+            this.updateStatsUI();
+            this.setUIState('idle', '🎣 Siap memancing di Kolam Numeria! Klik "Lempar Kail" atau tekan SPASI.');
+        },
+
+        close() {
+            this.stopLoop();
+            this.state = 'idle';
+            closeModal('modal-fishing');
+        },
+
+        updateStatsUI() {
+            const countEl = document.getElementById('fishing-total-caught');
+            if (countEl) countEl.innerText = playerState.fishCaught || 0;
+            const goldEl = document.getElementById('fishing-gold-display');
+            if (goldEl) goldEl.innerText = playerState.gold || 0;
+        },
+
+        setUIState(nextState, statusText, resultHtml = '') {
+            this.state = nextState;
+            const statusEl = document.getElementById('fishing-status-text');
+            if (statusEl) statusEl.innerText = statusText;
+            const actionBtn = document.getElementById('btn-fishing-action');
+            if (actionBtn) {
+                if (nextState === 'idle' || nextState === 'result') {
+                    actionBtn.innerText = '🎣 Lempar Kail (SPASI)';
+                    actionBtn.disabled = false;
+                } else if (nextState === 'casting') {
+                    actionBtn.innerText = '⏳ Menunggu Ikan...';
+                    actionBtn.disabled = true;
+                } else if (nextState === 'bite') {
+                    actionBtn.innerText = '⚡ TARIK KAIL SEKARANG! (SPASI)';
+                    actionBtn.disabled = false;
+                }
+            }
+            const resBox = document.getElementById('fishing-result-box');
+            if (resBox) {
+                resBox.style.display = resultHtml ? 'flex' : 'none';
+                resBox.innerHTML = resultHtml;
+            }
+            const barWrap = document.getElementById('fishing-bar-wrap');
+            if (barWrap) {
+                barWrap.classList.toggle('is-active', nextState === 'bite');
+            }
+        },
+
+        setupZones() {
+            this.greenWidth = 30;
+            this.greenStart = 18 + Math.floor(Math.random() * 44); // 18..61
+            this.goldWidth = 10;
+            this.goldStart = this.greenStart + Math.floor((this.greenWidth - this.goldWidth) / 2);
+            this.cursorPos = 5;
+            this.cursorDir = 1;
+            this.cursorSpeed = 1.65 + Math.random() * 0.55;
+
+            const greenEl = document.getElementById('fishing-zone-green');
+            const goldEl = document.getElementById('fishing-zone-gold');
+            const cursorEl = document.getElementById('fishing-cursor');
+            if (greenEl) {
+                greenEl.style.left = `${this.greenStart}%`;
+                greenEl.style.width = `${this.greenWidth}%`;
+            }
+            if (goldEl) {
+                goldEl.style.left = `${this.goldStart}%`;
+                goldEl.style.width = `${this.goldWidth}%`;
+            }
+            if (cursorEl) cursorEl.style.left = `${this.cursorPos}%`;
+        },
+
+        startCast() {
+            this.stopLoop();
+            AudioEngine.playClick();
+            this.setupZones();
+            this.setUIState('casting', '🌊 Kail dilempar ke kolam... tunggu riak ikan menyambar...');
+            const delay = 700 + Math.floor(Math.random() * 900);
+            this.biteTimer = setTimeout(() => {
+                if (!this.isOpen()) return;
+                AudioEngine.playHit(false);
+                this.setUIState('bite', '🐟 IKAN MENYAMBAR! Tekan SPASI atau klik TARIK pas di zona hijau/emas!');
+                const tick = () => {
+                    if (this.state !== 'bite' || !this.isOpen()) return;
+                    this.cursorPos += this.cursorDir * this.cursorSpeed;
+                    if (this.cursorPos >= 98) { this.cursorPos = 98; this.cursorDir = -1; }
+                    if (this.cursorPos <= 2) { this.cursorPos = 2; this.cursorDir = 1; }
+                    const cursorEl = document.getElementById('fishing-cursor');
+                    if (cursorEl) cursorEl.style.left = `${this.cursorPos}%`;
+                    this.rafId = requestAnimationFrame(tick);
+                };
+                this.rafId = requestAnimationFrame(tick);
+            }, delay);
+        },
+
+        pullLine() {
+            if (this.state !== 'bite') return;
+            this.stopLoop();
+            const pos = this.cursorPos;
+            const inGold = pos >= this.goldStart && pos <= (this.goldStart + this.goldWidth);
+            const inGreen = pos >= this.greenStart && pos <= (this.greenStart + this.greenWidth);
+
+            let tier = 'miss';
+            if (inGold) tier = 'rare';
+            else if (inGreen) tier = 'normal';
+
+            const pool = FISH_POOL[tier];
+            const caught = pool[Math.floor(Math.random() * pool.length)];
+
+            playerState.gold += caught.gold;
+            if (tier !== 'miss') {
+                playerState.fishCaught = (playerState.fishCaught || 0) + 1;
+                AudioEngine.playSuccess();
+                if (Numeria.updateQuestProgress) {
+                    Numeria.updateQuestProgress('q_fish_catch', playerState.fishCaught, 'set');
+                }
+            } else {
+                AudioEngine.playWrong();
+            }
+
+            if (Numeria.addExp) Numeria.addExp(caught.exp);
+            saveGame();
+            updateHUD();
+            this.updateStatsUI();
+
+            const badgeClass = tier === 'rare' ? 'rare' : (tier === 'normal' ? 'normal' : 'miss');
+            const headline = tier === 'rare'
+                ? '🌟 TANGKAPAN SEMPURNA!'
+                : (tier === 'normal' ? '✨ Berhasil Menangkap Ikan!' : '😅 Meleset Tipis!');
+
+            const resHtml = `
+                <div class="fish-res-icon">${caught.icon}</div>
+                <div class="fish-res-info">
+                    <div class="fish-res-title">${escapeHtml(caught.name)} <span class="fish-rarity-tag ${badgeClass}">${caught.rarity}</span></div>
+                    <div class="fish-res-rewards">+${caught.gold} Koin 🪙 &bull; +${caught.exp} EXP ⭐</div>
+                </div>
+            `;
+            this.setUIState('result', headline, resHtml);
+        },
+
+        handleAction() {
+            if (this.state === 'idle' || this.state === 'result') {
+                this.startCast();
+            } else if (this.state === 'bite') {
+                this.pullLine();
+            }
+        }
+    };
+
+    // -------------------------------------------------------------
     // KALKULATOR ILMIAH (Degree mode)
     // -------------------------------------------------------------
     const ScientificCalc = Numeria.ScientificCalc = {

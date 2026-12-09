@@ -410,8 +410,32 @@
                 { side: 'npc', mood: 'determined', text: 'Membaca buku baru memberimu EXP, menuntaskan Quest Arsip, dan otomatis tersimpan di Tas (TAB) untuk dibaca kapan saja!' },
                 { side: 'player', mood: 'happy', replyKey: 'outro' }
             ]
+        },
+        kaito: {
+            x: 472,
+            y: 448,
+            defaultFacing: 'up',
+            area: 'Tepi Kolam Barat Laut',
+            isFisher: true,
+            convo: [
+                { side: 'npc', mood: 'happy', text: 'Ho-ho! Air kolam hari ini jernih sekali, Nak! Ikan Koi Prima dan Ikan Emas Legendaris sedang aktif menyambar!' },
+                { side: 'player', mood: 'surprised', text: 'Wah, kita boleh ikut memancing di Kolam Numeria, Pak Kaito?' },
+                { side: 'npc', mood: 'determined', text: 'Tentu saja! Klik "🎣 Mulai Mancing" di bawah, lalu tarik kail tepat saat indikator masuk zona hijau atau emas!' },
+                { side: 'player', mood: 'happy', text: 'Siap, Pak Kaito! Waktunya rehat sejenak sambil berburu ikan langka!' }
+            ]
         }
     };
+
+    const EXTRA_TOWN_NPCS = [
+        {
+            id: 'kaito',
+            name: 'Pak Kaito',
+            role: 'Master Pemancing Numeria',
+            avatar: '🎣',
+            color: '#26c6da',
+            portrait: null
+        }
+    ];
 
     const NPC_EMOTE_MAP = {
         happy: '✨',
@@ -574,6 +598,12 @@
             if (nextBtn) {
                 const isLast = this.lineIndex >= this.currentLines.length - 1;
                 nextBtn.innerText = isLast ? '🔄 Ulangi Obrolan' : '💬 Lanjut ▶';
+            }
+
+            const fishBtn = document.getElementById('btn-npc-fish');
+            if (fishBtn) {
+                const isFisher = Boolean(spot && spot.isFisher);
+                fishBtn.style.display = isFisher ? 'inline-flex' : 'none';
             }
 
             this.startTypewriter(`"${line.text}"`, speaker.id);
@@ -741,6 +771,7 @@
         flowerGarden: { x: 416, y: 992, w: 288, h: 160 },
         crystalTerrace: { x: 1312, y: 928, w: 224, h: 160 },
         roadRects: [],
+        colliders: [],
         plazaCenter: { x: 1008, y: 720 },
 
         keys: {},
@@ -1212,6 +1243,14 @@
                     accent: '#e03a4c', accent2: '#ffd152',
                     skirt: '#2b1929', skirtDark: '#1a0e19',
                     sock: '#241824', boot: '#452828', bootDark: '#261414', clip: '#ffd152'
+                },
+                kaito: {
+                    hair: '#cfd8dc', hairDark: '#90a4ae', hairHi: '#ffffff',
+                    skin: '#f5ccb0', skinDark: '#d6a485', cheek: '#e8907e', eye: '#263238', eyeHi: '#78909c',
+                    outfit: '#006978', outfitLight: '#26a69a', outfitDark: '#00434d',
+                    accent: '#ffd152', accent2: '#e53935',
+                    skirt: '#3e3328', skirtDark: '#261e17',
+                    sock: '#3e3328', boot: '#5c4028', bootDark: '#362415', clip: '#ffd152'
                 }
             };
 
@@ -1233,7 +1272,7 @@
                 const bodyY = isIdle ? (f === 1 ? 1 : 0) : ((f === 1 || f === 3) ? -1 : 0);
                 const headY = bodyY;
                 const tailSwing = isIdle ? (f === 1 ? 1 : 0) : (f === 1 ? -1 : (f === 3 ? 1 : 0));
-                const isMale = (charId === 'ren' || charId === 'daisuke');
+                const isMale = (charId === 'ren' || charId === 'daisuke' || charId === 'kaito');
 
                 const drawLegsFrontBack = () => {
                     const drawLeg = (lx, ly, isBack) => {
@@ -1511,6 +1550,14 @@
                         PixelArt.rect(ctx, 24, 7 + headY, 2, 3, pal.H);
                         PixelArt.rect(ctx, 6, 10 + headY, 2, 2, pal.D);
                         PixelArt.rect(ctx, 24, 10 + headY, 2, 2, pal.D);
+                    } else if (charId === 'kaito') {
+                        // Iconic Fisherman Straw Hat + Red Band + Warm Beard
+                        PixelArt.rect(ctx, 5, 5 + headY, 22, 2, '#d4a24c');
+                        PixelArt.rect(ctx, 6, 4 + headY, 20, 2, '#f0c869');
+                        PixelArt.rect(ctx, 9, 2 + headY, 14, 3, '#f0c869');
+                        PixelArt.rect(ctx, 10, 2 + headY, 12, 1, '#ffe49e');
+                        PixelArt.rect(ctx, 9, 4 + headY, 14, 1, '#e53935');
+                        PixelArt.rect(ctx, 13, 16 + headY, 6, 2, '#cfd8dc'); // friendly white beard
                     }
                 } else if (dir === 'up') {
                     drawLegsFrontBack();
@@ -1577,6 +1624,11 @@
                         PixelArt.rect(ctx, 7, 14 + headY, 18, 13, pal.H);
                         PixelArt.rect(ctx, 8, 23 + headY, 16, 4, pal.D);
                         PixelArt.rect(ctx, 11, 15 + headY, 10, 4, pal.L);
+                    } else if (charId === 'kaito') {
+                        PixelArt.rect(ctx, 5, 5 + headY, 22, 2, '#d4a24c');
+                        PixelArt.rect(ctx, 6, 4 + headY, 20, 2, '#f0c869');
+                        PixelArt.rect(ctx, 9, 2 + headY, 14, 3, '#f0c869');
+                        PixelArt.rect(ctx, 9, 4 + headY, 14, 1, '#e53935');
                     }
                 } else {
                     // Side profile view (facing RIGHT; mirrored horizontally for LEFT)
@@ -1662,6 +1714,10 @@
                         PixelArt.rect(ctx, 7, 3 + headY, 4, 3, pal.H);
                         PixelArt.rect(ctx, 12, 1 + headY, 4, 3, pal.L);
                         PixelArt.rect(ctx, 17, 2 + headY, 4, 3, pal.H);
+                    } else if (charId === 'kaito') {
+                        PixelArt.rect(ctx, 6, 5 + headY, 19, 2, '#d4a24c');
+                        PixelArt.rect(ctx, 8, 2 + headY, 14, 3, '#f0c869');
+                        PixelArt.rect(ctx, 8, 4 + headY, 14, 1, '#e53935');
                     }
 
                     // Foreground arm with clear swing
@@ -2191,24 +2247,76 @@
                 { type: 'crystalPillar', x: 1472, y: 1024, w: 40, h: 64 }
             ];
 
+            // 9. Solid AABB Colliders (Pond water left & right of bridge, Fountain, 4 Buildings, Props)
+            this.colliders = [
+                // Kolam kiri & kanan jembatan (Jembatan x:512..608 tetap bisa dilewati!)
+                { x: pond.x - 4, y: pond.y - 4, w: (bridge.x - pond.x) + 2, h: pond.h + 8 },
+                { x: bridge.x + bridge.w + 2, y: pond.y - 4, w: (pond.x + pond.w - (bridge.x + bridge.w)) + 2, h: pond.h + 8 },
+                // Air Mancur Tengah
+                { x: cx - 44, y: cy - 26, w: 88, h: 54 },
+                // Papan Misi & 2 Pilar Kristal
+                { x: 1396, y: 354, w: 56, h: 28 },
+                { x: 1360, y: 1024, w: 32, h: 26 },
+                { x: 1456, y: 1024, w: 32, h: 26 }
+            ];
+            this.districts.forEach(d => {
+                // Badan bangunan padat, tapi bagian depan/tangga pintu tetap terbuka untuk interaksi E
+                this.colliders.push({ x: d.x - 56, y: d.y - 46, w: 112, h: 72 });
+            });
+
             this.mapCanvas = canvas;
+        },
+
+        isPositionBlocked(px, py) {
+            const halfW = 13;
+            const halfH = 9;
+            const footY = py + 8;
+            const left = px - halfW;
+            const right = px + halfW;
+            const top = footY - halfH;
+            const bottom = footY + halfH;
+            for (let i = 0; i < this.colliders.length; i++) {
+                const c = this.colliders[i];
+                if (right > c.x && left < c.x + c.w && bottom > c.y && top < c.y + c.h) {
+                    return true;
+                }
+            }
+            return false;
+        },
+
+        movePlayerWithCollision(dx, dy) {
+            const clampedX = Math.max(64, Math.min(this.worldWidth - 64, this.player.x + dx));
+            const clampedY = Math.max(80, Math.min(this.worldHeight - 80, this.player.y + dy));
+            const prevX = this.player.x;
+            const prevY = this.player.y;
+
+            if (!this.isPositionBlocked(clampedX, this.player.y)) {
+                this.player.x = clampedX;
+            }
+            if (!this.isPositionBlocked(this.player.x, clampedY)) {
+                this.player.y = clampedY;
+            }
+            return {
+                movedX: this.player.x - prevX,
+                movedY: this.player.y - prevY
+            };
         },
 
         getActiveNpcs() {
             const activeId = playerState.characterId || 'alya';
-            return (window.GAME_DATA.characters || [])
-                .filter(c => c.id !== activeId)
-                .map(c => {
-                    const spot = NPC_SPOTS[c.id] || { x: 1000, y: 700, defaultFacing: 'down' };
-                    return {
-                        char: c,
-                        x: spot.x,
-                        y: spot.y,
-                        defaultFacing: spot.defaultFacing,
-                        facing: spot.defaultFacing,
-                        area: spot.area || 'Kota Numeria'
-                    };
-                });
+            const playableNpcs = (window.GAME_DATA.characters || []).filter(c => c.id !== activeId);
+            const allNpcs = [...playableNpcs, ...EXTRA_TOWN_NPCS];
+            return allNpcs.map(c => {
+                const spot = NPC_SPOTS[c.id] || { x: 1000, y: 700, defaultFacing: 'down' };
+                return {
+                    char: c,
+                    x: spot.x,
+                    y: spot.y,
+                    defaultFacing: spot.defaultFacing,
+                    facing: spot.defaultFacing,
+                    area: spot.area || 'Kota Numeria'
+                };
+            });
         },
 
         updateCamera(immediate = false) {
@@ -2408,12 +2516,11 @@
                 const len = Math.hypot(moveX, moveY);
                 dx = (moveX / len) * currentSpeed;
                 dy = (moveY / len) * currentSpeed;
-                this.player.x += dx;
-                this.player.y += dy;
+                const res = this.movePlayerWithCollision(dx, dy);
                 this.player.targetX = this.player.x;
                 this.player.targetY = this.player.y;
                 this.targetMarker = null;
-                this.player.isMoving = true;
+                this.player.isMoving = (Math.abs(res.movedX) > 0.05 || Math.abs(res.movedY) > 0.05);
             } else if (!hasOpenModal) {
                 const toX = this.player.targetX - this.player.x;
                 const toY = this.player.targetY - this.player.y;
@@ -2421,9 +2528,15 @@
                 if (dist > 4) {
                     dx = (toX / dist) * currentSpeed;
                     dy = (toY / dist) * currentSpeed;
-                    this.player.x += dx;
-                    this.player.y += dy;
-                    this.player.isMoving = true;
+                    const res = this.movePlayerWithCollision(dx, dy);
+                    if (Math.hypot(res.movedX, res.movedY) < 0.25) {
+                        this.player.targetX = this.player.x;
+                        this.player.targetY = this.player.y;
+                        this.player.isMoving = false;
+                        this.targetMarker = null;
+                    } else {
+                        this.player.isMoving = true;
+                    }
                 } else {
                     this.player.isMoving = false;
                     this.targetMarker = null;

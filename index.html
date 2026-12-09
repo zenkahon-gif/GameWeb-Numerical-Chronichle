@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=0.99">
+    <link rel="stylesheet" href="style.css?v=1.00">
 </head>
 <body>
 
@@ -913,6 +913,7 @@
                         <span id="npc-dialogue-counter" class="npc-dialogue-counter">1 / 4</span>
                         <span class="npc-hint-key">Klik teks atau tekan <b>SPASI</b> untuk lanjut</span>
                         <div class="npc-dialogue-actions">
+                            <button type="button" id="btn-npc-fish" class="hud-btn npc-fish-btn" style="display:none;">🎣 Mulai Mancing!</button>
                             <button type="button" id="btn-npc-next" class="hud-btn">💬 Lanjut ▶</button>
                             <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
                         </div>
@@ -933,6 +934,46 @@
                 <div id="quest-level-summary" class="quest-level-summary"></div>
                 <div id="quest-list" class="quest-list"></div>
                 <div id="quest-epilogue-replay" class="quest-epilogue-replay" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: MINI-GAME MANCING KOLAM NUMERIA         -->
+        <!-- ============================================== -->
+        <div id="modal-fishing" class="modal-overlay">
+            <div class="modal-box fishing-modal-box">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🎣</span> Kolam Pancing Numeria (Pak Kaito)</h3>
+                    <button class="close-btn" id="btn-fishing-x" data-close="modal-fishing">&times;</button>
+                </div>
+
+                <div class="fishing-stats-row">
+                    <div class="currency-badge"><span>🐟</span> Tangkapan: <b id="fishing-total-caught">0</b></div>
+                    <div class="currency-badge"><span>🪙</span> <span class="gold-text" id="fishing-gold-display">250</span> Koin</div>
+                </div>
+
+                <div id="fishing-status-text" class="fishing-status-text">
+                    🎣 Siap memancing di Kolam Numeria! Klik "Lempar Kail" atau tekan SPASI.
+                </div>
+
+                <div id="fishing-bar-wrap" class="fishing-bar-wrap">
+                    <div class="fishing-bar-track">
+                        <div id="fishing-zone-green" class="fishing-zone-green"></div>
+                        <div id="fishing-zone-gold" class="fishing-zone-gold"></div>
+                        <div id="fishing-cursor" class="fishing-cursor"></div>
+                    </div>
+                    <div class="fishing-legend">
+                        <span style="color:#00e676;">■ Zona Hijau = Ikan Umum</span>
+                        <span style="color:#ffd152;">■ Zona Emas = Ikan Langka / Legendaris</span>
+                    </div>
+                </div>
+
+                <div id="fishing-result-box" class="fishing-result-box" style="display:none;"></div>
+
+                <div class="fishing-footer">
+                    <button type="button" id="btn-fishing-action" class="menu-btn primary" style="flex:1;">🎣 Lempar Kail (SPASI)</button>
+                    <button type="button" id="btn-fishing-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
+                </div>
             </div>
         </div>
 
@@ -995,12 +1036,12 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=0.99"></script>
-    <script src="js/overworld.js?v=0.99"></script>
-    <script src="js/menus.js?v=0.98"></script>
+    <script src="js/core.js?v=1.00"></script>
+    <script src="js/overworld.js?v=1.00"></script>
+    <script src="js/menus.js?v=1.00"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
     <script src="js/stage.js?v=0.98"></script>
     <script src="js/prologue.js?v=0.98"></script>
-    <script src="js/game.js?v=0.99"></script>
+    <script src="js/game.js?v=1.00"></script>
 </body>
 </html>
