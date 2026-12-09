@@ -133,9 +133,13 @@
             Numeria.initRosterScreen();
             showScreen('screen-roster');
         });
+        document.getElementById('btn-open-quests').addEventListener('click', () => {
+            closeModal('modal-quickmenu');
+            Numeria.QuestManager.open();
+        });
 
-        // Tutup Quick Menu / Pause / NPC Dialogue jika klik area backdrop luar
-        ['modal-quickmenu', 'modal-pause', 'modal-npc-dialogue'].forEach(id => {
+        // Tutup Quick Menu / Pause / NPC Dialogue / Quests jika klik area backdrop luar
+        ['modal-quickmenu', 'modal-pause', 'modal-npc-dialogue', 'modal-quests'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
@@ -310,6 +314,12 @@
 
         document.getElementById('btn-result-continue').addEventListener('click', () => {
             closeModal('modal-stage-result');
+            if (Numeria.pendingEpilogue) {
+                const epType = Numeria.pendingEpilogue;
+                Numeria.pendingEpilogue = null;
+                Numeria.PrologueManager.startEpilogue(epType, playerState.characterId);
+                return;
+            }
             showScreen('screen-overworld');
         });
 

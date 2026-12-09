@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=0.96">
+    <link rel="stylesheet" href="style.css?v=0.98">
 </head>
 <body>
 
@@ -161,6 +161,12 @@
                         </div>
                     </div>
 
+                    <!-- Kustomisasi Aksesoris Pixel Art (Buka dengan Level & Koin) -->
+                    <div class="accessory-section">
+                        <div style="font-size: 13px; font-weight: 700; margin-bottom: 6px;">🎩 Aksesoris Sprite Overworld:</div>
+                        <div class="accessory-picker-list" id="accessory-picker-list"></div>
+                    </div>
+
                     <div style="display: flex; gap: 15px; margin-top: auto;">
                         <button id="btn-select-character" class="menu-btn primary" style="flex: 1;">
                             ✨ Pilih & Konfirmasi Karakter Ini
@@ -179,8 +185,14 @@
                 <div class="hud-char-info">
                     <div class="hud-avatar" id="hud-avatar">🌸</div>
                     <div>
-                        <div style="font-weight: 800; font-size: 15px;" id="hud-name">Alya</div>
-                        <div style="font-size: 12px; color: var(--accent-cyan);" id="hud-district-label">📍 Alun-Alun Pusat</div>
+                        <div class="hud-name-row">
+                            <span style="font-weight: 800; font-size: 15px;" id="hud-name">Alya</span>
+                            <span id="hud-level-badge" class="hud-level-badge">⭐ Lv.1 • Murid Baru</span>
+                        </div>
+                        <div class="hud-exp-track" title="Progres EXP Level">
+                            <div id="hud-exp-bar-fill" class="hud-exp-fill" style="width: 0%;"></div>
+                        </div>
+                        <div style="font-size: 11px; color: var(--accent-cyan); margin-top: 2px;" id="hud-district-label">📍 Alun-Alun Pusat</div>
                     </div>
                 </div>
 
@@ -197,7 +209,7 @@
                 </div>
 
                 <div class="hud-quick-actions">
-                    <button id="btn-open-quickmenu" class="hud-btn quickmenu-trigger"><span>📱</span> Menu <span class="hud-kbd">TAB</span></button>
+                    <button id="btn-open-quickmenu" class="hud-btn quickmenu-trigger"><span>📱</span> Menu <span id="hud-quest-dot" class="hud-quest-dot" style="display:none;">1</span> <span class="hud-kbd">TAB</span></button>
                     <button id="btn-open-pause" class="hud-btn pause-trigger" title="Menu Pause (ESC)"><span>⚙️</span> <span class="hud-kbd">ESC</span></button>
                 </div>
             </div>
@@ -747,7 +759,12 @@
                     <button id="btn-open-roster-world" class="quickmenu-card qm-gold">
                         <span class="qm-icon">👗</span>
                         <span class="qm-title">Karakter &amp; Aura</span>
-                        <span class="qm-desc">Ganti karakter aktif &amp; warna aura</span>
+                        <span class="qm-desc">Ganti karakter aktif, aura &amp; aksesoris</span>
+                    </button>
+                    <button id="btn-open-quests" class="quickmenu-card qm-green qm-span-full">
+                        <span class="qm-icon">📜</span>
+                        <span class="qm-title">Quest &amp; Misi Akademi <span id="qm-quest-badge" class="qm-quest-badge" style="display:none;">1 Siap Klaim</span></span>
+                        <span class="qm-desc">Selesaikan misi untuk Koin, EXP &amp; Token Spin ekstra</span>
                     </button>
                 </div>
             </div>
@@ -830,9 +847,10 @@
                     Kamu berhasil memecahkan angka rahasia!
                 </p>
 
-                <div id="result-rewards" style="background: #111526; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: center; gap: 20px; border: 1px solid #283354;">
-                    <div style="font-weight: 800; font-size: 16px; color: var(--accent-gold);">+<span id="reward-gold-val">100</span> Koin 🪙</div>
-                    <div style="font-weight: 800; font-size: 16px; color: #ff6584;">+<span id="reward-tokens-val">2</span> Token Spin 🎟️</div>
+                <div id="result-rewards" style="background: #111526; padding: 15px; border-radius: 12px; margin-bottom: 20px; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap; border: 1px solid #283354;">
+                    <div style="font-weight: 800; font-size: 15px; color: var(--accent-gold);">+<span id="reward-gold-val">100</span> Koin 🪙</div>
+                    <div style="font-weight: 800; font-size: 15px; color: #ff6584;">+<span id="reward-tokens-val">2</span> Token 🎟️</div>
+                    <div style="font-weight: 800; font-size: 15px; color: var(--accent-cyan);">+<span id="reward-exp-val">65</span> EXP ⭐</div>
                 </div>
 
                 <button id="btn-result-continue" class="menu-btn primary" style="width: 100%;">
@@ -886,7 +904,25 @@
             </div>
         </div>
 
+        <!-- ============================================== -->
+        <!-- MODAL: QUEST LOG & MISI AKADEMI (TAHAP 3B)     -->
+        <!-- ============================================== -->
+        <div id="modal-quests" class="modal-overlay">
+            <div class="modal-box" style="max-width: 720px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📜</span> Papan Misi &amp; Quest Akademi</h3>
+                    <button class="close-btn" data-close="modal-quests">&times;</button>
+                </div>
+                <div id="quest-level-summary" class="quest-level-summary"></div>
+                <div id="quest-list" class="quest-list"></div>
+                <div id="quest-epilogue-replay" class="quest-epilogue-replay" style="display:none;"></div>
+            </div>
+        </div>
+
     </div>
+
+    <!-- Floating Toast Notification (Level Up, Quest Ready, Accessory) -->
+    <div id="game-toast" class="game-toast" role="status" aria-live="polite"></div>
 
     <!-- ============================================== -->
     <!-- OVERLAY: PROLOG VISUAL NOVEL (FULLSCREEN)      -->
@@ -942,12 +978,12 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=0.92"></script>
-    <script src="js/overworld.js?v=0.97"></script>
-    <script src="js/menus.js?v=0.92"></script>
+    <script src="js/core.js?v=0.98"></script>
+    <script src="js/overworld.js?v=0.98"></script>
+    <script src="js/menus.js?v=0.98"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
-    <script src="js/stage.js?v=0.92"></script>
-    <script src="js/prologue.js?v=0.92"></script>
-    <script src="js/game.js?v=0.96"></script>
+    <script src="js/stage.js?v=0.98"></script>
+    <script src="js/prologue.js?v=0.98"></script>
+    <script src="js/game.js?v=0.98"></script>
 </body>
 </html>

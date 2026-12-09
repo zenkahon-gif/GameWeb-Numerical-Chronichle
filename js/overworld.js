@@ -134,7 +134,8 @@
                 tick,
                 trailParticles: this.trailParticles,
                 showParticles,
-                showNameTag: false
+                showNameTag: false,
+                accessoryId: playerState.equippedAccessory || 'none'
             });
 
             // Mini nameplate & status pill at top
@@ -207,8 +208,66 @@
             dot.classList.toggle('active', dot.dataset.color === playerState.characterColor);
         });
 
+        renderAccessoryPicker();
+
         const activeChar = window.GAME_DATA.characters.find(c => c.id === Numeria.ui.previewCharId) || window.GAME_DATA.characters[0];
         renderCharDetail(activeChar);
+    }
+
+    function renderAccessoryPicker() {
+        const listEl = document.getElementById('accessory-picker-list');
+        if (!listEl) return;
+        const catalog = Numeria.ACCESSORY_CATALOG || [];
+        const owned = Array.isArray(playerState.ownedAccessories) ? playerState.ownedAccessories : ['none'];
+        const equipped = playerState.equippedAccessory || 'none';
+        const lv = Math.max(1, Math.floor(Number(playerState.level) || 1));
+
+        listEl.innerHTML = '';
+        catalog.forEach(acc => {
+            const isOwned = owned.includes(acc.id);
+            const isEquipped = equipped === acc.id;
+            const lockedByLevel = !isOwned && lv < acc.reqLevel;
+
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `acc-chip ${isEquipped ? 'active' : ''} ${lockedByLevel ? 'locked' : ''}`;
+            btn.title = `${acc.name}: ${acc.desc}`;
+            const statusText = isEquipped
+                ? 'Dipakai'
+                : (isOwned ? 'Pasang' : (lockedByLevel ? `Lv.${acc.reqLevel}` : `🪙${acc.cost}`));
+
+            btn.innerHTML = `<span class="acc-chip-icon">${acc.icon}</span><span class="acc-chip-name">${escapeHtml(acc.name)}</span><span class="acc-chip-tag">${statusText}</span>`;
+
+            btn.addEventListener('click', () => {
+                if (isOwned) {
+                    AudioEngine.playClick();
+                    playerState.equippedAccessory = acc.id;
+                    saveGame();
+                    renderAccessoryPicker();
+                    return;
+                }
+                if (lv < acc.reqLevel) {
+                    AudioEngine.playWrong();
+                    Numeria.showToast(`🔒 Butuh Level ${acc.reqLevel} untuk membuka ${acc.name}!`, '#ff6584');
+                    return;
+                }
+                if (playerState.gold < acc.cost) {
+                    AudioEngine.playWrong();
+                    Numeria.showToast(`🪙 Koin belum cukup! Butuh ${acc.cost} Koin untuk ${acc.name}.`, '#ff6584');
+                    return;
+                }
+                playerState.gold -= acc.cost;
+                if (!Array.isArray(playerState.ownedAccessories)) playerState.ownedAccessories = ['none'];
+                playerState.ownedAccessories.push(acc.id);
+                playerState.equippedAccessory = acc.id;
+                AudioEngine.playSuccess();
+                saveGame();
+                updateHUD();
+                renderAccessoryPicker();
+                Numeria.showToast(`✨ Aksesoris "${acc.name}" dibeli & dipasang!`, '#ffd152');
+            });
+            listEl.appendChild(btn);
+        });
     }
 
     function renderCharDetail(char) {
@@ -333,6 +392,13 @@
         open(char) {
             if (!char) return;
             this.currentChar = char;
+            if (!Array.isArray(playerState.talkedNpcs)) playerState.talkedNpcs = [];
+            if (!playerState.talkedNpcs.includes(char.id)) {
+                playerState.talkedNpcs.push(char.id);
+                if (Numeria.updateQuestProgress) {
+                    Numeria.updateQuestProgress('q_talk_npcs', playerState.talkedNpcs.length, 'set');
+                }
+            }
             const spot = NPC_SPOTS[char.id];
             const lines = (spot && spot.lines && spot.lines.length) ? spot.lines : ['Halo! Semangat menjelajahi Numeria!'];
             this.lineIndex = 0;
@@ -1496,7 +1562,8 @@
                 showParticles = true,
                 showNameTag = false,
                 isNpc = false,
-                isNearNpc = false
+                isNearNpc = false,
+                accessoryId = 'none'
             } = opts;
 
             const charColor = char.color || '#4fc3f7';
@@ -1552,6 +1619,10 @@
                 ctx.scale(-1, 1);
             }
             ctx.drawImage(sprite, -36, -84, 72, 90);
+            if (accessoryId && accessoryId !== 'none') {
+                const bodyShift = isMoving ? (isBouncing ? -2 : 0) : (idleIdx === 1 ? 2 : 0);
+                this.drawCharacterAccessory(ctx, accessoryId, facing, bodyShift, tick);
+            }
             ctx.restore();
 
             // 4. Signature character floating pixel motes
@@ -1588,6 +1659,76 @@
                     ctx.fillRect(px - 1, bY + 5, 3, 3);
                     ctx.fillRect(px + 5, bY + 5, 3, 3);
                 }
+            }
+        },
+
+        drawCharacterAccessory(ctx, accessoryId, facing, bodyShift, tick) {
+            // Drawn in local sprite space (origin at feet, sprite rect is -36..-84, 72x90, scale ~2.25)
+            const y0 = -84 + bodyShift;
+            if (accessoryId === 'headband') {
+                ctx.fillStyle = '#14111f';
+                ctx.fillRect(-19, y0 + 14, 38, 7);
+                ctx.fillStyle = '#e53935';
+                ctx.fillRect(-17, y0 + 15, 34, 5);
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(-4, y0 + 15, 8, 5);
+                if (facing === 'up') {
+                    ctx.fillStyle = '#e53935';
+                    ctx.fillRect(-6, y0 + 20, 4, 9);
+                    ctx.fillRect(2, y0 + 20, 4, 11);
+                }
+            } else if (accessoryId === 'glasses_gold' && facing !== 'up') {
+                ctx.fillStyle = '#ffd152';
+                if (facing === 'down') {
+                    ctx.fillRect(-15, y0 + 23, 12, 2);
+                    ctx.fillRect(-15, y0 + 31, 12, 2);
+                    ctx.fillRect(-15, y0 + 23, 2, 10);
+                    ctx.fillRect(-5, y0 + 23, 2, 10);
+                    ctx.fillRect(-3, y0 + 25, 6, 2);
+                    ctx.fillRect(3, y0 + 23, 12, 2);
+                    ctx.fillRect(3, y0 + 31, 12, 2);
+                    ctx.fillRect(3, y0 + 23, 2, 10);
+                    ctx.fillRect(13, y0 + 23, 2, 10);
+                } else {
+                    ctx.fillRect(1, y0 + 23, 12, 2);
+                    ctx.fillRect(1, y0 + 31, 12, 2);
+                    ctx.fillRect(1, y0 + 23, 2, 10);
+                    ctx.fillRect(11, y0 + 23, 2, 10);
+                    ctx.fillRect(-4, y0 + 25, 5, 2);
+                }
+            } else if (accessoryId === 'hat_wizard') {
+                // Dark indigo wizard hat with gold band & glowing star tip
+                ctx.fillStyle = '#14111f';
+                ctx.fillRect(-25, y0 + 10, 50, 7);
+                ctx.fillRect(-16, y0 - 2, 32, 13);
+                ctx.fillRect(-10, y0 - 11, 20, 10);
+                ctx.fillRect(-4, y0 - 17, 10, 7);
+                ctx.fillStyle = '#2d1e5c';
+                ctx.fillRect(-23, y0 + 11, 46, 5);
+                ctx.fillRect(-14, y0, 28, 11);
+                ctx.fillRect(-8, y0 - 9, 16, 9);
+                ctx.fillRect(-2, y0 - 15, 6, 6);
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(-14, y0 + 7, 28, 4);
+                ctx.fillStyle = (tick % 2 === 0) ? '#fff59d' : '#4fc3f7';
+                ctx.fillRect(0, y0 - 14, 3, 3);
+            } else if (accessoryId === 'halo_crown') {
+                const floatY = Math.round(Math.sin(tick * 0.6) * 2);
+                const cy = y0 - 6 + floatY;
+                ctx.fillStyle = '#14111f';
+                ctx.fillRect(-15, cy + 4, 30, 9);
+                ctx.fillRect(-15, cy - 2, 6, 7);
+                ctx.fillRect(-4, cy - 5, 8, 10);
+                ctx.fillRect(9, cy - 2, 6, 7);
+                ctx.fillStyle = '#ffd152';
+                ctx.fillRect(-13, cy + 5, 26, 7);
+                ctx.fillRect(-13, cy, 4, 6);
+                ctx.fillRect(-2, cy - 3, 4, 9);
+                ctx.fillRect(9, cy, 4, 6);
+                ctx.fillStyle = (tick % 2 === 0) ? '#00e5ff' : '#ffffff';
+                ctx.fillRect(-1, cy + 6, 2, 3);
+                ctx.fillRect(-9, cy + 7, 2, 2);
+                ctx.fillRect(7, cy + 7, 2, 2);
             }
         },
 
@@ -1903,6 +2044,8 @@
                 this.activeInteractTarget.ref.action();
             } else if (this.activeInteractTarget.type === 'npc') {
                 NpcDialogue.open(this.activeInteractTarget.ref.char);
+            } else if (this.activeInteractTarget.type === 'board') {
+                if (Numeria.QuestManager) Numeria.QuestManager.open();
             }
         },
 
@@ -1980,6 +2123,14 @@
                         NpcDialogue.open(npc.char);
                         return;
                     }
+                }
+
+                // Check click on Papan Misi (Notice Board)
+                const board = this.worldProps.find(p => p.type === 'noticeBoard');
+                if (board && Math.hypot(clickX - board.x, clickY - board.y) < 46) {
+                    AudioEngine.playClick();
+                    if (Numeria.QuestManager) Numeria.QuestManager.open();
+                    return;
                 }
 
                 // Check click on 4 districts
@@ -2159,6 +2310,13 @@
                     bestTarget = { type: 'npc', ref: npc, dist };
                 }
             }
+            const board = this.worldProps.find(p => p.type === 'noticeBoard');
+            if (board) {
+                const bDist = Math.hypot(this.player.x - board.x, this.player.y - (board.y + 18));
+                if (bDist < 88 && (!bestTarget || bDist < bestTarget.dist)) {
+                    bestTarget = { type: 'board', ref: board, dist: bDist };
+                }
+            }
 
             this.activeInteractTarget = bestTarget;
             this.activeNearDistrict = (bestTarget && bestTarget.type === 'district') ? bestTarget.ref : null;
@@ -2178,6 +2336,10 @@
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = `Bicara dengan ${npcFirst}`;
                 districtHudLabel.innerText = `💬 ${bestTarget.ref.area}`;
+            } else if (bestTarget && bestTarget.type === 'board') {
+                tooltipEl.style.display = 'flex';
+                tooltipText.innerText = 'Buka Papan Misi (Quest Log)';
+                districtHudLabel.innerText = '📜 Papan Misi Akademi';
             } else {
                 tooltipEl.style.display = 'none';
                 // Dynamic area label based on quadrant
@@ -2406,6 +2568,24 @@
                         if (prop.type === 'crystalPillar' && tick % 2 === 0) {
                             ctx.fillStyle = 'rgba(179, 136, 255, 0.35)';
                             ctx.fillRect(dx + 8, dy + 2, 24, 22);
+                        } else if (prop.type === 'noticeBoard') {
+                            const isNearBoard = Boolean(this.activeInteractTarget && this.activeInteractTarget.type === 'board');
+                            const hasClaimable = Numeria.getClaimableQuestCount && Numeria.getClaimableQuestCount() > 0;
+                            if (isNearBoard) {
+                                ctx.strokeStyle = '#ffd152';
+                                ctx.lineWidth = 2;
+                                ctx.strokeRect(dx - 2, dy - 2, prop.w + 4, prop.h + 4);
+                            }
+                            if (hasClaimable || isNearBoard) {
+                                const bY = dy - 16 + ((tick % 2 === 0) ? 0 : -2);
+                                ctx.fillStyle = hasClaimable ? '#00e676' : '#ffd152';
+                                ctx.fillRect(prop.x - 10, bY, 20, 14);
+                                ctx.fillStyle = '#090c14';
+                                ctx.font = 'bold 11px Consolas, monospace';
+                                ctx.textAlign = 'center';
+                                ctx.textBaseline = 'middle';
+                                ctx.fillText(hasClaimable ? '!' : 'Q', prop.x, bY + 7);
+                            }
                         }
                     }
                 });
@@ -2583,7 +2763,8 @@
                         tick,
                         trailParticles: this.trailParticles,
                         showParticles,
-                        showNameTag: true
+                        showNameTag: true,
+                        accessoryId: playerState.equippedAccessory || 'none'
                     });
                 }
             });

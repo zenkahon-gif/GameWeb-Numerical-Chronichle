@@ -1383,6 +1383,9 @@
         },
 
         endStage(won, message) {
+            const wasBossMode = this.isBossMode;
+            const wasEndlessMode = this.isEndlessMode;
+            const wasEndlessWave = this.endlessWave || 0;
             this.cleanupStage();
 
             const modal = document.getElementById('modal-stage-result');
@@ -1424,16 +1427,53 @@
                 playerState.gold += goldWon;
                 playerState.tokens += tokensWon;
 
-                if (this.isPhysicsMode) {
+                // Hitung EXP & update Quest + cek Epilog VN pertama kali
+                let expWon = 65;
+                if (wasEndlessMode) {
+                    expWon = Math.max(25, (wasEndlessWave || 1) * 25);
+                    if (Numeria.updateQuestProgress) {
+                        Numeria.updateQuestProgress('q_endless_wave3', wasEndlessWave, 'set');
+                    }
+                } else if (wasBossMode) {
+                    expWon = 140;
+                    if (Numeria.updateQuestProgress) {
+                        Numeria.updateQuestProgress('q_defeat_boss', 1, 'set');
+                    }
+                    if (!playerState.epiloguesSeen) playerState.epiloguesSeen = { boss: false, physics: false };
+                    if (!playerState.epiloguesSeen.boss) {
+                        playerState.epiloguesSeen.boss = true;
+                        Numeria.pendingEpilogue = 'boss';
+                    }
+                } else if (this.isPhysicsMode) {
+                    expWon = 90;
                     if (!Array.isArray(playerState.completedPhysicsStages)) {
                         playerState.completedPhysicsStages = [];
                     }
                     if (!playerState.completedPhysicsStages.includes(this.currentStage.id)) {
                         playerState.completedPhysicsStages.push(this.currentStage.id);
                     }
-                } else if (this.currentStage.id === playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
-                    playerState.maxUnlockedStage++;
+                    if (Numeria.updateQuestProgress) {
+                        Numeria.updateQuestProgress('q_clear_physics', playerState.completedPhysicsStages.length, 'set');
+                    }
+                    const allPhysIds = getPhysicsStages().map(s => s.id);
+                    const allPhysDone = allPhysIds.length > 0 && allPhysIds.every(id => playerState.completedPhysicsStages.includes(id));
+                    if (!playerState.epiloguesSeen) playerState.epiloguesSeen = { boss: false, physics: false };
+                    if (allPhysDone && !playerState.epiloguesSeen.physics) {
+                        playerState.epiloguesSeen.physics = true;
+                        Numeria.pendingEpilogue = 'physics';
+                    }
+                } else {
+                    if (this.currentStage.id === 1 && Numeria.updateQuestProgress) {
+                        Numeria.updateQuestProgress('q_clear_stage1', 1, 'set');
+                    }
+                    if (this.currentStage.id === playerState.maxUnlockedStage && playerState.maxUnlockedStage < window.GAME_DATA.stages.length) {
+                        playerState.maxUnlockedStage++;
+                    }
                 }
+
+                const expRewardEl = document.getElementById('reward-exp-val');
+                if (expRewardEl) expRewardEl.innerText = expWon;
+                if (Numeria.addExp) Numeria.addExp(expWon);
 
                 saveGame();
                 updateHUD();

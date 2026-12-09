@@ -123,6 +123,8 @@ window.Numeria = window.Numeria || {};
             characterColor: '#4fc3f7',
             gold: 250,
             tokens: 5,
+            level: 1,
+            exp: 0,
             maxUnlockedStage: 1,
             completedPhysicsStages: [],
             physicsNoTimer: false,
@@ -130,6 +132,12 @@ window.Numeria = window.Numeria || {};
             physicsDynamicMode: true,
             endlessBestScore: 0,
             endlessBestWave: 0,
+            ownedAccessories: ['none'],
+            equippedAccessory: 'none',
+            talkedNpcs: [],
+            readBooks: [],
+            quests: {},
+            epiloguesSeen: { boss: false, physics: false },
             // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
             equippedSlots: ['extra_hint_1', null, null],
             ownedAbilities: ['extra_hint_1'],
@@ -144,6 +152,176 @@ window.Numeria = window.Numeria || {};
                 tools: ['item_calculator']
             }
         };
+    }
+
+    const QUEST_DEFINITIONS = [
+        {
+            id: 'q_talk_npcs',
+            icon: '💬',
+            title: 'Sapa Teman Akademi',
+            desc: 'Berbicara dengan 2 NPC karakter berbeda di Kota Numeria.',
+            target: 2,
+            rewardGold: 120,
+            rewardExp: 70,
+            rewardTokens: 0
+        },
+        {
+            id: 'q_clear_stage1',
+            icon: '📐',
+            title: 'Pemanasan Logika',
+            desc: 'Selesaikan Stage 1 di jalur Matematika.',
+            target: 1,
+            rewardGold: 150,
+            rewardExp: 90,
+            rewardTokens: 1
+        },
+        {
+            id: 'q_read_book',
+            icon: '📚',
+            title: 'Pelajar Arsip Agung',
+            desc: 'Baca minimal 1 buku materi di Perpustakaan Agung.',
+            target: 1,
+            rewardGold: 100,
+            rewardExp: 60,
+            rewardTokens: 0
+        },
+        {
+            id: 'q_clear_physics',
+            icon: '⚛️',
+            title: 'Eksperimen Fisika',
+            desc: 'Selesaikan 1 Stage di jalur Fisika CLO 1.',
+            target: 1,
+            rewardGold: 200,
+            rewardExp: 120,
+            rewardTokens: 1
+        },
+        {
+            id: 'q_endless_wave3',
+            icon: '🔥',
+            title: 'Ketahanan Tanpa Batas',
+            desc: 'Capai minimal Wave 3 dalam Mode Endless.',
+            target: 3,
+            rewardGold: 220,
+            rewardExp: 130,
+            rewardTokens: 1
+        },
+        {
+            id: 'q_defeat_boss',
+            icon: '🐉',
+            title: 'Penakluk Penjaga Numeria',
+            desc: 'Kalahkan Boss Stage 5 (Altar Kalkulus).',
+            target: 1,
+            rewardGold: 450,
+            rewardExp: 240,
+            rewardTokens: 3
+        }
+    ];
+
+    const ACCESSORY_CATALOG = [
+        { id: 'none', name: 'Polos', icon: '✨', cost: 0, reqLevel: 1, desc: 'Tampilan asli karakter' },
+        { id: 'headband', name: 'Ikat Kepala', icon: '🎀', cost: 150, reqLevel: 1, desc: 'Ikat kepala merah Akademi' },
+        { id: 'glasses_gold', name: 'Kacamata Emas', icon: '👓', cost: 250, reqLevel: 2, desc: 'Bingkai emas cendekia' },
+        { id: 'hat_wizard', name: 'Topi Penyihir', icon: '🎩', cost: 400, reqLevel: 3, desc: 'Topi penyihir bintang Numeria' },
+        { id: 'halo_crown', name: 'Mahkota Bintang', icon: '👑', cost: 650, reqLevel: 5, desc: 'Mahkota bercahaya legenda' }
+    ];
+
+    function getExpNeeded(level) {
+        const lv = Math.max(1, Math.floor(Number(level) || 1));
+        return 100 + (lv - 1) * 60;
+    }
+
+    function getLevelTitle(level) {
+        const lv = Math.max(1, Math.floor(Number(level) || 1));
+        if (lv >= 10) return 'Legenda Numeria';
+        if (lv >= 8) return 'Master Logika';
+        if (lv >= 5) return 'Cendekia Numeria';
+        if (lv >= 3) return 'Analis Muda';
+        return 'Murid Baru';
+    }
+
+    let toastTimer = null;
+    function showToast(message, accent = '#4fc3f7') {
+        const el = document.getElementById('game-toast');
+        if (!el) return;
+        el.innerText = message;
+        el.style.borderColor = accent;
+        el.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+            el.classList.remove('show');
+        }, 3200);
+    }
+
+    function addExp(amount) {
+        const gain = Math.max(0, Math.floor(Number(amount) || 0));
+        if (gain <= 0) return { leveledUp: false, levelsGained: 0 };
+        playerState.level = Math.max(1, Math.floor(Number(playerState.level) || 1));
+        playerState.exp = Math.max(0, Math.floor(Number(playerState.exp) || 0)) + gain;
+
+        let levelsGained = 0;
+        while (playerState.exp >= getExpNeeded(playerState.level)) {
+            playerState.exp -= getExpNeeded(playerState.level);
+            playerState.level += 1;
+            playerState.gold += 50;
+            levelsGained += 1;
+        }
+
+        if (levelsGained > 0) {
+            AudioEngine.playSuccess();
+            showToast(`⭐ NAIK LEVEL! Lv.${playerState.level} (${getLevelTitle(playerState.level)}) • Bonus +${levelsGained * 50} Koin!`, '#ffd152');
+        }
+        saveGame();
+        updateHUD();
+        return { leveledUp: levelsGained > 0, levelsGained };
+    }
+
+    function getQuestState(questId) {
+        if (!playerState.quests || typeof playerState.quests !== 'object') {
+            playerState.quests = {};
+        }
+        if (!playerState.quests[questId]) {
+            playerState.quests[questId] = { progress: 0, claimed: false };
+        }
+        return playerState.quests[questId];
+    }
+
+    function updateQuestProgress(questId, value, mode = 'set') {
+        const def = QUEST_DEFINITIONS.find(q => q.id === questId);
+        if (!def) return false;
+        const st = getQuestState(questId);
+        const wasReady = st.progress >= def.target;
+        const nextVal = mode === 'inc' ? st.progress + value : Math.max(st.progress, value);
+        st.progress = Math.min(def.target, Math.max(0, Math.floor(nextVal)));
+        const nowReady = st.progress >= def.target;
+        if (!wasReady && nowReady && !st.claimed) {
+            showToast(`📜 Quest Selesai: "${def.title}"! Klaim hadiahnya di Menu Cepat (TAB).`, '#00e676');
+        }
+        saveGame();
+        updateHUD();
+        return nowReady;
+    }
+
+    function getClaimableQuestCount() {
+        return QUEST_DEFINITIONS.filter(def => {
+            const st = getQuestState(def.id);
+            return st.progress >= def.target && !st.claimed;
+        }).length;
+    }
+
+    function claimQuest(questId) {
+        const def = QUEST_DEFINITIONS.find(q => q.id === questId);
+        if (!def) return false;
+        const st = getQuestState(questId);
+        if (st.claimed || st.progress < def.target) return false;
+
+        st.claimed = true;
+        playerState.gold += def.rewardGold;
+        if (def.rewardTokens > 0) playerState.tokens += def.rewardTokens;
+        AudioEngine.playSuccess();
+        const bonusTxt = def.rewardTokens > 0 ? `, +${def.rewardTokens} Token` : '';
+        showToast(`🎁 Klaim "${def.title}": +${def.rewardGold} Koin, +${def.rewardExp} EXP${bonusTxt}!`, '#00e676');
+        addExp(def.rewardExp);
+        return true;
     }
 
     const playerState = createDefaultState();
@@ -196,6 +374,24 @@ window.Numeria = window.Numeria || {};
                 playerState.physicsDynamicMode = (parsed && parsed.physicsDynamicMode === undefined) ? true : Boolean(playerState.physicsDynamicMode);
                 playerState.endlessBestScore = Number.isFinite(Number(playerState.endlessBestScore)) ? Math.max(0, Math.floor(Number(playerState.endlessBestScore))) : 0;
                 playerState.endlessBestWave = Number.isFinite(Number(playerState.endlessBestWave)) ? Math.max(0, Math.floor(Number(playerState.endlessBestWave))) : 0;
+                playerState.level = Math.max(1, Math.floor(Number(playerState.level) || 1));
+                playerState.exp = Math.max(0, Math.floor(Number(playerState.exp) || 0));
+                if (!Array.isArray(playerState.ownedAccessories) || !playerState.ownedAccessories.includes('none')) {
+                    playerState.ownedAccessories = ['none', ...(Array.isArray(playerState.ownedAccessories) ? playerState.ownedAccessories : [])];
+                }
+                if (!playerState.equippedAccessory || !playerState.ownedAccessories.includes(playerState.equippedAccessory)) {
+                    playerState.equippedAccessory = 'none';
+                }
+                if (!Array.isArray(playerState.talkedNpcs)) playerState.talkedNpcs = [];
+                if (!Array.isArray(playerState.readBooks)) playerState.readBooks = [];
+                if (!playerState.quests || typeof playerState.quests !== 'object') playerState.quests = {};
+                playerState.epiloguesSeen = Object.assign({ boss: false, physics: false }, parsed && parsed.epiloguesSeen);
+                // Sinkronkan progres quest dari save lama secara otomatis
+                if (playerState.maxUnlockedStage >= 2) getQuestState('q_clear_stage1').progress = Math.max(getQuestState('q_clear_stage1').progress, 1);
+                if (playerState.completedPhysicsStages.length >= 1) getQuestState('q_clear_physics').progress = Math.max(getQuestState('q_clear_physics').progress, 1);
+                if (playerState.endlessBestWave >= 1) getQuestState('q_endless_wave3').progress = Math.max(getQuestState('q_endless_wave3').progress, Math.min(3, playerState.endlessBestWave));
+                if (playerState.talkedNpcs.length >= 1) getQuestState('q_talk_npcs').progress = Math.max(getQuestState('q_talk_npcs').progress, Math.min(2, playerState.talkedNpcs.length));
+                if (playerState.readBooks.length >= 1) getQuestState('q_read_book').progress = Math.max(getQuestState('q_read_book').progress, 1);
             } else {
                 replaceState(base);
             }
@@ -305,6 +501,29 @@ window.Numeria = window.Numeria || {};
         document.getElementById('hud-tokens').innerText = playerState.tokens;
         document.getElementById('hud-stage-tracker').innerText = `Stage ${playerState.maxUnlockedStage}`;
 
+        // Level & EXP mini bar di HUD Overworld
+        const lv = Math.max(1, Math.floor(Number(playerState.level) || 1));
+        const exp = Math.max(0, Math.floor(Number(playerState.exp) || 0));
+        const need = getExpNeeded(lv);
+        const pct = Math.min(100, Math.round((exp / need) * 100));
+        const lvBadge = document.getElementById('hud-level-badge');
+        if (lvBadge) lvBadge.innerText = `⭐ Lv.${lv} • ${getLevelTitle(lv)}`;
+        const expFill = document.getElementById('hud-exp-bar-fill');
+        if (expFill) expFill.style.width = `${pct}%`;
+
+        // Indikator badge quest siap klaim di tombol Menu Cepat & kartu Quest
+        const claimable = getClaimableQuestCount();
+        const hudQuestDot = document.getElementById('hud-quest-dot');
+        if (hudQuestDot) {
+            hudQuestDot.style.display = claimable > 0 ? 'inline-flex' : 'none';
+            hudQuestDot.innerText = claimable;
+        }
+        const qmQuestBadge = document.getElementById('qm-quest-badge');
+        if (qmQuestBadge) {
+            qmQuestBadge.style.display = claimable > 0 ? 'inline-flex' : 'none';
+            qmQuestBadge.innerText = `${claimable} Siap Klaim`;
+        }
+
         // Update Lobby Avatar
         renderCharacterPortrait(document.getElementById('lobby-hero-avatar'), char, {
             borderColor: glow,
@@ -318,6 +537,8 @@ window.Numeria = window.Numeria || {};
         AudioEngine, playerState, createDefaultState, replaceState, resetState, loadSave, saveGame,
         getPhysicsBooks, getPhysicsStages, getAllBooks, escapeHtml, ensureFreePhysicsBooksInBag,
         showScreen, openModal, closeModal, getActiveCharacter, renderCharacterPortrait, updateHUD,
-        isPrime, SPRITE_SIGNATURE_CAPTIONS
+        isPrime, SPRITE_SIGNATURE_CAPTIONS,
+        QUEST_DEFINITIONS, ACCESSORY_CATALOG, getExpNeeded, getLevelTitle, showToast,
+        addExp, getQuestState, updateQuestProgress, getClaimableQuestCount, claimQuest
     });
 })();

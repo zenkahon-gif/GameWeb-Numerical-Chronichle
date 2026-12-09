@@ -202,6 +202,117 @@
             this.renderCurrentLine();
         },
 
+        startEpilogue(type, characterId) {
+            const chars = window.GAME_DATA.characters || [];
+            const char = chars.find(c => c.id === characterId) || chars[0];
+            const firstName = char.name.split(' ')[0];
+            const isPhysics = (type === 'physics');
+
+            const script = {
+                classroom: isPhysics ? 'Laboratorium Fisika CLO 1' : 'Altar Kalkulus Numeria',
+                bgMorning: 'Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg',
+                bgTransform: 'Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg',
+                lines: isPhysics ? [
+                    {
+                        phase: 3,
+                        speakerType: 'narrator',
+                        speaker: 'Narasi',
+                        mood: 'happy',
+                        text: `Seluruh ujian Fisika CLO 1 — Besaran & Satuan, Vektor, hingga Kinematika & Hukum Newton — telah ditaklukkan oleh ${char.name}!`
+                    },
+                    {
+                        phase: 3,
+                        speakerType: 'intercom',
+                        speaker: 'Kepala Sekolah Akademi Numeria',
+                        mood: 'idle',
+                        effect: 'intercom_bell',
+                        text: `Selamat, ${firstName}! Kamu telah membuktikan penguasaan analisis fisika di dunia nyata maupun Labirin Numerik.`
+                    },
+                    {
+                        phase: 1,
+                        speakerType: 'character',
+                        speaker: char.name,
+                        mood: 'happy',
+                        text: 'Semua rumus bukan sekadar hafalan—begitu kita paham logikanya, setiap soal bisa dipecahkan langkah demi langkah!'
+                    },
+                    {
+                        phase: 1,
+                        speakerType: 'character',
+                        speaker: char.name,
+                        mood: 'determined',
+                        text: 'Petualangan di Numeria belum berakhir. Mari kembali ke kota, selesaikan misi lain, dan pecahkan rekor baru!'
+                    }
+                ] : [
+                    {
+                        phase: 3,
+                        speakerType: 'narrator',
+                        speaker: 'Narasi',
+                        mood: 'determined',
+                        text: `Cahaya keemasan memecah Altar Kalkulus! Penjaga Boss Stage 5 akhirnya tumbang di hadapan ketajaman logika ${char.name}.`
+                    },
+                    {
+                        phase: 3,
+                        speakerType: 'intercom',
+                        speaker: 'Kepala Sekolah Akademi Numeria',
+                        mood: 'surprised',
+                        effect: 'intercom_bell',
+                        text: `Luar biasa, ${firstName}! Labirin Numerik kembali stabil. Kamu resmi menyandang kehormatan Penakluk Penjaga Numeria!`
+                    },
+                    {
+                        phase: 1,
+                        speakerType: 'character',
+                        speaker: char.name,
+                        mood: 'happy',
+                        text: 'Akhirnya berhasil! Terima kasih untuk semua buku, perkakas, dan ability yang membantu sampai titik ini.'
+                    },
+                    {
+                        phase: 1,
+                        speakerType: 'character',
+                        speaker: char.name,
+                        mood: 'determined',
+                        text: 'Sekarang mari kembali ke Kota Numeria—masih ada Mode Endless, jalur Fisika, dan Misi Akademi yang menanti!'
+                    }
+                ]
+            };
+
+            this.clearTimers();
+            this.currentChar = char;
+            this.currentScript = script;
+            this.lineIndex = 0;
+            this.isActive = true;
+            this.isFinishing = false;
+            this.isTyping = false;
+
+            const overlay = document.getElementById('prologue-overlay');
+            const stageEl = document.getElementById('prologue-stage');
+            const flashEl = document.getElementById('prologue-flash');
+            const locBadge = document.getElementById('prologue-location-badge');
+            const intercomBox = document.getElementById('prologue-intercom-box');
+            const charFrame = document.getElementById('prologue-char-frame');
+
+            stageEl.classList.remove('labyrinth-active', 'screen-shake');
+            flashEl.classList.remove('flash-trigger');
+            locBadge.classList.remove('labyrinth-loc');
+            intercomBox.style.display = 'none';
+            intercomBox.classList.remove('intercom-active');
+            charFrame.classList.remove('char-slide-in', 'is-listening');
+            PROLOGUE_MOODS.forEach(m => charFrame.classList.remove(`mood-${m}`));
+
+            document.getElementById('prologue-bg-morning').src = encodeURI(script.bgMorning);
+            document.getElementById('prologue-bg-labyrinth').src = encodeURI(script.bgTransform);
+            this.renderPrologueSprite(charFrame, char);
+
+            overlay.classList.remove('fade-out');
+            overlay.style.display = 'block';
+            void overlay.offsetWidth;
+            overlay.classList.add('active');
+            overlay.setAttribute('aria-hidden', 'false');
+            void charFrame.offsetWidth;
+            charFrame.classList.add('char-slide-in');
+
+            this.renderCurrentLine();
+        },
+
         renderCurrentLine() {
             const line = this.currentScript.lines[this.lineIndex];
             if (!line) {

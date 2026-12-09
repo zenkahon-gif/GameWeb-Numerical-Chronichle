@@ -142,6 +142,14 @@
                 playerState.inventory.books.push(book.id);
                 saveGame();
             }
+            if (!Array.isArray(playerState.readBooks)) playerState.readBooks = [];
+            if (!playerState.readBooks.includes(book.id)) {
+                playerState.readBooks.push(book.id);
+                if (Numeria.addExp) Numeria.addExp(25);
+            }
+            if (Numeria.updateQuestProgress) {
+                Numeria.updateQuestProgress('q_read_book', playerState.readBooks.length, 'set');
+            }
         },
 
         closeReader() {
@@ -596,6 +604,99 @@
                 `;
                 listEl.appendChild(card);
             });
+        }
+    };
+
+    // -------------------------------------------------------------
+    // 9B. QUEST LOG MANAGER (TAHAP 3B)
+    // -------------------------------------------------------------
+    const QuestManager = Numeria.QuestManager = {
+        open() {
+            openModal('modal-quests');
+            this.render();
+        },
+
+        render() {
+            const listEl = document.getElementById('quest-list');
+            const summaryEl = document.getElementById('quest-level-summary');
+            const epilogueBar = document.getElementById('quest-epilogue-replay');
+            if (!listEl) return;
+
+            const lv = Math.max(1, Math.floor(Number(playerState.level) || 1));
+            const exp = Math.max(0, Math.floor(Number(playerState.exp) || 0));
+            const need = Numeria.getExpNeeded(lv);
+            const title = Numeria.getLevelTitle(lv);
+
+            if (summaryEl) {
+                summaryEl.innerHTML = `
+                    <div class="quest-lv-pill">⭐ Lv.${lv} • ${escapeHtml(title)}</div>
+                    <div class="quest-exp-text">EXP: <b>${exp} / ${need}</b></div>
+                `;
+            }
+
+            listEl.innerHTML = '';
+            (Numeria.QUEST_DEFINITIONS || []).forEach(def => {
+                const st = Numeria.getQuestState(def.id);
+                const pct = Math.min(100, Math.round((st.progress / def.target) * 100));
+                const isReady = st.progress >= def.target && !st.claimed;
+
+                const card = document.createElement('div');
+                card.className = `quest-card ${st.claimed ? 'claimed' : (isReady ? 'ready' : '')}`;
+
+                const tokenTag = def.rewardTokens > 0 ? `<span class="quest-reward-chip token">🎟️ +${def.rewardTokens}</span>` : '';
+                const actionHtml = st.claimed
+                    ? '<span class="quest-status-done">✅ Selesai</span>'
+                    : (isReady
+                        ? `<button type="button" class="hud-btn quest-claim-btn" data-claim-quest="${def.id}">🎁 Klaim Hadiah</button>`
+                        : `<span class="quest-status-prog">${st.progress} / ${def.target}</span>`);
+
+                card.innerHTML = `
+                    <div class="quest-card-top">
+                        <div class="quest-card-title"><span class="quest-icon">${def.icon}</span> ${escapeHtml(def.title)}</div>
+                        ${actionHtml}
+                    </div>
+                    <div class="quest-card-desc">${escapeHtml(def.desc)}</div>
+                    <div class="quest-progress-track"><div class="quest-progress-fill" style="width:${pct}%;"></div></div>
+                    <div class="quest-reward-row">
+                        <span class="quest-reward-chip gold">🪙 +${def.rewardGold}</span>
+                        <span class="quest-reward-chip exp">⭐ +${def.rewardExp} EXP</span>
+                        ${tokenTag}
+                    </div>
+                `;
+
+                const claimBtn = card.querySelector('[data-claim-quest]');
+                if (claimBtn) {
+                    claimBtn.addEventListener('click', () => {
+                        if (Numeria.claimQuest(def.id)) {
+                            this.render();
+                        }
+                    });
+                }
+                listEl.appendChild(card);
+            });
+
+            if (epilogueBar) {
+                const seen = playerState.epiloguesSeen || {};
+                const btns = [];
+                if (seen.boss) {
+                    btns.push('<button type="button" class="hud-btn" data-replay-epilogue="boss">🎬 Putar Ulang Epilog Boss</button>');
+                }
+                if (seen.physics) {
+                    btns.push('<button type="button" class="hud-btn" data-replay-epilogue="physics">🎬 Putar Ulang Epilog Fisika</button>');
+                }
+                if (btns.length > 0) {
+                    epilogueBar.style.display = 'flex';
+                    epilogueBar.innerHTML = btns.join('');
+                    epilogueBar.querySelectorAll('[data-replay-epilogue]').forEach(b => {
+                        b.addEventListener('click', () => {
+                            closeModal('modal-quests');
+                            Numeria.PrologueManager.startEpilogue(b.dataset.replayEpilogue, playerState.characterId);
+                        });
+                    });
+                } else {
+                    epilogueBar.style.display = 'none';
+                }
+            }
         }
     };
 

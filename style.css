@@ -3315,3 +3315,299 @@ body {
         flex-direction: column;
     }
 }
+
+/* ----------------------------------------------------
+   TAHAP 3B: LEVEL/EXP HUD, QUEST LOG, ACCESSORIES & TOAST
+   ---------------------------------------------------- */
+.hud-name-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.hud-level-badge {
+    font-size: 11px;
+    font-weight: 800;
+    color: var(--accent-gold);
+    background: rgba(255, 209, 82, 0.14);
+    border: 1px solid rgba(255, 209, 82, 0.45);
+    padding: 1px 8px;
+    border-radius: 10px;
+    white-space: nowrap;
+}
+
+.hud-exp-track {
+    width: 156px;
+    height: 5px;
+    background: rgba(255, 255, 255, 0.12);
+    border-radius: 4px;
+    overflow: hidden;
+    margin-top: 3px;
+}
+
+.hud-exp-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4fc3f7, #ffd152);
+    border-radius: 4px;
+    transition: width 0.35s ease;
+}
+
+.hud-quest-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: #00e676;
+    color: #09101f;
+    font-size: 11px;
+    font-weight: 900;
+}
+
+.qm-span-full {
+    grid-column: 1 / -1;
+}
+
+.qm-green:hover {
+    border-color: #00e676;
+    box-shadow: 0 0 18px rgba(0, 230, 118, 0.25);
+}
+
+.qm-quest-badge {
+    display: inline-flex;
+    align-items: center;
+    margin-left: 8px;
+    padding: 2px 8px;
+    border-radius: 10px;
+    background: #00e676;
+    color: #09101f;
+    font-size: 11px;
+    font-weight: 800;
+    vertical-align: middle;
+}
+
+.quest-level-summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: rgba(14, 20, 38, 0.9);
+    border: 1px solid #2b3a63;
+    border-radius: 10px;
+    padding: 10px 14px;
+    margin-bottom: 14px;
+}
+
+.quest-lv-pill {
+    font-weight: 800;
+    font-size: 14px;
+    color: var(--accent-gold);
+}
+
+.quest-exp-text {
+    font-size: 13px;
+    color: var(--accent-cyan);
+    font-family: var(--font-mono);
+}
+
+.quest-list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 12px;
+    max-height: 410px;
+    overflow-y: auto;
+    padding-right: 4px;
+}
+
+.quest-card {
+    background: rgba(16, 22, 42, 0.92);
+    border: 1px solid #2c3b64;
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.quest-card.ready {
+    border-color: #00e676;
+    box-shadow: 0 0 14px rgba(0, 230, 118, 0.2);
+}
+
+.quest-card.claimed {
+    opacity: 0.7;
+    border-color: #243052;
+}
+
+.quest-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+}
+
+.quest-card-title {
+    font-size: 14px;
+    font-weight: 800;
+    color: #ffffff;
+}
+
+.quest-card-desc {
+    font-size: 12px;
+    color: var(--text-muted);
+    line-height: 1.4;
+}
+
+.quest-progress-track {
+    width: 100%;
+    height: 7px;
+    background: rgba(255, 255, 255, 0.1);
+    border-radius: 6px;
+    overflow: hidden;
+}
+
+.quest-progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #4fc3f7, #00e676);
+    border-radius: 6px;
+    transition: width 0.3s ease;
+}
+
+.quest-reward-row {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+}
+
+.quest-reward-chip {
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 8px;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.quest-reward-chip.gold { color: var(--accent-gold); }
+.quest-reward-chip.exp { color: var(--accent-cyan); }
+.quest-reward-chip.token { color: #ff6584; }
+
+.quest-claim-btn {
+    padding: 5px 10px;
+    font-size: 11px;
+    background: linear-gradient(135deg, #00c853, #00e676);
+    color: #08121f;
+    border-color: #69f0ae;
+    white-space: nowrap;
+}
+
+.quest-status-done {
+    font-size: 11px;
+    font-weight: 800;
+    color: #00e676;
+    white-space: nowrap;
+}
+
+.quest-status-prog {
+    font-size: 11px;
+    font-family: var(--font-mono);
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.quest-epilogue-replay {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid #28355c;
+}
+
+/* Roster Accessory Picker */
+.accessory-section {
+    background: rgba(14, 19, 36, 0.85);
+    border: 1px solid #28365e;
+    border-radius: 12px;
+    padding: 10px 12px;
+}
+
+.accessory-picker-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.acc-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #161f3b;
+    border: 1px solid #334575;
+    color: #e6eeff;
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.16s ease;
+}
+
+.acc-chip:hover {
+    border-color: var(--accent-cyan);
+    transform: translateY(-1px);
+}
+
+.acc-chip.active {
+    background: rgba(79, 195, 247, 0.18);
+    border-color: var(--accent-cyan);
+    box-shadow: 0 0 12px rgba(79, 195, 247, 0.35);
+}
+
+.acc-chip.locked {
+    opacity: 0.6;
+}
+
+.acc-chip-tag {
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.35);
+    color: var(--accent-gold);
+}
+
+/* Floating Toast Notification */
+.game-toast {
+    position: fixed;
+    top: 76px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-16px);
+    background: rgba(12, 18, 34, 0.96);
+    border: 2px solid var(--accent-cyan);
+    color: #ffffff;
+    padding: 10px 20px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 800;
+    box-shadow: 0 10px 28px rgba(0, 0, 0, 0.6);
+    z-index: 9999;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    max-width: 90vw;
+    text-align: center;
+}
+
+.game-toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 680px) {
+    .quest-list {
+        grid-template-columns: 1fr;
+    }
+}
