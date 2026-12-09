@@ -1,79 +1,59 @@
-# 🌸 Numeria Chronicles: Riddle of Numbers (Patch 0.9 Beta)
+# 🌌 Numeria Chronicles — Patch 1.0
 
-> **Game Tebak Angka & Math Adventure RPG (Top-Down Mini Open-World)**  
-> Estetika Anime Pixel / HoloCure-inspired • Sangat Ringan untuk Laptop • Playable di Browser!
+**Numeria Chronicles** adalah game **2D Anime RPG Edukasi Matematika & Fisika** berbasis browser (HTML5 Canvas, Vanilla JavaScript, CSS) yang berjalan **100% offline** tanpa dependensi eksternal.
+
+> **Dibuat oleh:** **Zenkahon**  
+> **Repository:** https://github.com/zenkahon-gif/GameWeb-Numerical-Chronichle
 
 ---
 
-## 🎮 Cara Menjalankan Game
+## ✨ Fitur Utama (Patch 1.0 Release)
 
-Kamu bisa menjalankan game ini dengan **sangat mudah**:
+- **🗺️ Overworld 2D Pixel Art (`2000×1400`)**
+  - Kamera follow halus, *click-to-move*, *sliding collision* (Air Mancur, Kolam + Jembatan Kayu, bangunan, properti), dan **Minimap** interaktif.
+  - 4 Distrik utama: **Gerbang Ujian**, **Perpustakaan Agung**, **Pasar & Toko Perkakas**, dan **Altar Kemampuan & Gacha**.
+- **💬 5 Karakter Anime & Dialog NPC 2-Arah**
+  - 5 karakter dapat dimainkan (*Alya, Ren, Kanna, Daisuke, Elena*) lengkap dengan sprite pixel art `32×40`, stat unik, dan ability bawaan.
+  - Dialog NPC 2-arah bergaya RPG Anime (Player di kiri, NPC di kanan) dengan animasi *talking bounce*, mood + emote, typewriter, dan *voice blip* Web Audio unik tiap karakter.
+  - **NPC Pak Kaito & Mini-Game Mancing** (*Timing Bar*) di tepi Kolam Barat Laut.
+- **📐 Jalur Matematika, ⚛️ Fisika CLO 1, 🐉 Boss Battle & 🔥 Mode Endless**
+  - Tebak angka logika, pola deret, aljabar, kalkulus, serta **Generator Soal Fisika Dinamis** lengkap dengan analisis langkah.
+  - **Boss Battle (Stage 5)** dengan 3 fase, HP bar, sistem combo & serangan Kritikal.
+  - **Mode Endless** (Time Attack) dengan rekor Wave & High Score.
+  - **Kalkulator Ilmiah** bawaan (mode Derajat `DEG`) langsung di dalam Tas.
+- **📜 Quest, ⭐ EXP/Level, 🎩 Aksesoris Pixel Art & 🎬 Prolog/Epilog VN**
+  - Papan Misi & Quest Log (terhubung ke **Menu Cepat `TAB`**), sistem Level & Gelar, 5 Aksesoris Sprite Overworld, serta Prolog & Epilog Visual Novel.
+- **🎵 BGM Lo-Fi/Chiptune, 🏆 Trophy Room & 💾 Export/Import Save**
+  - Musik latar & SFX Web Audio (100% offline) dengan slider volume terpisah, 10 Prestasi + Statistik Pemain, serta fitur backup save kode `NUM1:` (Base64) & unduh `.json`.
 
-### Cara 1: Menggunakan Script Python (Rekomendasi)
-Buka terminal / PowerShell di folder ini, lalu ketik:
-```powershell
+---
+
+## 🎮 Cara Menjalankan
+
+### Opsi 1 — Langsung di Browser (100% Offline)
+Cukup buka file `index.html` menggunakan browser modern (Chrome / Edge / Firefox).
+
+### Opsi 2 — Menggunakan Server Lokal Python (Disarankan)
+```bash
 python main.py
 ```
-*Browser kamu akan otomatis terbuka dan menampilkan game di `http://localhost:8000`!*
-
-### Cara 2: Double Click File Batch di Windows
-Cukup klik ganda (double-click) file **`run_game.bat`**.
-
-### Cara 3: Menggunakan File Asli `tebak_angka.py`
-```powershell
-python tebak_angka.py
-```
-*Terdapat menu pilihan: langsung buka game versi RPG Web atau coba mode terminal klasik.*
+Lalu buka alamat lokal yang ditampilkan (umumnya `http://localhost:8000`).
 
 ---
 
-## 🗺️ Fitur Utama (Patch 0.9 Beta)
+## ⌨️ Kontrol Singkat
 
-### 1. 🏛️ Lobby & Tampilan Anime (HoloCure Vibe)
-- Terdapat badge khusus **`PATCH 0.9 BETA TEST`** di pojok kanan atas.
-- Menu Utama: *Mulai Petualangan, Pilihan & Kostum Karakter, Pengaturan (Settings), dan Kredit.*
-- UI bergaya anime neon dengan warna cyberpunk & fantasi yang tajam dan nyaman di mata.
-
-### 2. 👗 5 Karakter Anime & Sistem Stat Unik
-Setiap karakter memiliki 4 Stat Dasar (Intelektual, Fokus, Kecepatan, Intuisi) dan **2 Kemampuan Bawaan (1 Pasif Umum + 1 Aktif Khusus)**:
-
-| Karakter | Gelar / Role | Stat Unggulan | Kemampuan Bawaan Umum | Kemampuan Khusus (Signature) |
-|---|---|---|---|---|
-| **Alya Von Leibniz** 🌸 | The Math Prodigy | Intelektual ⭐⭐⭐⭐⭐ | **Formula Sight** (Deteksi ganjil/genap & kelipatan 5 otomatis) | **Deep Analysis** (Analisis mendalam, potong 50% kesalahan) |
-| **Ren Chronos** ⏳ | The Time Mage | Fokus ⭐⭐⭐⭐⭐ | **Slow Flow** (Timer stage melambat 20%) | **Time Stop (5s)** (Bekukan waktu 5 detik penuh saat berpikir) |
-| **Kanna Fortuna** 🎰 | The Lucky Gambler | Intuisi / Hoki ⭐⭐⭐⭐⭐ | **Jackpot Blessing** (Peluang bonus token & koin 50%) | **Lucky Divination** (Kesalahan tebak tidak mengurangi nyawa) |
-| **Daisuke Hayate** ⚡ | The Swift Runner | Kecepatan ⭐⭐⭐⭐⭐ | **Wind Stride** (Jalan di open-world +50% lebih lincah) | **Instant Recovery** (Hapus kesalahan tebakan & bonus waktu) |
-| **Elena Bibliotheca** 📖 | The Grand Archivist | Intelektual & Fokus ⭐⭐⭐⭐ | **Scholar Privilege** (Diskon 35% di pasar & buka buku terkunci) | **Formula Revelation** (Bocorkan pola & rumus soal langsung) |
+| Tombol | Fungsi |
+| :--- | :--- |
+| `W A S D` / Panah / Klik Peta | Berjalan di Kota Numeria |
+| `E` / `Spasi` | Berinteraksi dengan bangunan, NPC, & Papan Misi |
+| `TAB` | Membuka Menu Cepat (Tas, Altar, Panduan, Karakter, Quest, Prestasi) |
+| `ESC` | Menutup modal aktif / Membuka Menu Sistem (Pause) |
 
 ---
 
-### 3. 🌐 Mini Open-World (4 Distrik Interaktif)
-Kamu bisa menggerakkan karakter menggunakan **W, A, S, D**, tombol **Panah**, atau **Klik pada peta**:
-1. **🏛️ Distrik Gerbang Ujian (North):** Portal masuk ke stage tantangan tebak angka.
-2. **📚 Distrik Perpustakaan Agung (East):** Rak buku interaktif tempat mempelajari trik binary search, aljabar, bilangan prima, dan deret/kalkulus. Membaca buku otomatis menyimpannya ke **Tas / Inventory**!
-3. **🏪 Distrik Pasar / Bazaar (West):** Pedagang perkakas (Kalkulator Saku, Lensa Analisis, Ramuan Fokus, Tiket Spin, dan Buku Langka).
-4. **🔮 Distrik Altar Kemampuan (South):** Tempat mengelola **5 Slot Ability** serta memutar **Gacha Kristal** (1x spin = 1 token, 10x spin = HANYA 5 token / diskon 50%!).
+## ©️ Hak Cipta & Lisensi
 
----
+**Copyright (c) 2026 Zenkahon. All Rights Reserved.**
 
-### 4. 🎯 Mode Permainan Tebak Angka
-- **Klasik Hi-Lo (1-50 & 1-100):** Tebak angka acak dengan petunjuk Lebih Besar/Kecil.
-- **Aljabar Linear:** Menemukan nilai $x$ tersembunyi ($ax + b = c$).
-- **Pola & Deret:** Barisan aritmatika, geometri, dan deret Fibonacci.
-- **Kalkulus Dasar:** Menghitung turunan sederhana $f'(x)$ dan laju perubahan angka.
-
----
-
-### 5. 🎒 Tas / Inventory & Tools
-- **Koleksi Buku Materi:** Baca kembali rumus trik kapan saja saat menghadapi puzzle sulit.
-- **Kalkulator Saku:** Mini kalkulator interaktif yang bisa digunakan langsung di dalam game.
-- **Lensa Analisis:** Alat pemantau sisa kemungkinan angka.
-- **Koleksi Ability:** Daftar seluruh kemampuan yang berhasil didapatkan dari Gacha Altar.
-
----
-
-## 💻 Mengapa Menggunakan HTML5 Canvas + JS (Bukan Godot)?
-
-1. **Sangat Ringan (Zero Overhead):** Berjalan di 60 FPS mulus di laptop apa pun tanpa memberatkan RAM atau kipas laptop.
-2. **Tanpa Perlu Instalasi:** Pemain tidak perlu mengunduh engine Godot (~100 MB) atau setup compiler; cukup buka browser.
-3. **Data Berbasis JSON Terstruktur (`js/data.js`):** Semua data karakter, ability, harga toko, buku, dan stage tersusun rapi. Jika nanti kamu ingin porting game ini ke **Godot Engine** atau **Mobile (Android/iOS)**, seluruh desain logika dan rumus sudah 100% siap!
+Lihat file [LICENSE](LICENSE) untuk informasi lengkap. Dilarang menyalin, memodifikasi, mendistribusikan ulang, atau mengklaim karya ini tanpa izin tertulis dari pembuat.
