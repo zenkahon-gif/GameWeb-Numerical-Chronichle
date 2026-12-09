@@ -14,6 +14,12 @@ window.Numeria = window.Numeria || {};
     const AudioEngine = {
         ctx: null,
         enabled: true,
+        sfxVolume: 0.75,
+        bgmEnabled: true,
+        bgmVolume: 0.35,
+        bgmMode: 'town',
+        bgmTimer: null,
+        bgmStep: 0,
 
         init() {
             if (!this.ctx) {
@@ -23,17 +29,18 @@ window.Numeria = window.Numeria || {};
         },
 
         playTone(freq, type = 'sine', duration = 0.15, gainVal = 0.2) {
-            if (!this.enabled) return;
+            if (!this.enabled || this.sfxVolume <= 0) return;
             try {
                 this.init();
                 if (this.ctx && this.ctx.state === 'suspended') {
                     this.ctx.resume();
                 }
+                const scaledGain = Math.max(0.001, gainVal * this.sfxVolume);
                 const osc = this.ctx.createOscillator();
                 const gain = this.ctx.createGain();
                 osc.type = type;
                 osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
-                gain.gain.setValueAtTime(gainVal, this.ctx.currentTime);
+                gain.gain.setValueAtTime(scaledGain, this.ctx.currentTime);
                 gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
                 osc.connect(gain);
                 gain.connect(this.ctx.destination);
@@ -41,6 +48,68 @@ window.Numeria = window.Numeria || {};
                 osc.stop(this.ctx.currentTime + duration);
             } catch (e) {
                 // Audio might fail before user interaction
+            }
+        },
+
+        playBgmNote(freq, type = 'sine', duration = 0.32, gainVal = 0.08) {
+            if (!this.bgmEnabled || this.bgmVolume <= 0 || !freq) return;
+            try {
+                this.init();
+                if (!this.ctx || this.ctx.state === 'suspended') return;
+                const scaledGain = Math.max(0.001, gainVal * this.bgmVolume);
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = type;
+                osc.frequency.setValueAtTime(freq, this.ctx.currentTime);
+                gain.gain.setValueAtTime(0.001, this.ctx.currentTime);
+                gain.gain.linearRampToValueAtTime(scaledGain, this.ctx.currentTime + 0.03);
+                gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + duration);
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start();
+                osc.stop(this.ctx.currentTime + duration + 0.02);
+            } catch (e) {
+                // Ignore audio autoplay block
+            }
+        },
+
+        startBgm(mode) {
+            if (mode) this.bgmMode = mode;
+            if (!this.bgmEnabled || this.bgmVolume <= 0) {
+                this.stopBgm();
+                return;
+            }
+            this.stopBgm();
+            const townNotes = [261.63, 329.63, 392.00, 493.88, 220.00, 261.63, 329.63, 392.00, 174.61, 220.00, 261.63, 329.63, 196.00, 246.94, 293.66, 392.00];
+            const townBass = [130.81, 0, 0, 0, 110.00, 0, 0, 0, 87.31, 0, 0, 0, 98.00, 0, 0, 0];
+            const battleNotes = [329.63, 392.00, 493.88, 659.25, 293.66, 369.99, 440.00, 587.33, 261.63, 329.63, 392.00, 523.25, 246.94, 293.66, 369.99, 493.88];
+            const battleBass = [164.81, 0, 164.81, 0, 146.83, 0, 146.83, 0, 130.81, 0, 130.81, 0, 123.47, 0, 123.47, 0];
+
+            const isBattle = this.bgmMode === 'battle';
+            const stepMs = isBattle ? 215 : 340;
+            this.bgmTimer = setInterval(() => {
+                if (!this.bgmEnabled || this.bgmVolume <= 0) return;
+                const idx = this.bgmStep % 16;
+                const lead = isBattle ? battleNotes[idx] : townNotes[idx];
+                const bass = isBattle ? battleBass[idx] : townBass[idx];
+                this.playBgmNote(lead, isBattle ? 'triangle' : 'sine', isBattle ? 0.19 : 0.36, isBattle ? 0.065 : 0.06);
+                if (bass) this.playBgmNote(bass, 'triangle', isBattle ? 0.22 : 0.55, 0.05);
+                this.bgmStep = (this.bgmStep + 1) % 16;
+            }, stepMs);
+        },
+
+        stopBgm() {
+            if (this.bgmTimer) {
+                clearInterval(this.bgmTimer);
+                this.bgmTimer = null;
+            }
+        },
+
+        setBgmMode(mode) {
+            if (this.bgmMode === mode && this.bgmTimer) return;
+            this.bgmMode = mode;
+            if (this.bgmEnabled && this.bgmVolume > 0) {
+                this.startBgm(mode);
             }
         },
 
@@ -152,6 +221,19 @@ window.Numeria = window.Numeria || {};
             fishCaught: 0,
             quests: {},
             epiloguesSeen: { boss: false, physics: false },
+            stats: {
+                stagesCleared: 0,
+                bossDefeats: 0,
+                gachaSpins: 0,
+                questsClaimed: 0
+            },
+            unlockedAchievements: [],
+            audioSettings: {
+                sfxEnabled: true,
+                sfxVolume: 0.75,
+                bgmEnabled: true,
+                bgmVolume: 0.35
+            },
             // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
             equippedSlots: ['extra_hint_1', null, null],
             ownedAbilities: ['extra_hint_1'],
@@ -341,11 +423,168 @@ window.Numeria = window.Numeria || {};
         st.claimed = true;
         playerState.gold += def.rewardGold;
         if (def.rewardTokens > 0) playerState.tokens += def.rewardTokens;
+        if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
+        playerState.stats.questsClaimed = (playerState.stats.questsClaimed || 0) + 1;
         AudioEngine.playSuccess();
         const bonusTxt = def.rewardTokens > 0 ? `, +${def.rewardTokens} Token` : '';
         showToast(`🎁 Klaim "${def.title}": +${def.rewardGold} Koin, +${def.rewardExp} EXP${bonusTxt}!`, '#00e676');
         addExp(def.rewardExp);
+        checkAchievements();
         return true;
+    }
+
+    const ACHIEVEMENT_DEFINITIONS = [
+        {
+            id: 'ach_first_step',
+            icon: '🌱',
+            title: 'Langkah Pertama',
+            desc: 'Selesaikan minimal 1 Stage Matematika.',
+            check: st => (st.maxUnlockedStage >= 2) || ((st.stats && st.stats.stagesCleared) >= 1)
+        },
+        {
+            id: 'ach_bookworm',
+            icon: '📖',
+            title: 'Kutu Buku Arsip',
+            desc: 'Baca minimal 2 buku di Perpustakaan Agung.',
+            check: st => Array.isArray(st.readBooks) && st.readBooks.length >= 2
+        },
+        {
+            id: 'ach_social',
+            icon: '💬',
+            title: 'Sahabat Numeria',
+            desc: 'Berbicara dengan 4 NPC berbeda di Kota Numeria.',
+            check: st => Array.isArray(st.talkedNpcs) && st.talkedNpcs.length >= 4
+        },
+        {
+            id: 'ach_fisher',
+            icon: '🎣',
+            title: 'Pemancing Andal',
+            desc: 'Tangkap minimal 3 ikan di Kolam Barat Laut.',
+            check: st => (st.fishCaught || 0) >= 3
+        },
+        {
+            id: 'ach_physicist',
+            icon: '⚛️',
+            title: 'Sarjana Fisika CLO 1',
+            desc: 'Tuntaskan seluruh Stage Fisika F1, F2, dan F3.',
+            check: st => Array.isArray(st.completedPhysicsStages) && ['F1', 'F2', 'F3'].every(id => st.completedPhysicsStages.includes(id))
+        },
+        {
+            id: 'ach_endless5',
+            icon: '🔥',
+            title: 'Tak Terhentikan',
+            desc: 'Capai minimal Wave 5 di Mode Endless.',
+            check: st => (st.endlessBestWave || 0) >= 5
+        },
+        {
+            id: 'ach_boss_slayer',
+            icon: '🐉',
+            title: 'Penakluk Penjaga',
+            desc: 'Kalahkan Boss Stage 5 (Altar Kalkulus).',
+            check: st => Boolean((st.stats && st.stats.bossDefeats >= 1) || (st.epiloguesSeen && st.epiloguesSeen.boss))
+        },
+        {
+            id: 'ach_fashion',
+            icon: '🎩',
+            title: 'Gaya Cendekia',
+            desc: 'Miliki minimal 2 Aksesoris Sprite Overworld.',
+            check: st => Array.isArray(st.ownedAccessories) && st.ownedAccessories.filter(x => x !== 'none').length >= 2
+        },
+        {
+            id: 'ach_level5',
+            icon: '⭐',
+            title: 'Cendekia Numeria',
+            desc: 'Capai Level 5 pada profil karakter.',
+            check: st => (st.level || 1) >= 5
+        },
+        {
+            id: 'ach_quest_master',
+            icon: '🏆',
+            title: 'Pahlawan Akademi',
+            desc: 'Klaim hadiah dari minimal 4 Quest Akademi.',
+            check: st => ((st.stats && st.stats.questsClaimed) || 0) >= 4
+        }
+    ];
+
+    let _checkingAch = false;
+    function checkAchievements(silent = false) {
+        if (_checkingAch) return [];
+        _checkingAch = true;
+        const newlyUnlocked = [];
+        try {
+            if (!Array.isArray(playerState.unlockedAchievements)) playerState.unlockedAchievements = [];
+            ACHIEVEMENT_DEFINITIONS.forEach(ach => {
+                if (!playerState.unlockedAchievements.includes(ach.id) && ach.check(playerState)) {
+                    playerState.unlockedAchievements.push(ach.id);
+                    newlyUnlocked.push(ach);
+                }
+            });
+            if (newlyUnlocked.length > 0 && !silent) {
+                AudioEngine.playSuccess();
+                showToast(`🏆 Prestasi Terbuka: "${newlyUnlocked[0].title}"!`, '#ffd152');
+            }
+        } finally {
+            _checkingAch = false;
+        }
+        return newlyUnlocked;
+    }
+
+    function syncAudioFromState() {
+        const a = playerState.audioSettings || { sfxEnabled: true, sfxVolume: 0.75, bgmEnabled: true, bgmVolume: 0.35 };
+        AudioEngine.enabled = Boolean(a.sfxEnabled);
+        AudioEngine.sfxVolume = Math.max(0, Math.min(1, Number(a.sfxVolume ?? 0.75)));
+        AudioEngine.bgmEnabled = Boolean(a.bgmEnabled);
+        AudioEngine.bgmVolume = Math.max(0, Math.min(1, Number(a.bgmVolume ?? 0.35)));
+
+        const sfxChk = document.getElementById('setting-sfx');
+        if (sfxChk) sfxChk.checked = AudioEngine.enabled;
+        const sfxVol = document.getElementById('setting-sfx-vol');
+        if (sfxVol) sfxVol.value = Math.round(AudioEngine.sfxVolume * 100);
+        const sfxLbl = document.getElementById('setting-sfx-vol-val');
+        if (sfxLbl) sfxLbl.innerText = `${Math.round(AudioEngine.sfxVolume * 100)}%`;
+
+        const bgmChk = document.getElementById('setting-bgm');
+        if (bgmChk) bgmChk.checked = AudioEngine.bgmEnabled;
+        const bgmVol = document.getElementById('setting-bgm-vol');
+        if (bgmVol) bgmVol.value = Math.round(AudioEngine.bgmVolume * 100);
+        const bgmLbl = document.getElementById('setting-bgm-vol-val');
+        if (bgmLbl) bgmLbl.innerText = `${Math.round(AudioEngine.bgmVolume * 100)}%`;
+
+        if (!AudioEngine.bgmEnabled || AudioEngine.bgmVolume <= 0) {
+            AudioEngine.stopBgm();
+        }
+    }
+
+    function exportSaveCode() {
+        const json = JSON.stringify(playerState);
+        const utf8Bytes = encodeURIComponent(json).replace(/%([0-9A-F]{2})/g, (_, p1) => String.fromCharCode(parseInt(p1, 16)));
+        return 'NUM1:' + btoa(utf8Bytes);
+    }
+
+    function importSaveCode(rawInput) {
+        const trimmed = String(rawInput || '').trim();
+        if (!trimmed) return { ok: false, error: 'Kode save masih kosong.' };
+        try {
+            let jsonStr = trimmed;
+            if (trimmed.startsWith('NUM1:')) {
+                const bin = atob(trimmed.slice(5));
+                jsonStr = decodeURIComponent(Array.from(bin).map(c => '%' + c.charCodeAt(0).toString(16).padStart(2, '0')).join(''));
+            }
+            const parsed = JSON.parse(jsonStr);
+            if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+                return { ok: false, error: 'Format save tidak valid.' };
+            }
+            if (typeof parsed.gold !== 'number' && typeof parsed.characterId !== 'string') {
+                return { ok: false, error: 'Data save bukan milik Numeria Chronicles.' };
+            }
+            localStorage.setItem('numeria_save_p09', JSON.stringify(parsed));
+            loadSave();
+            syncAudioFromState();
+            updateHUD();
+            return { ok: true };
+        } catch (e) {
+            return { ok: false, error: 'Gagal membaca kode save. Pastikan kode lengkap & tidak terpotong.' };
+        }
     }
 
     const playerState = createDefaultState();
@@ -418,6 +657,10 @@ window.Numeria = window.Numeria || {};
                 if (playerState.talkedNpcs.length >= 1) getQuestState('q_talk_npcs').progress = Math.max(getQuestState('q_talk_npcs').progress, Math.min(2, playerState.talkedNpcs.length));
                 if (playerState.readBooks.length >= 1) getQuestState('q_read_book').progress = Math.max(getQuestState('q_read_book').progress, 1);
                 if (playerState.fishCaught >= 1) getQuestState('q_fish_catch').progress = Math.max(getQuestState('q_fish_catch').progress, Math.min(3, playerState.fishCaught));
+                playerState.stats = Object.assign({ stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 }, parsed && parsed.stats);
+                if (!Array.isArray(playerState.unlockedAchievements)) playerState.unlockedAchievements = [];
+                playerState.audioSettings = Object.assign({ sfxEnabled: true, sfxVolume: 0.75, bgmEnabled: true, bgmVolume: 0.35 }, parsed && parsed.audioSettings);
+                checkAchievements(true);
             } else {
                 replaceState(base);
             }
@@ -429,6 +672,7 @@ window.Numeria = window.Numeria || {};
     }
 
     function saveGame() {
+        checkAchievements(false);
         try {
             localStorage.setItem('numeria_save_p09', JSON.stringify(playerState));
         } catch (e) {
@@ -461,6 +705,8 @@ window.Numeria = window.Numeria || {};
         } else {
             Numeria.RosterPreview.stop();
         }
+
+        AudioEngine.setBgmMode(screenId === 'screen-stage' ? 'battle' : 'town');
     }
 
     function openModal(modalId) {
@@ -565,6 +811,7 @@ window.Numeria = window.Numeria || {};
         showScreen, openModal, closeModal, getActiveCharacter, renderCharacterPortrait, updateHUD,
         isPrime, SPRITE_SIGNATURE_CAPTIONS,
         QUEST_DEFINITIONS, ACCESSORY_CATALOG, getExpNeeded, getLevelTitle, showToast,
-        addExp, getQuestState, updateQuestProgress, getClaimableQuestCount, claimQuest
+        addExp, getQuestState, updateQuestProgress, getClaimableQuestCount, claimQuest,
+        ACHIEVEMENT_DEFINITIONS, checkAchievements, syncAudioFromState, exportSaveCode, importSaveCode
     });
 })();

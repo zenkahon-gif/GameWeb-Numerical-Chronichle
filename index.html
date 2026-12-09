@@ -3,8 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=1.00">
+    <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 1.0)</title>
+    <link rel="stylesheet" href="style.css?v=1.01">
 </head>
 <body>
 
@@ -14,7 +14,7 @@
         <!-- ============================================== -->
         <div id="screen-lobby" class="screen active">
             <!-- PATCH BADGE (Hanya tampil di Lobby agar tidak menutupi HUD in-game) -->
-            <div class="patch-badge">PATCH 0.9 BETA TEST</div>
+            <div class="patch-badge">PATCH 1.0 RELEASE</div>
 
             <div class="lobby-header">
                 <h1 class="game-title">Numeria Chronicles</h1>
@@ -30,6 +30,9 @@
                 </button>
                 <button id="btn-lobby-guidebook" class="menu-btn">
                     <span>📘</span> Panduan (Guidebook)
+                </button>
+                <button id="btn-lobby-achievements" class="menu-btn">
+                    <span>🏆</span> Prestasi &amp; Statistik
                 </button>
                 <button id="btn-lobby-settings" class="menu-btn">
                     <span>⚙️</span> Pengaturan (Settings)
@@ -761,10 +764,15 @@
                         <span class="qm-title">Karakter &amp; Aura</span>
                         <span class="qm-desc">Ganti karakter aktif, aura &amp; aksesoris</span>
                     </button>
-                    <button id="btn-open-quests" class="quickmenu-card qm-green qm-span-full">
+                    <button id="btn-open-quests" class="quickmenu-card qm-green">
                         <span class="qm-icon">📜</span>
-                        <span class="qm-title">Quest &amp; Misi Akademi <span id="qm-quest-badge" class="qm-quest-badge" style="display:none;">1 Siap Klaim</span></span>
-                        <span class="qm-desc">Selesaikan misi untuk Koin, EXP &amp; Token Spin ekstra</span>
+                        <span class="qm-title">Quest &amp; Misi <span id="qm-quest-badge" class="qm-quest-badge" style="display:none;">1 Siap Klaim</span></span>
+                        <span class="qm-desc">Klaim hadiah Koin, EXP &amp; Token Spin</span>
+                    </button>
+                    <button id="btn-open-achievements" class="quickmenu-card qm-gold">
+                        <span class="qm-icon">🏆</span>
+                        <span class="qm-title">Prestasi &amp; Statistik</span>
+                        <span class="qm-desc">Lihat Trophy Room &amp; catatan petualangan</span>
                     </button>
                 </div>
             </div>
@@ -797,21 +805,50 @@
         <!-- MODAL: SETTINGS & CREDITS                      -->
         <!-- ============================================== -->
         <div id="modal-settings" class="modal-overlay">
-            <div class="modal-box" style="max-width: 500px;">
+            <div class="modal-box" style="max-width: 540px;">
                 <div class="modal-header">
                     <h3 class="modal-title"><span>⚙️</span> Pengaturan Permainan</h3>
                     <button class="close-btn" data-close="modal-settings">&times;</button>
                 </div>
-                <div style="display: flex; flex-direction: column; gap: 15px;">
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span>Efek Suara Audio / SFX</span>
-                        <input type="checkbox" id="setting-sfx" checked style="transform: scale(1.4);">
+                <div class="settings-stack">
+                    <div class="setting-row">
+                        <span>🎵 Musik Latar (BGM Lo-Fi / Chiptune)</span>
+                        <input type="checkbox" id="setting-bgm" checked style="transform: scale(1.35);">
                     </div>
-                    <div style="display: flex; justify-content: space-between; align-items: center;">
-                        <span>Animasi Tampilan Halus & Partikel</span>
-                        <input type="checkbox" id="setting-particles" checked style="transform: scale(1.4);">
+                    <div class="setting-slider-row">
+                        <label for="setting-bgm-vol">Volume BGM</label>
+                        <input type="range" id="setting-bgm-vol" min="0" max="100" value="35">
+                        <span id="setting-bgm-vol-val" class="slider-val">35%</span>
                     </div>
-                    <hr style="border: 0; border-top: 1px solid #2d3858; margin: 10px 0;">
+
+                    <div class="setting-row">
+                        <span>🔊 Efek Suara Audio (SFX)</span>
+                        <input type="checkbox" id="setting-sfx" checked style="transform: scale(1.35);">
+                    </div>
+                    <div class="setting-slider-row">
+                        <label for="setting-sfx-vol">Volume SFX</label>
+                        <input type="range" id="setting-sfx-vol" min="0" max="100" value="75">
+                        <span id="setting-sfx-vol-val" class="slider-val">75%</span>
+                    </div>
+
+                    <div class="setting-row">
+                        <span>✨ Animasi Tampilan Halus &amp; Partikel</span>
+                        <input type="checkbox" id="setting-particles" checked style="transform: scale(1.35);">
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid #2d3858; margin: 6px 0;">
+
+                    <div class="save-io-box">
+                        <div style="font-size: 13px; font-weight: 800; color: var(--accent-cyan); margin-bottom: 6px;">💾 Cadangkan / Pulihkan Save (Export &amp; Import)</div>
+                        <textarea id="save-io-textarea" class="save-io-textarea" rows="3" placeholder="Klik 'Ekspor Kode' untuk menyalin save, atau tempel kode NUM1:... / JSON di sini lalu klik 'Impor Save'."></textarea>
+                        <div class="save-io-actions">
+                            <button type="button" id="btn-export-save" class="hud-btn">📤 Ekspor Kode</button>
+                            <button type="button" id="btn-download-save" class="hud-btn">⬇️ Unduh .json</button>
+                            <button type="button" id="btn-import-save" class="hud-btn" style="background:#1c4d3b; border-color:#00e676;">📥 Impor Save</button>
+                        </div>
+                    </div>
+
+                    <hr style="border: 0; border-top: 1px solid #2d3858; margin: 6px 0;">
                     <button id="btn-reset-save" class="menu-btn" style="background:#6b1928; font-size:13px;">
                         ⚠️ Reset Ulang Data Permainan
                     </button>
@@ -827,7 +864,7 @@
                 </div>
                 <div style="line-height: 1.8; font-size: 14px;">
                     <h2 style="color: var(--accent-cyan); font-size: 22px;">Numeria Chronicles</h2>
-                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 0.9 Beta Edition</p>
+                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 1.0 Release Edition</p>
                     <p style="color: var(--text-muted); margin: 12px 0;">
                         Konsep Game: Perpaduan Tebak Angka, Petualangan RPG Mini Open-World, Pembelajaran Matematika & Karakter Anime.
                     </p>
@@ -977,6 +1014,21 @@
             </div>
         </div>
 
+        <!-- ============================================== -->
+        <!-- MODAL: TROPHY ROOM & STATISTIK PEMAIN (TAHAP 4)-->
+        <!-- ============================================== -->
+        <div id="modal-achievements" class="modal-overlay">
+            <div class="modal-box" style="max-width: 780px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>🏆</span> Trophy Room &amp; Statistik Petualang</h3>
+                    <button class="close-btn" data-close="modal-achievements">&times;</button>
+                </div>
+                <div id="ach-progress-label" class="ach-progress-label">🏆 0 / 10 Prestasi Terbuka</div>
+                <div id="ach-stats-grid" class="ach-stats-grid"></div>
+                <div id="ach-trophy-list" class="ach-trophy-list"></div>
+            </div>
+        </div>
+
     </div>
 
     <!-- Floating Toast Notification (Level Up, Quest Ready, Accessory) -->
@@ -1036,12 +1088,12 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=1.00"></script>
+    <script src="js/core.js?v=1.01"></script>
     <script src="js/overworld.js?v=1.00"></script>
-    <script src="js/menus.js?v=1.00"></script>
+    <script src="js/menus.js?v=1.01"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
-    <script src="js/stage.js?v=0.98"></script>
+    <script src="js/stage.js?v=1.01"></script>
     <script src="js/prologue.js?v=0.98"></script>
-    <script src="js/game.js?v=1.00"></script>
+    <script src="js/game.js?v=1.01"></script>
 </body>
 </html>

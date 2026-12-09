@@ -1426,6 +1426,11 @@
 
                 playerState.gold += goldWon;
                 playerState.tokens += tokensWon;
+                if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
+                playerState.stats.stagesCleared = (playerState.stats.stagesCleared || 0) + 1;
+                if (wasBossMode) {
+                    playerState.stats.bossDefeats = (playerState.stats.bossDefeats || 0) + 1;
+                }
 
                 // Hitung EXP & update Quest + cek Epilog VN pertama kali
                 let expWon = 65;

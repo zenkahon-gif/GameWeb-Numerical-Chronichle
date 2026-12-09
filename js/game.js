@@ -74,6 +74,10 @@
         });
         document.getElementById('btn-lobby-settings').addEventListener('click', () => openModal('modal-settings'));
         document.getElementById('btn-lobby-credits').addEventListener('click', () => openModal('modal-credits'));
+        const btnLobbyAch = document.getElementById('btn-lobby-achievements');
+        if (btnLobbyAch) {
+            btnLobbyAch.addEventListener('click', () => Numeria.AchievementManager.open());
+        }
 
         // Roster
         document.getElementById('btn-roster-back').addEventListener('click', () => {
@@ -137,9 +141,16 @@
             closeModal('modal-quickmenu');
             Numeria.QuestManager.open();
         });
+        const btnOpenAch = document.getElementById('btn-open-achievements');
+        if (btnOpenAch) {
+            btnOpenAch.addEventListener('click', () => {
+                closeModal('modal-quickmenu');
+                Numeria.AchievementManager.open();
+            });
+        }
 
-        // Tutup Quick Menu / Pause / NPC Dialogue / Quests jika klik area backdrop luar
-        ['modal-quickmenu', 'modal-pause', 'modal-quests'].forEach(id => {
+        // Tutup Quick Menu / Pause / Quests / Achievements jika klik area backdrop luar
+        ['modal-quickmenu', 'modal-pause', 'modal-quests', 'modal-achievements'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
@@ -405,15 +416,132 @@
             showScreen('screen-overworld');
         });
 
-        // Settings
+        // Settings: BGM / SFX toggles & sliders + Export/Import Save
+        const saveAudioPref = () => {
+            playerState.audioSettings = {
+                sfxEnabled: AudioEngine.enabled,
+                sfxVolume: AudioEngine.sfxVolume,
+                bgmEnabled: AudioEngine.bgmEnabled,
+                bgmVolume: AudioEngine.bgmVolume
+            };
+            saveGame();
+        };
+
         document.getElementById('setting-sfx').addEventListener('change', (e) => {
             AudioEngine.enabled = e.target.checked;
+            saveAudioPref();
         });
+
+        const sfxSlider = document.getElementById('setting-sfx-vol');
+        if (sfxSlider) {
+            sfxSlider.addEventListener('input', (e) => {
+                const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                AudioEngine.sfxVolume = v / 100;
+                const lbl = document.getElementById('setting-sfx-vol-val');
+                if (lbl) lbl.innerText = `${v}%`;
+                saveAudioPref();
+            });
+        }
+
+        const bgmChk = document.getElementById('setting-bgm');
+        if (bgmChk) {
+            bgmChk.addEventListener('change', (e) => {
+                AudioEngine.bgmEnabled = e.target.checked;
+                if (AudioEngine.bgmEnabled && AudioEngine.bgmVolume > 0) {
+                    AudioEngine.init();
+                    if (AudioEngine.ctx && AudioEngine.ctx.state === 'suspended') AudioEngine.ctx.resume();
+                    AudioEngine.startBgm();
+                } else {
+                    AudioEngine.stopBgm();
+                }
+                saveAudioPref();
+            });
+        }
+
+        const bgmSlider = document.getElementById('setting-bgm-vol');
+        if (bgmSlider) {
+            bgmSlider.addEventListener('input', (e) => {
+                const v = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                AudioEngine.bgmVolume = v / 100;
+                const lbl = document.getElementById('setting-bgm-vol-val');
+                if (lbl) lbl.innerText = `${v}%`;
+                if (AudioEngine.bgmEnabled && AudioEngine.bgmVolume > 0 && !AudioEngine.bgmTimer) {
+                    AudioEngine.startBgm();
+                } else if (AudioEngine.bgmVolume <= 0) {
+                    AudioEngine.stopBgm();
+                }
+                saveAudioPref();
+            });
+        }
+
+        // Auto-start BGM gracefully on first user interaction (respecting browser autoplay policy)
+        const unlockBgmOnce = () => {
+            AudioEngine.init();
+            if (AudioEngine.ctx && AudioEngine.ctx.state === 'suspended') {
+                AudioEngine.ctx.resume().catch(() => {});
+            }
+            if (AudioEngine.bgmEnabled && AudioEngine.bgmVolume > 0 && !AudioEngine.bgmTimer) {
+                AudioEngine.startBgm();
+            }
+        };
+        window.addEventListener('pointerdown', unlockBgmOnce, { once: true });
+        window.addEventListener('keydown', unlockBgmOnce, { once: true });
+
+        // Export / Download / Import Save
+        const btnExport = document.getElementById('btn-export-save');
+        if (btnExport) {
+            btnExport.addEventListener('click', () => {
+                AudioEngine.playClick();
+                const code = Numeria.exportSaveCode();
+                const ta = document.getElementById('save-io-textarea');
+                if (ta) {
+                    ta.value = code;
+                    ta.select();
+                }
+                if (navigator.clipboard && navigator.clipboard.writeText) {
+                    navigator.clipboard.writeText(code).catch(() => {});
+                }
+                Numeria.showToast('📤 Kode Save diekspor & disalin ke clipboard!', '#4fc3f7');
+            });
+        }
+
+        const btnDownload = document.getElementById('btn-download-save');
+        if (btnDownload) {
+            btnDownload.addEventListener('click', () => {
+                AudioEngine.playClick();
+                const blob = new Blob([JSON.stringify(playerState, null, 2)], { type: 'application/json' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = 'numeria_chronicles_save.json';
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                URL.revokeObjectURL(url);
+                Numeria.showToast('⬇️ File save .json berhasil diunduh!', '#4fc3f7');
+            });
+        }
+
+        const btnImport = document.getElementById('btn-import-save');
+        if (btnImport) {
+            btnImport.addEventListener('click', () => {
+                const ta = document.getElementById('save-io-textarea');
+                const res = Numeria.importSaveCode(ta ? ta.value : '');
+                if (res.ok) {
+                    AudioEngine.playSuccess();
+                    Numeria.showToast('📥 Save berhasil dimuat! Progres telah dipulihkan.', '#00e676');
+                } else {
+                    AudioEngine.playWrong();
+                    Numeria.showToast(`⚠️ ${res.error}`, '#ff6584');
+                }
+            });
+        }
 
         document.getElementById('btn-reset-save').addEventListener('click', () => {
             if (confirm('Reset ulang data game? Progres koin, token, buku, dan stage akan kembali ke awal.')) {
                 localStorage.removeItem('numeria_save_p09');
                 resetState();
+                Numeria.syncAudioFromState();
                 updateHUD();
                 closeModal('modal-settings');
                 alert('Data berhasil di-reset!');
@@ -428,10 +556,11 @@
     // -------------------------------------------------------------
     window.addEventListener('DOMContentLoaded', () => {
         loadSave();
+        Numeria.syncAudioFromState();
         Numeria.Overworld.init();
         bindEvents();
         updateHUD();
-        console.log('Numeria Chronicles Patch 0.9 Beta Ready!');
+        console.log('Numeria Chronicles Patch 1.0 Ready!');
     });
 
 })();

@@ -411,6 +411,8 @@
 
             this.isSpinning = true;
             playerState.tokens -= cost;
+            if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
+            playerState.stats.gachaSpins = (playerState.stats.gachaSpins || 0) + count;
             AudioEngine.playSpin();
             document.getElementById('spin-token-display').innerText = playerState.tokens;
             updateHUD();
@@ -894,6 +896,65 @@
             } else if (this.state === 'bite') {
                 this.pullLine();
             }
+        }
+    };
+
+    // -------------------------------------------------------------
+    // 9D. ACHIEVEMENT / TROPHY ROOM & PLAYER STATS (TAHAP 4)
+    // -------------------------------------------------------------
+    const AchievementManager = Numeria.AchievementManager = {
+        open() {
+            if (Numeria.checkAchievements) Numeria.checkAchievements(true);
+            openModal('modal-achievements');
+            this.render();
+        },
+
+        render() {
+            const statsEl = document.getElementById('ach-stats-grid');
+            const listEl = document.getElementById('ach-trophy-list');
+            const progressEl = document.getElementById('ach-progress-label');
+            if (!listEl) return;
+
+            const defs = Numeria.ACHIEVEMENT_DEFINITIONS || [];
+            const unlocked = Array.isArray(playerState.unlockedAchievements) ? playerState.unlockedAchievements : [];
+            const st = playerState.stats || {};
+
+            if (progressEl) {
+                progressEl.innerText = `🏆 ${unlocked.length} / ${defs.length} Prestasi Terbuka`;
+            }
+
+            if (statsEl) {
+                const statItems = [
+                    { label: 'Level & Gelar', val: `Lv.${playerState.level || 1} (${Numeria.getLevelTitle(playerState.level || 1)})` },
+                    { label: 'Stage Menang', val: `${st.stagesCleared || 0}` },
+                    { label: 'Boss Tumbang', val: `${st.bossDefeats || 0}` },
+                    { label: 'Rekor Endless', val: `Wave ${playerState.endlessBestWave || 0} (${playerState.endlessBestScore || 0})` },
+                    { label: 'Ikan Tertangkap', val: `${playerState.fishCaught || 0} 🐟` },
+                    { label: 'Buku Dibaca', val: `${(playerState.readBooks || []).length} 📚` }
+                ];
+                statsEl.innerHTML = statItems.map(item => `
+                    <div class="ach-stat-card">
+                        <div class="ach-stat-label">${escapeHtml(item.label)}</div>
+                        <div class="ach-stat-val">${escapeHtml(item.val)}</div>
+                    </div>
+                `).join('');
+            }
+
+            listEl.innerHTML = '';
+            defs.forEach(ach => {
+                const isUnlocked = unlocked.includes(ach.id);
+                const card = document.createElement('div');
+                card.className = `ach-card ${isUnlocked ? 'unlocked' : 'locked'}`;
+                card.innerHTML = `
+                    <div class="ach-icon">${isUnlocked ? ach.icon : '🔒'}</div>
+                    <div class="ach-body">
+                        <div class="ach-title">${escapeHtml(ach.title)}</div>
+                        <div class="ach-desc">${escapeHtml(ach.desc)}</div>
+                    </div>
+                    <span class="ach-badge ${isUnlocked ? 'unlocked' : ''}">${isUnlocked ? 'TERBUKA' : 'TERKUNCI'}</span>
+                `;
+                listEl.appendChild(card);
+            });
         }
     };
 
