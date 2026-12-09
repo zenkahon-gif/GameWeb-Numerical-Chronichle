@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 0.9 Beta)</title>
-    <link rel="stylesheet" href="style.css?v=0.98">
+    <link rel="stylesheet" href="style.css?v=0.99">
 </head>
 <body>
 
@@ -877,27 +877,44 @@
         </div>
 
         <!-- ============================================== -->
-        <!-- MODAL: DIALOG NPC KOTA NUMERIA                 -->
+        <!-- MODAL: DIALOG NPC 2-ARAH (TROUBLEMAKER STYLE)  -->
         <!-- ============================================== -->
         <div id="modal-npc-dialogue" class="modal-overlay npc-dialogue-overlay">
-            <div class="modal-box npc-dialogue-box">
-                <div class="npc-dialogue-layout">
-                    <div id="npc-dialogue-avatar" class="npc-dialogue-avatar">🌸</div>
-                    <div class="npc-dialogue-body">
-                        <div class="npc-dialogue-header">
-                            <div>
-                                <h3 id="npc-dialogue-name" class="npc-dialogue-name">Alya Von Leibniz</h3>
-                                <div id="npc-dialogue-role" class="npc-dialogue-role">Intelektual Tinggi • Taman Belajar</div>
-                            </div>
-                            <button class="close-btn" data-close="modal-npc-dialogue">&times;</button>
+            <div class="npc-stage-wrapper">
+                <!-- Panggung Portrait 2-Arah: Player di Kiri, NPC di Kanan -->
+                <div class="npc-portraits-row">
+                    <div id="npc-stage-left" class="npc-stage-char is-listening">
+                        <div id="npc-emote-left" class="npc-emote-bubble" style="display:none;">✨</div>
+                        <div class="npc-portrait-motion">
+                            <div id="npc-player-portrait" class="npc-stage-portrait">🌸</div>
                         </div>
-                        <p id="npc-dialogue-text" class="npc-dialogue-text">"Halo! Selamat menjelajahi kota Numeria!"</p>
-                        <div class="npc-dialogue-footer">
-                            <span id="npc-dialogue-counter" class="npc-dialogue-counter">1 / 3</span>
-                            <div class="npc-dialogue-actions">
-                                <button type="button" id="btn-npc-next" class="hud-btn">💬 Obrolan Lain</button>
-                                <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
-                            </div>
+                    </div>
+                    <div id="npc-stage-right" class="npc-stage-char is-speaking">
+                        <div id="npc-emote-right" class="npc-emote-bubble" style="display:none;">✨</div>
+                        <div class="npc-portrait-motion">
+                            <div id="npc-dialogue-avatar" class="npc-stage-portrait">⚡</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Kotak Dialog Bawah -->
+                <div id="npc-dialogue-box" class="modal-box npc-dialogue-box speaker-right">
+                    <div class="npc-dialogue-header">
+                        <div class="npc-speaker-meta">
+                            <h3 id="npc-dialogue-name" class="npc-dialogue-name">Daisuke Hayate</h3>
+                            <div id="npc-dialogue-role" class="npc-dialogue-role">Kecepatan Maksimal • Jembatan Kolam</div>
+                        </div>
+                        <button class="close-btn" id="btn-npc-x" data-close="modal-npc-dialogue">&times;</button>
+                    </div>
+                    <div id="npc-dialogue-text-box" class="npc-dialogue-text" title="Klik atau tekan SPASI untuk lanjut">
+                        <span id="npc-dialogue-text"></span><span id="npc-type-cursor" class="npc-type-cursor">▌</span>
+                    </div>
+                    <div class="npc-dialogue-footer">
+                        <span id="npc-dialogue-counter" class="npc-dialogue-counter">1 / 4</span>
+                        <span class="npc-hint-key">Klik teks atau tekan <b>SPASI</b> untuk lanjut</span>
+                        <div class="npc-dialogue-actions">
+                            <button type="button" id="btn-npc-next" class="hud-btn">💬 Lanjut ▶</button>
+                            <button type="button" id="btn-npc-close" class="hud-btn" style="background:#263152;">Tutup (ESC)</button>
                         </div>
                     </div>
                 </div>
@@ -978,12 +995,12 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=0.98"></script>
-    <script src="js/overworld.js?v=0.98"></script>
+    <script src="js/core.js?v=0.99"></script>
+    <script src="js/overworld.js?v=0.99"></script>
     <script src="js/menus.js?v=0.98"></script>
     <script src="js/physics_gen.js?v=0.92"></script>
     <script src="js/stage.js?v=0.98"></script>
     <script src="js/prologue.js?v=0.98"></script>
-    <script src="js/game.js?v=0.98"></script>
+    <script src="js/game.js?v=0.99"></script>
 </body>
 </html>

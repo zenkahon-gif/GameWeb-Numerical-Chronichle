@@ -3197,43 +3197,102 @@ body {
 .pause-lobby-btn:hover { background: #6b2238; }
 
 /* ----------------------------------------------------
-   NPC DIALOGUE MODAL (TAHAP 3A - OVERWORLD TOWN NPC)
+   NPC 2-WAY DIALOGUE STAGE (TROUBLEMAKER / ANIME RPG STYLE)
    ---------------------------------------------------- */
 .npc-dialogue-overlay {
     align-items: flex-end;
-    padding-bottom: 36px;
+    justify-content: center;
+    padding: 0 16px 24px;
+    background: rgba(6, 9, 18, 0.62);
+    backdrop-filter: blur(3px);
 }
 
-.npc-dialogue-box {
-    max-width: 720px;
-    width: 94%;
-    padding: 18px 20px;
-    border: 2px solid rgba(79, 195, 247, 0.55);
-    background: linear-gradient(145deg, rgba(16, 22, 42, 0.97), rgba(11, 15, 29, 0.98));
-    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.65), 0 0 24px rgba(79, 195, 247, 0.18);
-}
-
-.npc-dialogue-layout {
+.npc-stage-wrapper {
+    width: 100%;
+    max-width: 900px;
     display: flex;
-    gap: 18px;
+    flex-direction: column;
     align-items: stretch;
+    position: relative;
 }
 
-.npc-dialogue-avatar {
-    width: 112px;
-    height: 126px;
-    flex-shrink: 0;
-    border-radius: 12px;
-    border: 2px solid var(--accent-cyan);
+.npc-portraits-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    padding: 0 28px;
+    margin-bottom: -14px;
+    pointer-events: none;
+    z-index: 2;
+}
+
+.npc-stage-char {
+    position: relative;
+    transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), filter 0.28s ease, opacity 0.28s ease;
+    transform-origin: bottom center;
+}
+
+.npc-stage-char.is-speaking {
+    transform: translateY(-8px) scale(1.05);
+    filter: brightness(1.06) drop-shadow(0 12px 24px rgba(0, 0, 0, 0.65));
+    opacity: 1;
+    z-index: 4;
+}
+
+.npc-stage-char.is-listening {
+    transform: translateY(4px) scale(0.92);
+    filter: brightness(0.55) saturate(0.75);
+    opacity: 0.88;
+    z-index: 2;
+}
+
+.npc-stage-char.enter-left {
+    animation: npcSlideInLeft 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.npc-stage-char.enter-right {
+    animation: npcSlideInRight 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.npc-portrait-motion {
+    animation: npcIdleBreath 3.2s ease-in-out infinite;
+    transform-origin: bottom center;
+}
+
+.npc-stage-char.is-talking .npc-portrait-motion {
+    animation: npcTalkBounce 0.24s ease-in-out infinite;
+}
+
+.npc-stage-char.mood-happy .npc-stage-portrait {
+    animation: npcMoodHappy 0.45s ease-out;
+}
+
+.npc-stage-char.mood-surprised .npc-stage-portrait {
+    animation: npcMoodSurprised 0.35s ease-out;
+}
+
+.npc-stage-char.mood-thinking .npc-stage-portrait {
+    animation: npcMoodThinking 0.5s ease-out;
+}
+
+.npc-stage-char.mood-determined .npc-stage-portrait {
+    animation: npcMoodDetermined 0.4s ease-out;
+}
+
+.npc-stage-portrait {
+    width: 176px;
+    height: 204px;
+    border-radius: 16px 16px 10px 10px;
+    border: 3px solid var(--accent-cyan);
     overflow: hidden;
-    background: #0d1224;
+    background: radial-gradient(circle at 50% 25%, #232d52, #0d1224);
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 46px;
+    font-size: 64px;
 }
 
-.npc-dialogue-avatar img {
+.npc-stage-portrait img {
     width: 100%;
     height: 100%;
     object-fit: cover;
@@ -3241,12 +3300,44 @@ body {
     display: block;
 }
 
-.npc-dialogue-body {
-    flex: 1;
-    min-width: 0;
+.npc-emote-bubble {
+    position: absolute;
+    top: -16px;
+    right: -12px;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: #ffd152;
+    color: #0b1020;
+    border: 2px solid #ffffff;
+    font-size: 18px;
+    font-weight: 900;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.5);
+    z-index: 6;
+}
+
+#npc-stage-right .npc-emote-bubble {
+    right: auto;
+    left: -12px;
+}
+
+.npc-emote-bubble.pop {
+    animation: npcEmotePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.npc-dialogue-box {
+    max-width: 100%;
+    width: 100%;
+    padding: 18px 22px 16px;
+    border: 2px solid rgba(79, 195, 247, 0.6);
+    background: linear-gradient(155deg, rgba(14, 20, 40, 0.97), rgba(9, 13, 27, 0.99));
+    box-shadow: 0 18px 46px rgba(0, 0, 0, 0.72), 0 0 26px rgba(79, 195, 247, 0.18);
+    position: relative;
+    z-index: 5;
+    transition: border-color 0.25s ease;
 }
 
 .npc-dialogue-header {
@@ -3254,10 +3345,19 @@ body {
     justify-content: space-between;
     align-items: flex-start;
     gap: 10px;
+    margin-bottom: 10px;
+}
+
+.npc-dialogue-box.speaker-right .npc-dialogue-header {
+    flex-direction: row-reverse;
+}
+
+.npc-dialogue-box.speaker-right .npc-speaker-meta {
+    text-align: right;
 }
 
 .npc-dialogue-name {
-    font-size: 18px;
+    font-size: 19px;
     font-weight: 800;
     color: #ffffff;
     line-height: 1.2;
@@ -3271,14 +3371,23 @@ body {
 }
 
 .npc-dialogue-text {
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.6;
-    color: #e6eeff;
-    background: rgba(10, 14, 28, 0.75);
-    border: 1px solid rgba(255, 255, 255, 0.08);
+    color: #edf4ff;
+    background: rgba(8, 12, 24, 0.82);
+    border: 1px solid rgba(255, 255, 255, 0.09);
     border-radius: 10px;
-    padding: 12px 14px;
-    min-height: 64px;
+    padding: 14px 16px;
+    min-height: 76px;
+    cursor: pointer;
+    user-select: none;
+}
+
+.npc-type-cursor {
+    display: inline-block;
+    color: var(--accent-cyan);
+    margin-left: 2px;
+    animation: npcCursorBlink 0.7s steps(2, start) infinite;
 }
 
 .npc-dialogue-footer {
@@ -3286,7 +3395,8 @@ body {
     justify-content: space-between;
     align-items: center;
     gap: 12px;
-    margin-top: auto;
+    margin-top: 12px;
+    flex-wrap: wrap;
 }
 
 .npc-dialogue-counter {
@@ -3295,24 +3405,83 @@ body {
     color: var(--text-muted);
 }
 
+.npc-hint-key {
+    font-size: 12px;
+    color: var(--text-muted);
+}
+
 .npc-dialogue-actions {
     display: flex;
     gap: 8px;
 }
 
-@media (max-width: 600px) {
-    .npc-dialogue-layout {
-        flex-direction: column;
-        align-items: center;
-        text-align: center;
+@keyframes npcSlideInLeft {
+    from { opacity: 0; transform: translateX(-48px) scale(0.92); }
+    to { opacity: 1; }
+}
+
+@keyframes npcSlideInRight {
+    from { opacity: 0; transform: translateX(48px) scale(0.92); }
+    to { opacity: 1; }
+}
+
+@keyframes npcIdleBreath {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-3px); }
+}
+
+@keyframes npcTalkBounce {
+    0%, 100% { transform: translateY(0) scaleY(1); }
+    50% { transform: translateY(-5px) scaleY(1.02); }
+}
+
+@keyframes npcMoodHappy {
+    0% { transform: translateY(0); }
+    40% { transform: translateY(-10px) scale(1.03); }
+    100% { transform: translateY(0); }
+}
+
+@keyframes npcMoodSurprised {
+    0% { transform: translateX(0); }
+    25% { transform: translateX(-6px) translateY(-6px); }
+    60% { transform: translateX(5px); }
+    100% { transform: translateX(0); }
+}
+
+@keyframes npcMoodThinking {
+    0% { transform: rotate(0deg); }
+    50% { transform: rotate(-3deg) translateY(-2px); }
+    100% { transform: rotate(0deg); }
+}
+
+@keyframes npcMoodDetermined {
+    0% { transform: scale(1); }
+    45% { transform: scale(1.06) translateY(-4px); }
+    100% { transform: scale(1); }
+}
+
+@keyframes npcEmotePop {
+    0% { transform: scale(0.2) translateY(10px); opacity: 0; }
+    100% { transform: scale(1) translateY(0); opacity: 1; }
+}
+
+@keyframes npcCursorBlink {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0; }
+}
+
+@media (max-width: 680px) {
+    .npc-portraits-row {
+        padding: 0 10px;
     }
 
-    .npc-dialogue-header {
-        width: 100%;
+    .npc-stage-portrait {
+        width: 118px;
+        height: 138px;
     }
 
-    .npc-dialogue-footer {
-        flex-direction: column;
+    .npc-hint-key {
+        display: none;
     }
 }
 

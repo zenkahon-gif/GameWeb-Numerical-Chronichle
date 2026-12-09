@@ -80,6 +80,18 @@ window.Numeria = window.Numeria || {};
         playTypeTick() {
             this.playTone(720, 'triangle', 0.025, 0.025);
         },
+        playVoiceBlip(charId) {
+            const profiles = {
+                alya: { freq: 680, type: 'sine' },
+                ren: { freq: 430, type: 'triangle' },
+                kanna: { freq: 790, type: 'sine' },
+                daisuke: { freq: 550, type: 'triangle' },
+                elena: { freq: 610, type: 'sine' }
+            };
+            const p = profiles[charId] || { freq: 620, type: 'triangle' };
+            const jitter = (Math.random() - 0.5) * 44;
+            this.playTone(p.freq + jitter, p.type, 0.032, 0.032);
+        },
         playHit(isCrit = false) {
             this.playTone(isCrit ? 1046.5 : 740, 'square', 0.09, 0.16);
             setTimeout(() => this.playTone(isCrit ? 1318.5 : 554, 'triangle', 0.14, 0.2), 60);

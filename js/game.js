@@ -3,7 +3,7 @@
 // Modul lain: core.js, overworld.js, menus.js, stage.js, prologue.js
 // ===================================================
 
-(function() {
+(function () {
     'use strict';
     const Numeria = window.Numeria;
     const { AudioEngine, playerState, resetState, loadSave, saveGame, showScreen, openModal, closeModal, updateHUD } = Numeria;
@@ -139,23 +139,41 @@
         });
 
         // Tutup Quick Menu / Pause / NPC Dialogue / Quests jika klik area backdrop luar
-        ['modal-quickmenu', 'modal-pause', 'modal-npc-dialogue', 'modal-quests'].forEach(id => {
+        ['modal-quickmenu', 'modal-pause', 'modal-quests'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
+        const npcModalEl = document.getElementById('modal-npc-dialogue');
+        if (npcModalEl) {
+            npcModalEl.addEventListener('click', (e) => {
+                if (e.target === npcModalEl) Numeria.NpcDialogue.close();
+            });
+        }
 
-        // Tombol Dialog NPC
+        // Tombol & Kotak Dialog NPC 2-Arah
         const btnNpcNext = document.getElementById('btn-npc-next');
         if (btnNpcNext) {
             btnNpcNext.addEventListener('click', () => {
                 AudioEngine.playClick();
-                Numeria.NpcDialogue.nextLine();
+                Numeria.NpcDialogue.advance();
+            });
+        }
+        const npcTextBox = document.getElementById('npc-dialogue-text-box');
+        if (npcTextBox) {
+            npcTextBox.addEventListener('click', () => {
+                AudioEngine.playClick();
+                Numeria.NpcDialogue.advance();
             });
         }
         const btnNpcClose = document.getElementById('btn-npc-close');
         if (btnNpcClose) {
             btnNpcClose.addEventListener('click', () => {
-                AudioEngine.playClick();
+                Numeria.NpcDialogue.close();
+            });
+        }
+        const btnNpcX = document.getElementById('btn-npc-x');
+        if (btnNpcX) {
+            btnNpcX.addEventListener('click', () => {
                 Numeria.NpcDialogue.close();
             });
         }
@@ -169,6 +187,25 @@
 
         window.addEventListener('keydown', (e) => {
             if (Numeria.PrologueManager.isActive) return;
+
+            // Kontrol cepat Dialog NPC 2-Arah: SPASI / ENTER untuk lanjut, ESC untuk tutup bersih
+            if (Numeria.NpcDialogue && Numeria.NpcDialogue.isOpen()) {
+                if (e.code === 'Space' || e.key === ' ' || e.key === 'Enter') {
+                    e.preventDefault();
+                    AudioEngine.playClick();
+                    Numeria.NpcDialogue.advance();
+                    return;
+                }
+                if (e.key === 'Escape') {
+                    e.preventDefault();
+                    Numeria.NpcDialogue.close();
+                    return;
+                }
+                if (e.key === 'Tab') {
+                    e.preventDefault();
+                    return;
+                }
+            }
 
             if (e.key === 'Tab') {
                 if (!isOverworldClean()) return;
