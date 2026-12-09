@@ -248,12 +248,12 @@
                 }
                 if (lv < acc.reqLevel) {
                     AudioEngine.playWrong();
-                    Numeria.showToast(`🔒 Butuh Level ${acc.reqLevel} untuk membuka ${acc.name}!`, '#ff6584');
+                    Numeria.showToast(Numeria.t('toast.accLocked', { lv: acc.reqLevel, name: acc.name }), '#ff6584');
                     return;
                 }
                 if (playerState.gold < acc.cost) {
                     AudioEngine.playWrong();
-                    Numeria.showToast(`🪙 Koin belum cukup! Butuh ${acc.cost} Koin untuk ${acc.name}.`, '#ff6584');
+                    Numeria.showToast(Numeria.t('toast.accNoGold', { cost: acc.cost, name: acc.name }), '#ff6584');
                     return;
                 }
                 playerState.gold -= acc.cost;
@@ -264,7 +264,7 @@
                 saveGame();
                 updateHUD();
                 renderAccessoryPicker();
-                Numeria.showToast(`✨ Aksesoris "${acc.name}" dibeli & dipasang!`, '#ffd152');
+                Numeria.showToast(Numeria.t('toast.accBought', { name: acc.name }), '#ffd152');
             });
             listEl.appendChild(btn);
         });
@@ -595,9 +595,13 @@
             if (nameEl) nameEl.innerText = speaker.name;
             const roleEl = document.getElementById('npc-dialogue-role');
             if (roleEl) {
+                const roleLoc = Numeria.t(`char.role.${speaker.id}`);
+                const roleTxt = roleLoc !== `char.role.${speaker.id}` ? roleLoc : speaker.role;
+                const areaLoc = Numeria.t(`npc.area.${this.currentNpc.id}`);
+                const areaTxt = areaLoc !== `npc.area.${this.currentNpc.id}` ? areaLoc : (spot ? spot.area : '');
                 roleEl.innerText = isPlayerTurn
-                    ? `${speaker.role} • ${Numeria.t('npc.activeRole')}`
-                    : (spot ? `${speaker.role} • ${spot.area}` : speaker.role);
+                    ? `${roleTxt} • ${Numeria.t('npc.activeRole')}`
+                    : (areaTxt ? `${roleTxt} • ${areaTxt}` : roleTxt);
                 roleEl.style.color = speakerColor;
             }
 
@@ -2648,9 +2652,11 @@
                 districtHudLabel.innerText = Numeria.t('ow.nearDistrict', { name: dName });
             } else if (bestTarget && bestTarget.type === 'npc') {
                 const npcFirst = bestTarget.ref.char.name.split(' ')[0];
+                const areaLoc = Numeria.t(`npc.area.${bestTarget.ref.char.id}`);
+                const areaTxt = areaLoc !== `npc.area.${bestTarget.ref.char.id}` ? areaLoc : bestTarget.ref.area;
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = Numeria.t('ow.talkNpc', { name: npcFirst });
-                districtHudLabel.innerText = `💬 ${bestTarget.ref.area}`;
+                districtHudLabel.innerText = `💬 ${areaTxt}`;
             } else if (bestTarget && bestTarget.type === 'board') {
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = Numeria.t('ow.openBoard');

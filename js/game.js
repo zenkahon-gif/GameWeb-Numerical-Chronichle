@@ -525,7 +525,7 @@
                 if (navigator.clipboard && navigator.clipboard.writeText) {
                     navigator.clipboard.writeText(code).catch(() => {});
                 }
-                Numeria.showToast('📤 Kode Save diekspor & disalin ke clipboard!', '#4fc3f7');
+                Numeria.showToast(Numeria.t('toast.saveExported'), '#4fc3f7');
             });
         }
 
@@ -542,7 +542,7 @@
                 a.click();
                 a.remove();
                 URL.revokeObjectURL(url);
-                Numeria.showToast('⬇️ File save .json berhasil diunduh!', '#4fc3f7');
+                Numeria.showToast(Numeria.t('toast.saveDownloaded'), '#4fc3f7');
             });
         }
 
@@ -553,7 +553,7 @@
                 const res = Numeria.importSaveCode(ta ? ta.value : '');
                 if (res.ok) {
                     AudioEngine.playSuccess();
-                    Numeria.showToast('📥 Save berhasil dimuat! Progres telah dipulihkan.', '#00e676');
+                    Numeria.showToast(Numeria.t('toast.saveImported'), '#00e676');
                 } else {
                     AudioEngine.playWrong();
                     Numeria.showToast(`⚠️ ${res.error}`, '#ff6584');

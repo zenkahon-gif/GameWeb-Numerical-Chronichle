@@ -376,7 +376,10 @@ window.Numeria = window.Numeria || {};
 
         if (levelsGained > 0) {
             AudioEngine.playSuccess();
-            showToast(`⭐ NAIK LEVEL! Lv.${playerState.level} (${getLevelTitle(playerState.level)}) • Bonus +${levelsGained * 50} Koin!`, '#ffd152');
+            const msg = Numeria.t
+                ? Numeria.t('toast.levelUp', { lv: playerState.level, title: getLevelTitle(playerState.level), gold: levelsGained * 50 })
+                : `⭐ NAIK LEVEL! Lv.${playerState.level} (${getLevelTitle(playerState.level)}) • Bonus +${levelsGained * 50} Koin!`;
+            showToast(msg, '#ffd152');
         }
         saveGame();
         updateHUD();
@@ -402,7 +405,11 @@ window.Numeria = window.Numeria || {};
         st.progress = Math.min(def.target, Math.max(0, Math.floor(nextVal)));
         const nowReady = st.progress >= def.target;
         if (!wasReady && nowReady && !st.claimed) {
-            showToast(`📜 Quest Selesai: "${def.title}"! Klaim hadiahnya di Menu Cepat (TAB).`, '#00e676');
+            const qTitle = Numeria.t ? Numeria.t(`quest.${def.id}.title`) : def.title;
+            const msg = Numeria.t
+                ? Numeria.t('toast.questDone', { title: qTitle })
+                : `📜 Quest Selesai: "${qTitle}"! Klaim hadiahnya di Menu Cepat (TAB).`;
+            showToast(msg, '#00e676');
         }
         saveGame();
         updateHUD();
@@ -428,8 +435,12 @@ window.Numeria = window.Numeria || {};
         if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
         playerState.stats.questsClaimed = (playerState.stats.questsClaimed || 0) + 1;
         AudioEngine.playSuccess();
+        const qTitle = Numeria.t ? Numeria.t(`quest.${def.id}.title`) : def.title;
         const bonusTxt = def.rewardTokens > 0 ? `, +${def.rewardTokens} Token` : '';
-        showToast(`🎁 Klaim "${def.title}": +${def.rewardGold} Koin, +${def.rewardExp} EXP${bonusTxt}!`, '#00e676');
+        const msg = Numeria.t
+            ? Numeria.t('toast.questClaimed', { title: qTitle, gold: def.rewardGold, exp: def.rewardExp, bonus: bonusTxt })
+            : `🎁 Klaim "${qTitle}": +${def.rewardGold} Koin, +${def.rewardExp} EXP${bonusTxt}!`;
+        showToast(msg, '#00e676');
         addExp(def.rewardExp);
         checkAchievements();
         return true;
@@ -523,7 +534,11 @@ window.Numeria = window.Numeria || {};
             });
             if (newlyUnlocked.length > 0 && !silent) {
                 AudioEngine.playSuccess();
-                showToast(`🏆 Prestasi Terbuka: "${newlyUnlocked[0].title}"!`, '#ffd152');
+                const aTitle = Numeria.t ? Numeria.t(`ach.${newlyUnlocked[0].id}.title`) : newlyUnlocked[0].title;
+                const msg = Numeria.t
+                    ? Numeria.t('toast.achUnlocked', { title: aTitle })
+                    : `🏆 Prestasi Terbuka: "${aTitle}"!`;
+                showToast(msg, '#ffd152');
             }
         } finally {
             _checkingAch = false;
@@ -564,8 +579,9 @@ window.Numeria = window.Numeria || {};
     }
 
     function importSaveCode(rawInput) {
+        const tr = Numeria.t || (k => k);
         const trimmed = String(rawInput || '').trim();
-        if (!trimmed) return { ok: false, error: 'Kode save masih kosong.' };
+        if (!trimmed) return { ok: false, error: tr('toast.importEmpty') };
         try {
             let jsonStr = trimmed;
             if (trimmed.startsWith('NUM1:')) {
@@ -574,10 +590,10 @@ window.Numeria = window.Numeria || {};
             }
             const parsed = JSON.parse(jsonStr);
             if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
-                return { ok: false, error: 'Format save tidak valid.' };
+                return { ok: false, error: tr('toast.importInvalid') };
             }
             if (typeof parsed.gold !== 'number' && typeof parsed.characterId !== 'string') {
-                return { ok: false, error: 'Data save bukan milik Numeria Chronicles.' };
+                return { ok: false, error: tr('toast.importWrongApp') };
             }
             localStorage.setItem('numeria_save_p09', JSON.stringify(parsed));
             loadSave();
@@ -586,7 +602,7 @@ window.Numeria = window.Numeria || {};
             updateHUD();
             return { ok: true };
         } catch (e) {
-            return { ok: false, error: 'Gagal membaca kode save. Pastikan kode lengkap & tidak terpotong.' };
+            return { ok: false, error: tr('toast.importFail') };
         }
     }
 

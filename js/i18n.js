@@ -196,7 +196,48 @@ window.Numeria = window.Numeria || {};
             'stage.tabMath': '📐 Matematika',
             'stage.tabPhysics': '⚛️ Fisika CLO 1',
             'stage.tabBoss': '🐉 Boss Battle',
-            'stage.tabEndless': '🔥 Mode Endless'
+            'stage.tabEndless': '🔥 Mode Endless',
+
+            // Toasts
+            'toast.levelUp': '⭐ NAIK LEVEL! Lv.{lv} ({title}) • Bonus +{gold} Koin!',
+            'toast.questDone': '📜 Quest Selesai: "{title}"! Klaim hadiahnya di Menu Cepat (TAB).',
+            'toast.questClaimed': '🎁 Klaim "{title}": +{gold} Koin, +{exp} EXP{bonus}!',
+            'toast.achUnlocked': '🏆 Prestasi Terbuka: "{title}"!',
+            'toast.accLocked': '🔒 Butuh Level {lv} untuk membuka {name}!',
+            'toast.accNoGold': '🪙 Koin belum cukup! Butuh {cost} Koin untuk {name}.',
+            'toast.accBought': '✨ Aksesoris "{name}" dibeli & dipasang!',
+            'toast.saveExported': '📤 Kode Save diekspor & disalin ke clipboard!',
+            'toast.saveDownloaded': '⬇️ File save .json berhasil diunduh!',
+            'toast.saveImported': '📥 Save berhasil dimuat! Progres telah dipulihkan.',
+            'toast.importEmpty': 'Kode save masih kosong.',
+            'toast.importInvalid': 'Format save tidak valid.',
+            'toast.importWrongApp': 'Data save bukan milik Numeria Chronicles.',
+            'toast.importFail': 'Gagal membaca kode save. Pastikan kode lengkap & tidak terpotong.',
+
+            // Character Roles & NPC Areas
+            'char.role.alya': 'Intelektual Tinggi / Analyst',
+            'char.role.ren': 'Fokus Tinggi / Time Manipulator',
+            'char.role.kanna': 'Intuisi Ekstrem / Token Harvester',
+            'char.role.daisuke': 'Kecepatan Maksimal / Rapid Guesser',
+            'char.role.elena': 'Keseimbangan / Book Master',
+            'char.role.kaito': 'Master Pemancing Numeria',
+            'npc.area.alya': 'Taman Belajar Timur Laut',
+            'npc.area.ren': 'Taman Kristal Tenggara',
+            'npc.area.kanna': 'Taman Bunga Barat Daya',
+            'npc.area.daisuke': 'Jembatan Kolam Barat Laut',
+            'npc.area.elena': 'Beranda Perpustakaan Timur',
+            'npc.area.kaito': 'Tepi Kolam Barat Laut',
+
+            // Visual Novel Prologue / Epilogue UI
+            'vn.skip': '⏭️ Skip Prolog',
+            'vn.intercomTitle': '📢 INTERKOM AKADEMI',
+            'vn.labyrinthLoc': 'Labirin Numerik • Ujian Lapangan',
+            'vn.morningSuffix': 'Pagi',
+            'vn.phase': 'Fase',
+            'vn.next': 'Klik layar atau tekan [SPASI] untuk lanjut ▼',
+            'vn.enterWorld': 'Klik layar atau tekan [SPASI] untuk masuk ke Dunia Numeria ▶',
+            'vn.headmaster': 'Kepala Sekolah Akademi Numeria',
+            'vn.narrator': 'Narasi'
         },
 
         en: {
@@ -386,7 +427,48 @@ window.Numeria = window.Numeria || {};
             'stage.tabMath': '📐 Math',
             'stage.tabPhysics': '⚛️ Physics CLO 1',
             'stage.tabBoss': '🐉 Boss Battle',
-            'stage.tabEndless': '🔥 Endless Mode'
+            'stage.tabEndless': '🔥 Endless Mode',
+
+            // Toasts
+            'toast.levelUp': '⭐ LEVEL UP! Lv.{lv} ({title}) • Bonus +{gold} Gold!',
+            'toast.questDone': '📜 Quest Complete: "{title}"! Claim your reward in Quick Menu (TAB).',
+            'toast.questClaimed': '🎁 Claimed "{title}": +{gold} Gold, +{exp} EXP{bonus}!',
+            'toast.achUnlocked': '🏆 Achievement Unlocked: "{title}"!',
+            'toast.accLocked': '🔒 Requires Level {lv} to unlock {name}!',
+            'toast.accNoGold': '🪙 Not enough Gold! Need {cost} Gold for {name}.',
+            'toast.accBought': '✨ Accessory "{name}" purchased & equipped!',
+            'toast.saveExported': '📤 Save Code exported & copied to clipboard!',
+            'toast.saveDownloaded': '⬇️ Save file .json downloaded!',
+            'toast.saveImported': '📥 Save loaded! Your progress has been restored.',
+            'toast.importEmpty': 'Save code is empty.',
+            'toast.importInvalid': 'Invalid save format.',
+            'toast.importWrongApp': 'Save data does not belong to Numeria Chronicles.',
+            'toast.importFail': 'Failed to read save code. Make sure the code is complete.',
+
+            // Character Roles & NPC Areas
+            'char.role.alya': 'High Intellect / Analyst',
+            'char.role.ren': 'High Focus / Time Manipulator',
+            'char.role.kanna': 'Extreme Intuition / Token Harvester',
+            'char.role.daisuke': 'Max Speed / Rapid Guesser',
+            'char.role.elena': 'Balanced / Book Master',
+            'char.role.kaito': 'Numeria Master Angler',
+            'npc.area.alya': 'Northeast Study Garden',
+            'npc.area.ren': 'Southeast Crystal Garden',
+            'npc.area.kanna': 'Southwest Flower Garden',
+            'npc.area.daisuke': 'Northwest Pond Bridge',
+            'npc.area.elena': 'East Library Veranda',
+            'npc.area.kaito': 'Northwest Pond Bank',
+
+            // Visual Novel Prologue / Epilogue UI
+            'vn.skip': '⏭️ Skip Cutscene',
+            'vn.intercomTitle': '📢 ACADEMY INTERCOM',
+            'vn.labyrinthLoc': 'Numeric Labyrinth • Field Trial',
+            'vn.morningSuffix': 'Morning',
+            'vn.phase': 'Phase',
+            'vn.next': 'Click screen or press [SPACE] to continue ▼',
+            'vn.enterWorld': 'Click screen or press [SPACE] to enter Numeria World ▶',
+            'vn.headmaster': 'Headmaster of Numeria Academy',
+            'vn.narrator': 'Narration'
         }
     };
 
@@ -517,7 +599,90 @@ window.Numeria = window.Numeria || {};
         }
     }
 
-    Numeria.I18n = { DICT, NPC_CONVO_EN, getLang, t, applyI18n, setLang };
+    // Full English Prologue Scripts (5 characters x 7 lines matching data.js structure)
+    const PROLOGUE_SCRIPTS_EN = {
+        alya: {
+            classroom: 'Class 2-A Logic',
+            lines: [
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'Phew... finally finished! Derivatives, linear equations, and SI unit conversions—all neatly summarized in one notebook.' },
+                { phase: 1, speakerType: 'character', mood: 'thinking', text: 'Wait... if the Logic Exam today includes Physics vectors too, I should double-check my trigonometric decomposition formulas.' },
+                { phase: 1, speakerType: 'character', mood: 'idle', text: 'The morning breeze feels calm. Nothing beats starting the day with clear logic and clean calculations.' },
+                { phase: 2, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: 'Attention all students of Numeria Academy! Today’s Written Logic Exam has been upgraded into a LIVE FIELD TRIAL!' },
+                { phase: 2, speakerType: 'intercom', mood: 'thinking', text: 'Prepare yourselves—activating the Numeric Labyrinth projection across all classrooms in 3... 2... 1!' },
+                { phase: 3, speakerType: 'narrator', mood: 'surprised', effect: 'transform_labyrinth', text: 'A surge of cyan light sweeps across the desks! The classroom dissolves into glowing stone avenues and ancient mathematical portals.' },
+                { phase: 3, speakerType: 'character', mood: 'determined', text: 'A live Numeric Labyrinth? Perfect! Let us analyze every pattern and clear every stage in Numeria!' }
+            ]
+        },
+        ren: {
+            classroom: 'Class 2-B Focus',
+            lines: [
+                { phase: 1, speakerType: 'character', mood: 'idle', text: 'Tick... tock... Seven minutes before the morning bell. Every second wasted is a calculation left unfinished.' },
+                { phase: 1, speakerType: 'character', mood: 'thinking', text: 'People panic when the timer drops below ten seconds. Yet that is precisely when clarity matters most.' },
+                { phase: 1, speakerType: 'character', mood: 'idle', text: 'My pocket watch is calibrated. Whatever exam they throw at us today, I will bend time to my rhythm.' },
+                { phase: 2, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: 'Attention all students of Numeria Academy! Today’s exam is now a real-time Field Trial inside the Numeric Labyrinth!' },
+                { phase: 2, speakerType: 'intercom', mood: 'thinking', text: 'Every puzzle is timed. Stay sharp—initiating spatial projection in 3... 2... 1!' },
+                { phase: 3, speakerType: 'narrator', mood: 'surprised', effect: 'transform_labyrinth', text: 'Violet energy ripples through the air! The classroom floor transforms into the grand cobblestone plaza of Numeria.' },
+                { phase: 3, speakerType: 'character', mood: 'determined', text: 'Timed trials? Just my specialty. With Time Stop on my side, not even the Boss will outpace me.' }
+            ]
+        },
+        kanna: {
+            classroom: 'Class 1-C Casual',
+            lines: [
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'Yay! I found a four-leaf clover on the way to school today! That means my luck gauge is at 100%!' },
+                { phase: 1, speakerType: 'character', mood: 'thinking', text: 'Hmm, I only skimmed half the math notes last night... good thing my intuition never lets me down!' },
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'I wonder if the Academy Market has new lucky charms or Gacha Crystals today!' },
+                { phase: 2, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: 'Attention all students! Today’s exam is officially a Live Field Trial inside the Numeric Labyrinth!' },
+                { phase: 2, speakerType: 'intercom', mood: 'thinking', text: 'Earn Gold, Spin Tokens, and rare abilities as you clear stages! Launching projection in 3... 2... 1!' },
+                { phase: 3, speakerType: 'narrator', mood: 'surprised', effect: 'transform_labyrinth', text: 'Sparkling emerald and gold light fills the room! The desks vanish, revealing the vibrant pixel world of Numeria Town.' },
+                { phase: 3, speakerType: 'character', mood: 'determined', text: 'Whoa, awesome!! Let us harvest tons of Gold and Tokens—lucky streak, here I come!' }
+            ]
+        },
+        daisuke: {
+            classroom: 'Class 2-D Tactics',
+            lines: [
+                { phase: 1, speakerType: 'character', mood: 'determined', text: 'Alright! Warm-up done, hoodie zipped, brain locked in—today I am smashing the fastest clear record!' },
+                { phase: 1, speakerType: 'character', mood: 'idle', text: 'Sitting still for a two-hour written test is way too boring. I need real action and speed!' },
+                { phase: 1, speakerType: 'character', mood: 'thinking', text: 'Wait, why are the classroom lights flickering? Is the Academy pulling another surprise event?' },
+                { phase: 2, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: 'Attention all students! Forget written tests—today is a Live Field Trial inside the Numeric Labyrinth!' },
+                { phase: 2, speakerType: 'intercom', mood: 'happy', text: 'Speed, combos, and rapid deduction will be rewarded! Activating portal in 3... 2... 1!' },
+                { phase: 3, speakerType: 'narrator', mood: 'surprised', effect: 'transform_labyrinth', text: 'A bolt of golden wind flashes across the room! The academy transforms into the expansive town of Numeria.' },
+                { phase: 3, speakerType: 'character', mood: 'determined', text: 'YES!! Now THAT is what I call an exam! Watch my Wind Stride tear through every stage!' }
+            ]
+        },
+        elena: {
+            classroom: 'Class 3-A Archive',
+            lines: [
+                { phase: 1, speakerType: 'character', mood: 'idle', text: 'A quiet morning in the Archive classroom... nothing is more reassuring than the scent of ancient formula tomes.' },
+                { phase: 1, speakerType: 'character', mood: 'thinking', text: 'Newton’s Laws, vector resolution, prime number theory—every riddle in this academy has a key hidden in the books.' },
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'Once you understand the underlying principle, even the hardest puzzle becomes crystal clear.' },
+                { phase: 2, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: 'Attention all students of Numeria Academy! Today’s examination will take place live inside the Numeric Labyrinth!' },
+                { phase: 2, speakerType: 'intercom', mood: 'thinking', text: 'The Grand Library will remain open to aid your journey. Initiating transformation in 3... 2... 1!' },
+                { phase: 3, speakerType: 'narrator', mood: 'surprised', effect: 'transform_labyrinth', text: 'Crimson runes glow across the floor! The classroom opens into the sunlit plaza and Grand Library of Numeria.' },
+                { phase: 3, speakerType: 'character', mood: 'determined', text: 'Very well. With my tome in hand and knowledge as my guide, let us unravel every mystery of Numeria!' }
+            ]
+        }
+    };
+
+    function getEpilogueEn(type, char) {
+        const firstName = char.name.split(' ')[0];
+        const isPhysics = (type === 'physics');
+        return {
+            classroom: isPhysics ? 'Physics CLO 1 Laboratory' : 'Numeria Calculus Altar',
+            lines: isPhysics ? [
+                { phase: 3, speakerType: 'narrator', mood: 'happy', text: `All Physics CLO 1 trials—Units & Measurement, Vectors, and Kinematics & Newton’s Laws—have been conquered by ${char.name}!` },
+                { phase: 3, speakerType: 'intercom', mood: 'idle', effect: 'intercom_bell', text: `Congratulations, ${firstName}! You have proven true mastery of analytical physics both in theory and inside the Numeric Labyrinth.` },
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'Formulas are never just memorization—once you grasp the logic behind them, every problem can be solved step by step!' },
+                { phase: 1, speakerType: 'character', mood: 'determined', text: 'Our adventure in Numeria is far from over. Let us return to town, finish more quests, and set new records!' }
+            ] : [
+                { phase: 3, speakerType: 'narrator', mood: 'determined', text: `Golden light illuminates the Calculus Altar! The Stage 5 Guardian Boss finally falls before ${char.name}’s sharp deduction.` },
+                { phase: 3, speakerType: 'intercom', mood: 'surprised', effect: 'intercom_bell', text: `Extraordinary, ${firstName}! The Numeric Labyrinth is stable once more. You officially earn the honor of Guardian Vanquisher!` },
+                { phase: 1, speakerType: 'character', mood: 'happy', text: 'We actually did it! Thanks to all the books, tools, and abilities that helped us reach this moment.' },
+                { phase: 1, speakerType: 'character', mood: 'determined', text: 'Now let us head back to Numeria Town—Endless Mode, Physics trials, and Academy Quests still await!' }
+            ]
+        };
+    }
+
+    Numeria.I18n = { DICT, NPC_CONVO_EN, PROLOGUE_SCRIPTS_EN, getEpilogueEn, getLang, t, applyI18n, setLang };
     Numeria.t = t;
     Numeria.getLang = getLang;
     Numeria.setLang = setLang;

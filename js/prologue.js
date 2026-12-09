@@ -153,7 +153,12 @@
             const chars = window.GAME_DATA.characters || [];
             const char = chars.find(c => c.id === characterId) || chars[0];
             const scripts = window.PROLOGUE_SCRIPTS || window.GAME_DATA.prologueScripts || {};
-            const script = scripts[char.id] || scripts.alya;
+            let script = scripts[char.id] || scripts.alya;
+            const isEn = Numeria.getLang && Numeria.getLang() === 'en';
+            const enPrologues = Numeria.I18n && Numeria.I18n.PROLOGUE_SCRIPTS_EN;
+            if (isEn && enPrologues && enPrologues[char.id]) {
+                script = Object.assign({}, script, enPrologues[char.id]);
+            }
 
             if (!script || !Array.isArray(script.lines) || script.lines.length === 0) {
                 showScreen('screen-overworld');
@@ -207,12 +212,16 @@
             const char = chars.find(c => c.id === characterId) || chars[0];
             const firstName = char.name.split(' ')[0];
             const isPhysics = (type === 'physics');
+            const isEn = Numeria.getLang && Numeria.getLang() === 'en';
+            const enEp = (isEn && Numeria.I18n && Numeria.I18n.getEpilogueEn)
+                ? Numeria.I18n.getEpilogueEn(type, char)
+                : null;
 
             const script = {
-                classroom: isPhysics ? 'Laboratorium Fisika CLO 1' : 'Altar Kalkulus Numeria',
+                classroom: enEp ? enEp.classroom : (isPhysics ? 'Laboratorium Fisika CLO 1' : 'Altar Kalkulus Numeria'),
                 bgMorning: 'Assets/enviroments/Assets background kelas sore/background_kelas sore.jpg',
                 bgTransform: 'Assets/enviroments/Assets background kelas pagi/background_kelas pagi.jpg',
-                lines: isPhysics ? [
+                lines: enEp ? enEp.lines : (isPhysics ? [
                     {
                         phase: 3,
                         speakerType: 'narrator',
@@ -272,7 +281,7 @@
                         mood: 'determined',
                         text: 'Sekarang mari kembali ke Kota Numeria—masih ada Mode Endless, jalur Fisika, dan Misi Akademi yang menanti!'
                     }
-                ]
+                ])
             };
 
             this.clearTimers();
@@ -334,11 +343,12 @@
 
             if (line.phase >= 3) {
                 locIcon.innerText = '🌌';
-                locText.innerText = 'Labirin Numerik • Ujian Lapangan';
+                locText.innerText = Numeria.t ? Numeria.t('vn.labyrinthLoc') : 'Labirin Numerik • Ujian Lapangan';
                 locBadge.classList.add('labyrinth-loc');
             } else {
                 locIcon.innerText = '🏫';
-                locText.innerText = `${this.currentScript.classroom} • Pagi`;
+                const morningWord = Numeria.t ? Numeria.t('vn.morningSuffix') : 'Pagi';
+                locText.innerText = `${this.currentScript.classroom} • ${morningWord}`;
                 locBadge.classList.remove('labyrinth-loc');
             }
 
@@ -351,14 +361,14 @@
                 intercomBox.classList.add('intercom-active');
                 charFrame.classList.add('is-listening');
                 speakerTag.classList.add('speaker-intercom');
-                speakerTag.innerText = line.speaker || 'Kepala Sekolah Akademi Numeria';
+                speakerTag.innerText = line.speaker || (Numeria.t ? Numeria.t('vn.headmaster') : 'Kepala Sekolah Akademi Numeria');
                 if (dialogueBox) dialogueBox.style.borderColor = 'rgba(255, 209, 82, 0.72)';
             } else if (line.speakerType === 'narrator') {
                 intercomBox.style.display = 'none';
                 intercomBox.classList.remove('intercom-active');
                 charFrame.classList.remove('is-listening');
                 speakerTag.classList.add('speaker-narrator');
-                speakerTag.innerText = line.speaker || 'Narasi';
+                speakerTag.innerText = line.speaker || (Numeria.t ? Numeria.t('vn.narrator') : 'Narasi');
                 if (dialogueBox) dialogueBox.style.borderColor = 'rgba(179, 136, 255, 0.72)';
             } else {
                 intercomBox.style.display = 'none';
@@ -378,13 +388,14 @@
                 this.triggerLabyrinthTransform();
             }
 
+            const phaseWord = Numeria.t ? Numeria.t('vn.phase') : 'Fase';
             document.getElementById('prologue-progress').innerText =
-                `${this.lineIndex + 1} / ${total} • Fase ${line.phase}`;
+                `${this.lineIndex + 1} / ${total} • ${phaseWord} ${line.phase}`;
 
             const isLast = this.lineIndex >= total - 1;
             document.getElementById('prologue-next-hint').innerText = isLast
-                ? 'Klik layar atau tekan [SPASI] untuk masuk ke Dunia Numeria ▶'
-                : 'Klik layar atau tekan [SPASI] untuk lanjut ▼';
+                ? (Numeria.t ? Numeria.t('vn.enterWorld') : 'Klik layar atau tekan [SPASI] untuk masuk ke Dunia Numeria ▶')
+                : (Numeria.t ? Numeria.t('vn.next') : 'Klik layar atau tekan [SPASI] untuk lanjut ▼');
 
             this.startTypewriter(line.text);
         },
