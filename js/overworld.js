@@ -554,10 +554,17 @@
 
             const touchInteractBtn = document.getElementById('btn-touch-interact');
             if (touchInteractBtn) {
-                touchInteractBtn.addEventListener('click', (e) => {
+                let lastTouchTrigger = 0;
+                const fireInteract = (e) => {
+                    e.preventDefault();
                     e.stopPropagation();
+                    const now = Date.now();
+                    if (now - lastTouchTrigger < 250) return;
+                    lastTouchTrigger = now;
                     this.triggerActiveInteraction();
-                });
+                };
+                touchInteractBtn.addEventListener('pointerdown', fireInteract);
+                touchInteractBtn.addEventListener('click', fireInteract);
             }
 
             // Camera-aware Click-to-Move, Minimap Click, Click-on-District & Click-on-NPC
@@ -806,6 +813,9 @@
             this.activeNearDistrict = (bestTarget && bestTarget.type === 'district') ? bestTarget.ref : null;
             this.activeNearNpc = (bestTarget && bestTarget.type === 'npc') ? bestTarget.ref : null;
 
+            const setTextIfChanged = (el, next) => {
+                if (el && el.innerText !== next) el.innerText = next;
+            };
             const tooltipEl = document.getElementById('interact-tooltip');
             const tooltipText = document.getElementById('interact-tooltip-text');
             const districtHudLabel = document.getElementById('hud-district-label');
@@ -815,48 +825,48 @@
 
             if (bestTarget && bestTarget.type === 'district') {
                 const dName = Numeria.t(`dist.${bestTarget.ref.id}.name`);
-                tooltipEl.style.display = 'flex';
-                tooltipText.innerText = Numeria.t('ow.enterDistrict', { name: dName });
-                districtHudLabel.innerText = Numeria.t('ow.nearDistrict', { name: dName });
+                if (tooltipEl.style.display !== 'flex') tooltipEl.style.display = 'flex';
+                setTextIfChanged(tooltipText, Numeria.t('ow.enterDistrict', { name: dName }));
+                setTextIfChanged(districtHudLabel, Numeria.t('ow.nearDistrict', { name: dName }));
                 if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
-                if (touchInteractIcon) touchInteractIcon.innerText = bestTarget.ref.icon || '🏛️';
-                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.enter');
+                setTextIfChanged(touchInteractIcon, bestTarget.ref.icon || '🏛️');
+                setTextIfChanged(touchInteractLabel, Numeria.t('touch.enter'));
             } else if (bestTarget && bestTarget.type === 'npc') {
                 const npcFirst = bestTarget.ref.char.name.split(' ')[0];
                 const areaLoc = Numeria.t(`npc.area.${bestTarget.ref.char.id}`);
                 const areaTxt = areaLoc !== `npc.area.${bestTarget.ref.char.id}` ? areaLoc : bestTarget.ref.area;
-                tooltipEl.style.display = 'flex';
-                tooltipText.innerText = Numeria.t('ow.talkNpc', { name: npcFirst });
-                districtHudLabel.innerText = `💬 ${areaTxt}`;
+                if (tooltipEl.style.display !== 'flex') tooltipEl.style.display = 'flex';
+                setTextIfChanged(tooltipText, Numeria.t('ow.talkNpc', { name: npcFirst }));
+                setTextIfChanged(districtHudLabel, `💬 ${areaTxt}`);
                 if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
-                if (touchInteractIcon) touchInteractIcon.innerText = '💬';
-                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.talk');
+                setTextIfChanged(touchInteractIcon, '💬');
+                setTextIfChanged(touchInteractLabel, Numeria.t('touch.talk'));
             } else if (bestTarget && bestTarget.type === 'board') {
-                tooltipEl.style.display = 'flex';
-                tooltipText.innerText = Numeria.t('ow.openBoard');
-                districtHudLabel.innerText = Numeria.t('ow.boardArea');
+                if (tooltipEl.style.display !== 'flex') tooltipEl.style.display = 'flex';
+                setTextIfChanged(tooltipText, Numeria.t('ow.openBoard'));
+                setTextIfChanged(districtHudLabel, Numeria.t('ow.boardArea'));
                 if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
-                if (touchInteractIcon) touchInteractIcon.innerText = '📜';
-                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.open');
+                setTextIfChanged(touchInteractIcon, '📜');
+                setTextIfChanged(touchInteractLabel, Numeria.t('touch.open'));
             } else {
-                tooltipEl.style.display = 'none';
+                if (tooltipEl.style.display !== 'none') tooltipEl.style.display = 'none';
                 if (touchInteractBtn) touchInteractBtn.classList.remove('is-ready');
-                if (touchInteractIcon) touchInteractIcon.innerText = '✨';
-                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.action');
+                setTextIfChanged(touchInteractIcon, '✨');
+                setTextIfChanged(touchInteractLabel, Numeria.t('touch.action'));
                 const px = this.player.x;
                 const py = this.player.y;
                 if (Math.hypot(px - this.plazaCenter.x, py - this.plazaCenter.y) < 210) {
-                    districtHudLabel.innerText = Numeria.t('ow.areaPlaza');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaPlaza'));
                 } else if (px < 850 && py < 560) {
-                    districtHudLabel.innerText = Numeria.t('ow.areaPond');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaPond'));
                 } else if (px > 1150 && py < 560) {
-                    districtHudLabel.innerText = Numeria.t('ow.areaStudy');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaStudy'));
                 } else if (px < 850 && py > 840) {
-                    districtHudLabel.innerText = Numeria.t('ow.areaFlower');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaFlower'));
                 } else if (px > 1150 && py > 840) {
-                    districtHudLabel.innerText = Numeria.t('ow.areaCrystal');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaCrystal'));
                 } else {
-                    districtHudLabel.innerText = Numeria.t('ow.areaRoad');
+                    setTextIfChanged(districtHudLabel, Numeria.t('ow.areaRoad'));
                 }
             }
         },

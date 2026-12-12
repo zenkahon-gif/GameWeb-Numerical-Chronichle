@@ -4870,6 +4870,7 @@ body {
 .touch-interact-icon {
     font-size: 24px;
     line-height: 1;
+    pointer-events: none;
 }
 
 .touch-interact-label {
@@ -4877,6 +4878,11 @@ body {
     font-weight: 900;
     letter-spacing: 0.5px;
     text-transform: uppercase;
+    pointer-events: none;
+}
+
+.interact-tooltip > * {
+    pointer-events: none;
 }
 
 /* Tampilkan kontrol sentuh di layar sentuh ATAU layar sempit (<= 860px) */
