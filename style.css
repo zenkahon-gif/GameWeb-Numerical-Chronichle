@@ -4768,3 +4768,522 @@ body {
 .patch-note-items li {
     margin-bottom: 4px;
 }
+
+/* ----------------------------------------------------
+   PATCH 1.2C: MOBILE-FRIENDLY POLISH & TOUCH CONTROLS
+   (100% terisolasi pada layar sentuh / <= 860px; Desktop tidak tersentuh!)
+   ---------------------------------------------------- */
+.mobile-touch-controls {
+    display: none;
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 0 16px max(16px, env(safe-area-inset-bottom));
+    justify-content: space-between;
+    align-items: flex-end;
+    pointer-events: none;
+    z-index: 45;
+}
+
+.touch-dpad {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    grid-template-rows: repeat(3, 48px);
+    gap: 4px;
+    pointer-events: auto;
+    touch-action: none;
+}
+
+.dpad-btn {
+    border: 1.5px solid rgba(79, 195, 247, 0.55);
+    background: rgba(12, 18, 36, 0.76);
+    color: #e6f4ff;
+    font-size: 17px;
+    font-weight: 900;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    touch-action: none;
+    -webkit-tap-highlight-color: transparent;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+    transition: transform 0.08s ease, background 0.1s ease;
+}
+
+.dpad-btn.pressed,
+.dpad-btn:active {
+    background: rgba(0, 210, 255, 0.42);
+    border-color: #ffffff;
+    color: #ffffff;
+    transform: scale(0.93);
+}
+
+.dpad-up { grid-column: 2; grid-row: 1; }
+.dpad-left { grid-column: 1; grid-row: 2; }
+.dpad-center {
+    grid-column: 2;
+    grid-row: 2;
+    border-radius: 50%;
+    background: rgba(79, 195, 247, 0.12);
+    border: 1px solid rgba(79, 195, 247, 0.25);
+    margin: 8px;
+}
+.dpad-right { grid-column: 3; grid-row: 2; }
+.dpad-down { grid-column: 2; grid-row: 3; }
+
+.touch-interact-btn {
+    pointer-events: auto;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+    width: 82px;
+    height: 82px;
+    border-radius: 50%;
+    border: 2px solid rgba(140, 165, 210, 0.45);
+    background: rgba(16, 22, 42, 0.72);
+    color: #b7c8e8;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    cursor: pointer;
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.5);
+    transition: all 0.16s ease;
+    opacity: 0.74;
+}
+
+.touch-interact-btn.is-ready {
+    opacity: 1;
+    background: linear-gradient(145deg, rgba(0, 180, 219, 0.9), rgba(114, 9, 183, 0.88));
+    border-color: #ffd152;
+    color: #ffffff;
+    box-shadow: 0 0 22px rgba(0, 210, 255, 0.65);
+    transform: scale(1.04);
+}
+
+.touch-interact-btn:active {
+    transform: scale(0.94);
+}
+
+.touch-interact-icon {
+    font-size: 24px;
+    line-height: 1;
+}
+
+.touch-interact-label {
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+/* Tampilkan kontrol sentuh di layar sentuh ATAU layar sempit (<= 860px) */
+@media (pointer: coarse), (max-width: 860px) {
+    .mobile-touch-controls {
+        display: flex;
+    }
+
+    .controls-hint,
+    .hud-kbd,
+    .npc-hint-key {
+        display: none !important;
+    }
+}
+
+/* Responsif penuh untuk HP & Tablet (<= 860px) */
+@media (max-width: 860px) {
+    body {
+        height: 100dvh;
+        overflow: hidden;
+    }
+
+    #app-container {
+        width: 100vw;
+        max-width: none;
+        height: 100dvh;
+        max-height: none;
+        border-radius: 0;
+        border: 0;
+        box-shadow: none;
+    }
+
+    button,
+    input,
+    .menu-btn,
+    .hud-btn {
+        touch-action: manipulation;
+    }
+
+    /* 1. LOBBY MOBILE */
+    #screen-lobby {
+        justify-content: flex-start;
+        overflow-y: auto;
+        padding: max(18px, env(safe-area-inset-top)) 14px 20px;
+    }
+
+    .lobby-header {
+        margin-bottom: 14px;
+    }
+
+    .game-title {
+        font-size: clamp(24px, 7.2vw, 38px);
+        letter-spacing: 1.2px;
+    }
+
+    .game-subtitle {
+        font-size: 10.5px;
+        letter-spacing: 1.8px;
+    }
+
+    .lobby-stage {
+        grid-template-columns: 1fr;
+        gap: 14px;
+        max-width: 520px;
+    }
+
+    .lobby-hero-card {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: flex-start;
+        text-align: left;
+        padding: 14px;
+        gap: 12px;
+    }
+
+    .lobby-hero-avatar {
+        width: 74px;
+        height: 74px;
+        border-radius: 14px;
+        font-size: 32px;
+    }
+
+    .lobby-hero-meta {
+        align-items: flex-start;
+        flex: 1;
+        min-width: 150px;
+    }
+
+    .lobby-hero-name {
+        font-size: 16px;
+    }
+
+    .lobby-hero-stats {
+        flex-direction: row;
+        flex-wrap: wrap;
+        width: 100%;
+        padding-top: 8px;
+    }
+
+    .lobby-hero-pill {
+        flex: 1;
+        text-align: center;
+        font-size: 11px;
+        padding: 5px 8px;
+    }
+
+    .menu-btn.primary {
+        font-size: 16px;
+        padding: 14px 18px;
+    }
+
+    .lobby-menu-grid {
+        gap: 10px;
+    }
+
+    .lobby-tile-btn {
+        min-height: 74px;
+        padding: 12px 10px;
+    }
+
+    .lobby-tile-btn .tile-icon {
+        font-size: 20px;
+    }
+
+    .lobby-tile-btn .tile-label {
+        font-size: 12px;
+    }
+
+    .lobby-top-bar {
+        position: static;
+        order: 99;
+        margin-top: 16px;
+        justify-content: center;
+        flex-wrap: wrap;
+        width: 100%;
+    }
+
+    /* 2. ROSTER MOBILE */
+    #screen-roster {
+        padding: 12px;
+        overflow-y: auto;
+    }
+
+    .roster-layout {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+        height: auto;
+        overflow: visible;
+    }
+
+    .roster-list {
+        display: flex;
+        flex-direction: row;
+        overflow-x: auto;
+        gap: 8px;
+        padding-bottom: 4px;
+        max-height: none;
+    }
+
+    .roster-list .char-card {
+        min-width: 165px;
+        flex-shrink: 0;
+    }
+
+    .char-preview-panel {
+        width: 100%;
+    }
+
+    .vn-portrait-frame {
+        width: 150px;
+        height: 150px;
+    }
+
+    /* 3. OVERWORLD HUD MOBILE */
+    .overworld-top-hud {
+        flex-wrap: wrap;
+        gap: 6px 8px;
+        padding: 8px 10px;
+    }
+
+    .hud-char-info {
+        gap: 8px;
+        min-width: 0;
+        flex: 1;
+    }
+
+    .hud-avatar {
+        width: 36px;
+        height: 36px;
+    }
+
+    .hud-level-badge {
+        font-size: 10px;
+        padding: 2px 6px;
+    }
+
+    .hud-currencies {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        gap: 6px;
+    }
+
+    .hud-currencies .currency-badge {
+        flex: 1;
+        justify-content: center;
+        font-size: 12px;
+        padding: 4px 6px;
+    }
+
+    .hud-quick-actions {
+        gap: 6px;
+    }
+
+    .hud-quick-actions .hud-btn {
+        padding: 6px 10px;
+        font-size: 12px;
+    }
+
+    .interact-tooltip {
+        bottom: 164px;
+        max-width: 90%;
+        font-size: 12.5px;
+        padding: 7px 14px;
+    }
+
+    /* 4. STAGE BATTLE & PHYSICS ARENA MOBILE */
+    #screen-stage {
+        padding: 10px;
+        overflow-y: auto;
+    }
+
+    .stage-header-hud {
+        flex-wrap: wrap;
+        gap: 8px;
+        padding: 10px 12px;
+    }
+
+    .stage-title-info h3 {
+        font-size: 15px;
+    }
+
+    .stage-title-info p {
+        font-size: 11.5px;
+    }
+
+    .guardian-monster-avatar {
+        font-size: 48px;
+        width: 78px;
+        height: 78px;
+    }
+
+    .puzzle-question-card {
+        padding: 14px 12px;
+    }
+
+    .puzzle-question-text {
+        font-size: 15px;
+    }
+
+    .stage-input-area {
+        flex-direction: column;
+        width: 100%;
+        gap: 8px;
+    }
+
+    .guess-input-wrapper,
+    .btn-guess {
+        width: 100%;
+    }
+
+    .active-ability-buttons {
+        flex-wrap: wrap;
+        gap: 6px;
+    }
+
+    .ability-action-btn {
+        font-size: 11.5px;
+        padding: 7px 10px;
+        flex: 1 1 45%;
+    }
+
+    .analysis-status-banner {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 8px;
+    }
+
+    /* 5. DIALOG NPC 2-ARAH MOBILE */
+    .npc-stage-wrapper {
+        width: 96vw;
+        padding: 0;
+    }
+
+    .npc-portraits-row {
+        padding: 0 8px;
+        gap: 10px;
+    }
+
+    .npc-stage-portrait {
+        width: 96px;
+        height: 96px;
+        border-radius: 14px;
+    }
+
+    .npc-dialogue-box {
+        padding: 14px;
+    }
+
+    .npc-dialogue-text {
+        font-size: 14px;
+        min-height: 68px;
+        padding: 10px 12px;
+    }
+
+    .npc-dialogue-footer {
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    /* 6. PROLOG / EPILOG VN MOBILE */
+    .prologue-char-frame {
+        width: 168px;
+        height: 168px;
+    }
+
+    .prologue-dialogue-box {
+        padding: 14px;
+        font-size: 14px;
+    }
+
+    /* 7. SEMUA MODAL MOBILE (Quick Menu, Trophy, Daily/Review, Shop, Altar, Library, Calc) */
+    .modal-box {
+        width: 96vw !important;
+        max-width: 96vw !important;
+        max-height: 92dvh;
+        overflow-y: auto;
+        padding: 14px 12px;
+    }
+
+    .modal-title {
+        font-size: 16px;
+    }
+
+    .quickmenu-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .quickmenu-card {
+        padding: 12px 10px;
+    }
+
+    .ach-stats-grid {
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+    }
+
+    .ach-mastery-bars {
+        grid-template-columns: 1fr;
+    }
+
+    .dr-input-row {
+        flex-direction: column;
+    }
+
+    .dr-tabs {
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .calc-grid.sci-grid {
+        gap: 5px;
+    }
+
+    .calc-btn {
+        padding: 9px 4px;
+        font-size: 13px;
+    }
+
+    .stage-card {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+    }
+
+    .stage-card-actions {
+        width: 100%;
+        justify-content: flex-end;
+    }
+}
+
+/* Penyesuaian ekstra untuk HP Landscape pendek (tinggi <= 460px) */
+@media (max-height: 460px) and (max-width: 920px) {
+    .touch-dpad {
+        grid-template-columns: repeat(3, 40px);
+        grid-template-rows: repeat(3, 40px);
+    }
+
+    .touch-interact-btn {
+        width: 68px;
+        height: 68px;
+    }
+
+    .overworld-top-hud {
+        padding: 4px 8px;
+    }
+}

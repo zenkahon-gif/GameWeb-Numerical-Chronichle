@@ -277,10 +277,12 @@
         },
 
         drawMinimap(ctx, viewW, viewH, npcs, tick) {
-            const mmW = 190;
-            const mmH = Math.round(mmW * (this.worldHeight / this.worldWidth)); // 133
-            const mmX = viewW - mmW - 14;
-            const mmY = viewH - mmH - 14;
+            // Desktop (>= 760px): tetap 190x133 di kanan bawah; HP (< 760px): ringkas di kanan atas agar bebas dari D-Pad & Tombol Aksi
+            const isMobileView = viewW < 760;
+            const mmW = isMobileView ? 126 : 190;
+            const mmH = Math.round(mmW * (this.worldHeight / this.worldWidth)); // 133 desktop / 88 mobile
+            const mmX = viewW - mmW - (isMobileView ? 10 : 14);
+            const mmY = isMobileView ? 26 : (viewH - mmH - 14);
             this.minimapRect = { x: mmX, y: mmY, w: mmW, h: mmH };
 
             const sx = mmW / this.worldWidth;

@@ -13,6 +13,7 @@ All notable changes to **Numeria Chronicles** by **Zenkahon** are documented her
 - **Battle Juice:** Efek getar arena, percikan partikel, angka melayang, dan nada SFX naik secara musikal mengikuti combo.
 - **Catatan Pembaruan (Patch Notes):** Tombol `PATCH 1.2` interaktif di Lobby lengkap dengan indikator `NEW` sekali muncul (ID & EN).
 - **Polish Visual & Kecepatan Overworld:** Lobby Split 2 Kolom bergaya Anime RPG, panah vektor CSS tajam (0 kotak `□`), serta normalisasi kecepatan jalan Overworld berbasis `deltaTime` (konsisten di 60Hz–144Hz, Daisuke `+30%`).
+- **Mobile-Friendly Polish:** Tata letak responsif penuh untuk HP (Portrait & Landscape) tanpa mengubah tampilan Laptop/PC sedikit pun, dilengkapi **D-Pad 4 arah** + **Tombol Interaksi besar** khusus layar sentuh serta minimap otomatis berpindah ke kanan atas agar bebas dari jempol.
 - **Fondasi Kode & Save v2:** Modularisasi `overworld.js` menjadi `ow_sprites.js`, `ow_map.js`, `ow_dialogue.js`, dan `overworld.js`; penambahan `schemaVersion = 2` + `migrateSave()` + autosave `visibilitychange`/`pagehide`; serta *fuzz-test* 12.000+ soal Fisika.
 
 ### English
@@ -23,6 +24,7 @@ All notable changes to **Numeria Chronicles** by **Zenkahon** are documented her
 - **Battle Juice:** Arena screen shake, spark burst particles, floating callouts, and ascending combo-pitch SFX.
 - **In-Game Patch Notes:** Clickable `PATCH 1.2` Lobby badge with a one-time `NEW` indicator (ID & EN).
 - **Visual & Overworld Calibration:** Split 2-Column Anime RPG Lobby, crisp CSS vector arrows (0 tofu boxes), and `deltaTime`-normalized Overworld movement speed (consistent across 60Hz–144Hz, Daisuke `+30%`).
+- **Mobile-Friendly Polish:** Full responsive smartphone layout (Portrait & Landscape) with zero impact on Desktop/Laptop views, featuring a **4-way Touch D-Pad**, **large Interact button**, and adaptive top-right minimap placement.
 - **Architecture & Save Schema v2:** Split `overworld.js` into 4 clean modules (`ow_sprites.js`, `ow_map.js`, `ow_dialogue.js`, `overworld.js`); added `schemaVersion = 2`, `migrateSave()`, `visibilitychange`/`pagehide` autosave, and 12,000+ Physics fuzz-test coverage.
 
 ---

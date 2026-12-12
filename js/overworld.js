@@ -524,6 +524,42 @@
                 this.keys[e.key.toLowerCase()] = false;
             });
 
+            window.addEventListener('blur', () => {
+                this.keys = {};
+                document.querySelectorAll('.dpad-btn.pressed').forEach(b => b.classList.remove('pressed'));
+            });
+
+            // Kontrol Sentuh HP: D-Pad 4 Arah + Tombol Interaksi Besar
+            document.querySelectorAll('.dpad-btn[data-dpad]').forEach(btn => {
+                const dirKey = btn.dataset.dpad;
+                const press = (e) => {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.keys[dirKey] = true;
+                    btn.classList.add('pressed');
+                    if (btn.setPointerCapture && e.pointerId !== undefined) {
+                        try { btn.setPointerCapture(e.pointerId); } catch (_) {}
+                    }
+                };
+                const release = (e) => {
+                    if (e) e.stopPropagation();
+                    this.keys[dirKey] = false;
+                    btn.classList.remove('pressed');
+                };
+                btn.addEventListener('pointerdown', press);
+                btn.addEventListener('pointerup', release);
+                btn.addEventListener('pointercancel', release);
+                btn.addEventListener('lostpointercapture', release);
+            });
+
+            const touchInteractBtn = document.getElementById('btn-touch-interact');
+            if (touchInteractBtn) {
+                touchInteractBtn.addEventListener('click', (e) => {
+                    e.stopPropagation();
+                    this.triggerActiveInteraction();
+                });
+            }
+
             // Camera-aware Click-to-Move, Minimap Click, Click-on-District & Click-on-NPC
             this.canvas.addEventListener('click', (e) => {
                 const rect = this.canvas.getBoundingClientRect();
@@ -614,6 +650,7 @@
                 this.hasPositionedPlayer = true;
             }
             this.updateCamera(true);
+            this.render();
             this.lastFrameTime = performance.now();
             const loop = (now) => {
                 if (!this.running) return;
@@ -772,12 +809,18 @@
             const tooltipEl = document.getElementById('interact-tooltip');
             const tooltipText = document.getElementById('interact-tooltip-text');
             const districtHudLabel = document.getElementById('hud-district-label');
+            const touchInteractBtn = document.getElementById('btn-touch-interact');
+            const touchInteractIcon = document.getElementById('touch-interact-icon');
+            const touchInteractLabel = document.getElementById('touch-interact-label');
 
             if (bestTarget && bestTarget.type === 'district') {
                 const dName = Numeria.t(`dist.${bestTarget.ref.id}.name`);
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = Numeria.t('ow.enterDistrict', { name: dName });
                 districtHudLabel.innerText = Numeria.t('ow.nearDistrict', { name: dName });
+                if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
+                if (touchInteractIcon) touchInteractIcon.innerText = bestTarget.ref.icon || '🏛️';
+                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.enter');
             } else if (bestTarget && bestTarget.type === 'npc') {
                 const npcFirst = bestTarget.ref.char.name.split(' ')[0];
                 const areaLoc = Numeria.t(`npc.area.${bestTarget.ref.char.id}`);
@@ -785,12 +828,21 @@
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = Numeria.t('ow.talkNpc', { name: npcFirst });
                 districtHudLabel.innerText = `💬 ${areaTxt}`;
+                if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
+                if (touchInteractIcon) touchInteractIcon.innerText = '💬';
+                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.talk');
             } else if (bestTarget && bestTarget.type === 'board') {
                 tooltipEl.style.display = 'flex';
                 tooltipText.innerText = Numeria.t('ow.openBoard');
                 districtHudLabel.innerText = Numeria.t('ow.boardArea');
+                if (touchInteractBtn) touchInteractBtn.classList.add('is-ready');
+                if (touchInteractIcon) touchInteractIcon.innerText = '📜';
+                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.open');
             } else {
                 tooltipEl.style.display = 'none';
+                if (touchInteractBtn) touchInteractBtn.classList.remove('is-ready');
+                if (touchInteractIcon) touchInteractIcon.innerText = '✨';
+                if (touchInteractLabel) touchInteractLabel.innerText = Numeria.t('touch.action');
                 const px = this.player.x;
                 const py = this.player.y;
                 if (Math.hypot(px - this.plazaCenter.x, py - this.plazaCenter.y) < 210) {

@@ -720,6 +720,7 @@
                     '💡 Sistem Hint Bertahap berbiaya Koin (Rumus Kunci → Langkah Awal) khusus Fisika & Tantangan Harian.',
                     '⚡ Battle Juice: efek getar arena, angka melayang (+DMG / Combo), dan nada SFX naik sesuai combo.',
                     '🎨 Lobby 2 Kolom Anime RPG, panah vektor CSS tajam (0 kotak □), dan kecepatan jalan Overworld berbasis deltaTime.',
+                    '📱 Mobile-Friendly Polish: tata letak responsif HP (Portrait & Landscape), D-Pad 4 arah + tombol Interaksi sentuh, dan minimap adaptif.',
                     '🧱 Modularisasi Overworld, skema Save v2 + migrasi otomatis, autosave pindah tab, & uji 12.000+ soal Fisika.'
                 ],
                 en: [
@@ -728,6 +729,7 @@
                     '💡 Tiered Gold Hint system (Key Formula → First Step) tailored for Physics Arena & Daily Challenge.',
                     '⚡ Battle Juice: arena screen shake, floating damage/combo callouts, and ascending combo pitch SFX.',
                     '🎨 Split 2-Column Anime RPG Lobby, crisp CSS vector arrows (0 broken boxes), and framerate-independent Overworld walking speed.',
+                    '📱 Mobile-Friendly Polish: responsive smartphone layouts (Portrait & Landscape), 4-way Touch D-Pad + Interact button, and adaptive minimap placement.',
                     '🧱 Modularized Overworld engine, Save Schema v2 with auto-migration, tab-switch autosave, & 12,000+ Physics fuzz-test coverage.'
                 ]
             }

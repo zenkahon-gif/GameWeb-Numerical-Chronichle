@@ -292,7 +292,11 @@ window.Numeria = window.Numeria || {};
             'dr.reviewFinishTitle': 'Sesi Ulas Kesalahan Selesai!',
             'dr.reviewFinishDesc': 'Kamu berhasil menjawab benar {score} dari {total} soal. Sisa antrean ulas: {remaining} soal.',
             'pn.modalTitle': 'Catatan Pembaruan (Patch Notes)',
-            'pn.sub': 'Riwayat perkembangan Numeria Chronicles dari rilis awal hingga versi terbaru.'
+            'pn.sub': 'Riwayat perkembangan Numeria Chronicles dari rilis awal hingga versi terbaru.',
+            'touch.action': 'Aksi',
+            'touch.talk': 'Bicara',
+            'touch.enter': 'Masuk',
+            'touch.open': 'Buka'
         },
 
         en: {
@@ -578,7 +582,11 @@ window.Numeria = window.Numeria || {};
             'dr.reviewFinishTitle': 'Review Session Complete!',
             'dr.reviewFinishDesc': 'You solved {score} out of {total} questions. Remaining in queue: {remaining}.',
             'pn.modalTitle': 'Patch Notes & Changelog',
-            'pn.sub': 'Version history of Numeria Chronicles from initial launch to the latest update.'
+            'pn.sub': 'Version history of Numeria Chronicles from initial launch to the latest update.',
+            'touch.action': 'Action',
+            'touch.talk': 'Talk',
+            'touch.enter': 'Enter',
+            'touch.open': 'Open'
         }
     };
 
