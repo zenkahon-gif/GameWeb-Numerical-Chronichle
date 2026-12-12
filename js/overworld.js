@@ -359,7 +359,7 @@
             y: 770,
             targetX: 1000,
             targetY: 770,
-            speed: 2.85,
+            speed: 3.65,
             bob: 0,
             facing: 'down',
             isMoving: false,
@@ -638,7 +638,7 @@
             const char = getActiveCharacter();
             const spdStat = Number(char?.stats?.kecepatan || 70);
             const speedMultiplier = Math.max(0.95, Math.min(1.08, 1 + ((spdStat - 70) / 100) * 0.2));
-            const windStride = char.id === 'daisuke' ? 1.30 : 1; // Passive Wind Stride: +30% lincah namun tetap presisi
+            const windStride = char.id === 'daisuke' ? 1.32 : 1; // Passive Wind Stride: +32% lincah namun tetap presisi
             const currentSpeed = this.player.speed * speedMultiplier * windStride * safeDt;
 
             let moveX = 0;

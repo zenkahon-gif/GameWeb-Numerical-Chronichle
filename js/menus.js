@@ -410,63 +410,68 @@
             }
 
             this.isSpinning = true;
-            playerState.tokens -= cost;
-            if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
-            playerState.stats.gachaSpins = (playerState.stats.gachaSpins || 0) + count;
-            AudioEngine.playSpin();
-            document.getElementById('spin-token-display').innerText = playerState.tokens;
-            updateHUD();
+            try {
+                playerState.tokens -= cost;
+                if (!playerState.stats) playerState.stats = { stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 };
+                playerState.stats.gachaSpins = (playerState.stats.gachaSpins || 0) + times;
+                AudioEngine.playSpin();
+                document.getElementById('spin-token-display').innerText = playerState.tokens;
+                updateHUD();
 
-            const orb = document.getElementById('spin-orb');
-            orb.style.transform = 'scale(1.3) rotate(360deg)';
-            setTimeout(() => { orb.style.transform = ''; }, 600);
+                const orb = document.getElementById('spin-orb');
+                orb.style.transform = 'scale(1.3) rotate(360deg)';
+                setTimeout(() => { orb.style.transform = ''; }, 600);
 
-            const rolls = [];
-            const allAbilities = window.GAME_DATA.equipableAbilities;
+                const rolls = [];
+                const allAbilities = window.GAME_DATA.equipableAbilities;
 
-            for (let i = 0; i < times; i++) {
-                const roll = Math.random();
-                let picked;
-                if (roll < 0.06) {
-                    picked = allAbilities.filter(a => a.rarity === 'Legendary')[0] || allAbilities[0];
-                } else if (roll < 0.26) {
-                    const epics = allAbilities.filter(a => a.rarity === 'Epic');
-                    picked = epics[Math.floor(Math.random() * epics.length)];
-                } else if (roll < 0.60) {
-                    const rares = allAbilities.filter(a => a.rarity === 'Rare');
-                    picked = rares[Math.floor(Math.random() * rares.length)];
-                } else {
-                    const commons = allAbilities.filter(a => a.rarity === 'Common');
-                    picked = commons[Math.floor(Math.random() * commons.length)];
+                for (let i = 0; i < times; i++) {
+                    const roll = Math.random();
+                    let picked;
+                    if (roll < 0.06) {
+                        picked = allAbilities.filter(a => a.rarity === 'Legendary')[0] || allAbilities[0];
+                    } else if (roll < 0.26) {
+                        const epics = allAbilities.filter(a => a.rarity === 'Epic');
+                        picked = epics[Math.floor(Math.random() * epics.length)] || allAbilities[0];
+                    } else if (roll < 0.60) {
+                        const rares = allAbilities.filter(a => a.rarity === 'Rare');
+                        picked = rares[Math.floor(Math.random() * rares.length)] || allAbilities[0];
+                    } else {
+                        const commons = allAbilities.filter(a => a.rarity === 'Common');
+                        picked = commons[Math.floor(Math.random() * commons.length)] || allAbilities[0];
+                    }
+
+                    if (!playerState.ownedAbilities.includes(picked.id)) {
+                        playerState.ownedAbilities.push(picked.id);
+                        rolls.push({ ability: picked, isNew: true, refundGold: 0 });
+                    } else {
+                        playerState.gold += 50;
+                        rolls.push({ ability: picked, isNew: false, refundGold: 50 });
+                    }
                 }
 
-                if (!playerState.ownedAbilities.includes(picked.id)) {
-                    playerState.ownedAbilities.push(picked.id);
-                    rolls.push({ ability: picked, isNew: true, refundGold: 0 });
-                } else {
-                    playerState.gold += 50;
-                    rolls.push({ ability: picked, isNew: false, refundGold: 50 });
-                }
-            }
+                saveGame();
+                updateHUD();
+                this.renderOwnedAbilities();
 
-            saveGame();
-            updateHUD();
-            this.renderOwnedAbilities();
+                const newCount = rolls.filter(r => r.isNew).length;
+                const totalRefund = rolls.reduce((sum, r) => sum + r.refundGold, 0);
 
-            const newCount = rolls.filter(r => r.isNew).length;
-            const totalRefund = rolls.reduce((sum, r) => sum + r.refundGold, 0);
+                const resultBox = document.getElementById('spin-result-box');
+                resultBox.innerHTML = `
+                    <div style="background:#101424; padding:10px 14px; border-radius:10px; border:1px solid #303c62; font-size:13px;">
+                        Terakhir: <b>${times}x Spin</b> &mdash; <span style="color:var(--accent-green);">${newCount} Baru</span>, <span style="color:var(--accent-gold);">+${totalRefund} Koin</span>
+                    </div>
+                `;
 
-            const resultBox = document.getElementById('spin-result-box');
-            resultBox.innerHTML = `
-                <div style="background:#101424; padding:10px 14px; border-radius:10px; border:1px solid #303c62; font-size:13px;">
-                    Terakhir: <b>${times}x Spin</b> &mdash; <span style="color:var(--accent-green);">${newCount} Baru</span>, <span style="color:var(--accent-gold);">+${totalRefund} Koin</span>
-                </div>
-            `;
-
-            setTimeout(() => {
+                setTimeout(() => {
+                    this.isSpinning = false;
+                    this.showGachaResultModal(rolls, times);
+                }, 280);
+            } catch (err) {
                 this.isSpinning = false;
-                this.showGachaResultModal(rolls, times);
-            }, 280);
+                throw err;
+            }
         },
 
         showGachaResultModal(rolls, times) {
