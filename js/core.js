@@ -924,12 +924,24 @@ window.Numeria = window.Numeria || {};
             qmQuestBadge.innerText = Numeria.t ? Numeria.t('qm.claimable', { n: claimable }) : `${claimable} Siap Klaim`;
         }
 
-        // Update Lobby Avatar
+        // Update Lobby Hero Showcase
         renderCharacterPortrait(document.getElementById('lobby-hero-avatar'), char, {
             borderColor: glow,
-            boxShadow: `0 0 14px ${glow}77`
+            boxShadow: `0 0 22px ${glow}88`
         });
         document.getElementById('lobby-hero-name').innerText = char.name;
+        const lobbyRoleEl = document.getElementById('lobby-hero-role');
+        if (lobbyRoleEl) {
+            const roleKey = `char.role.${char.id}`;
+            const roleLoc = Numeria.t ? Numeria.t(roleKey) : char.role;
+            lobbyRoleEl.innerText = (roleLoc && roleLoc !== roleKey) ? roleLoc : char.role;
+            lobbyRoleEl.style.color = glow;
+            lobbyRoleEl.style.borderColor = `${glow}66`;
+        }
+        const lobbyLvEl = document.getElementById('lobby-hero-level');
+        if (lobbyLvEl) lobbyLvEl.innerText = `⭐ Lv.${lv} • ${getLevelTitle(lv)}`;
+        const lobbyProgEl = document.getElementById('lobby-hero-progress');
+        if (lobbyProgEl) lobbyProgEl.innerText = `🪙 ${playerState.gold} • 🏆 Stage ${playerState.maxUnlockedStage}`;
     }
 
 

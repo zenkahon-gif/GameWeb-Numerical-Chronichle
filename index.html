@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 1.0)</title>
-    <link rel="stylesheet" href="style.css?v=1.22">
+    <link rel="stylesheet" href="style.css?v=1.23">
 </head>
 <body>
 
@@ -24,32 +24,49 @@
                 <p class="game-subtitle" data-i18n="lobby.subtitle">The Arithmancy & Mystery of Numbers RPG</p>
             </div>
 
-            <div class="lobby-menu">
-                <button id="btn-lobby-start" class="menu-btn primary">
-                    <span>⚔️</span> <span data-i18n="lobby.start">Mulai Petualangan</span>
-                </button>
-                <button id="btn-lobby-roster" class="menu-btn">
-                    <span>👗</span> <span data-i18n="lobby.roster">Pilihan &amp; Kostum Karakter</span>
-                </button>
-                <button id="btn-lobby-guidebook" class="menu-btn">
-                    <span>📘</span> <span data-i18n="lobby.guidebook">Panduan (Guidebook)</span>
-                </button>
-                <button id="btn-lobby-achievements" class="menu-btn">
-                    <span>🏆</span> <span data-i18n="lobby.achievements">Prestasi &amp; Statistik</span>
-                </button>
-                <button id="btn-lobby-settings" class="menu-btn">
-                    <span>⚙️</span> <span data-i18n="lobby.settings">Pengaturan (Settings)</span>
-                </button>
-                <button id="btn-lobby-credits" class="menu-btn">
-                    <span>📜</span> <span data-i18n="lobby.credits">Kredit &amp; Informasi</span>
-                </button>
-            </div>
+            <div class="lobby-stage">
+                <!-- Kiri: Hero Showcase Card -->
+                <div class="lobby-hero-card">
+                    <div class="lobby-hero-avatar" id="lobby-hero-avatar">🌸</div>
+                    <div class="lobby-hero-meta">
+                        <div class="lobby-hero-kicker" data-i18n="lobby.activeChar">Karakter Aktif:</div>
+                        <div class="lobby-hero-name" id="lobby-hero-name">Alya Von Leibniz</div>
+                        <div class="lobby-hero-role" id="lobby-hero-role">Intelektual Tinggi / Analyst</div>
+                    </div>
+                    <div class="lobby-hero-stats">
+                        <div class="lobby-hero-pill level" id="lobby-hero-level">⭐ Lv.1 • Murid Baru</div>
+                        <div class="lobby-hero-pill progress" id="lobby-hero-progress">🪙 250 • 🏆 Stage 1</div>
+                    </div>
+                </div>
 
-            <div class="lobby-current-hero">
-                <div class="lobby-hero-avatar" id="lobby-hero-avatar">🌸</div>
-                <div style="text-align: left;">
-                    <div style="font-size: 11px; color: var(--text-muted);" data-i18n="lobby.activeChar">Karakter Aktif:</div>
-                    <div style="font-weight: 700; color: #fff;" id="lobby-hero-name">Alya Von Leibniz</div>
+                <!-- Kanan: Tombol Aksi Utama + Grid 2x2 -->
+                <div class="lobby-menu-panel">
+                    <button id="btn-lobby-start" class="menu-btn primary lobby-start-btn">
+                        <span>⚔️</span> <span data-i18n="lobby.start">Mulai Petualangan</span>
+                    </button>
+
+                    <div class="lobby-menu-grid">
+                        <button id="btn-lobby-roster" class="menu-btn lobby-tile-btn">
+                            <span class="tile-icon">👗</span>
+                            <span class="tile-label" data-i18n="lobby.roster">Pilihan &amp; Kostum Karakter</span>
+                        </button>
+                        <button id="btn-lobby-guidebook" class="menu-btn lobby-tile-btn">
+                            <span class="tile-icon">📘</span>
+                            <span class="tile-label" data-i18n="lobby.guidebook">Panduan (Guidebook)</span>
+                        </button>
+                        <button id="btn-lobby-achievements" class="menu-btn lobby-tile-btn">
+                            <span class="tile-icon">🏆</span>
+                            <span class="tile-label" data-i18n="lobby.achievements">Prestasi &amp; Statistik</span>
+                        </button>
+                        <button id="btn-lobby-settings" class="menu-btn lobby-tile-btn">
+                            <span class="tile-icon">⚙️</span>
+                            <span class="tile-label" data-i18n="lobby.settings">Pengaturan (Settings)</span>
+                        </button>
+                    </div>
+
+                    <button id="btn-lobby-credits" class="menu-btn lobby-credits-btn">
+                        <span>📜</span> <span data-i18n="lobby.credits">Kredit &amp; Informasi</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -1107,7 +1124,7 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=1.21"></script>
+    <script src="js/core.js?v=1.23"></script>
     <script src="js/i18n.js?v=1.11"></script>
     <script src="js/ow_sprites.js?v=1.20"></script>
     <script src="js/ow_map.js?v=1.20"></script>
