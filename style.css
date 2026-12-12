@@ -67,8 +67,8 @@ body {
    ---------------------------------------------------- */
 .lobby-top-bar {
     position: absolute;
-    top: 16px;
-    right: 20px;
+    bottom: 18px;
+    right: 22px;
     display: flex;
     align-items: center;
     gap: 10px;
