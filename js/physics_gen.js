@@ -6,15 +6,34 @@ window.Numeria = window.Numeria || {};
 
 (function() {
     'use strict';
+    const Numeria = window.Numeria;
 
-    const pick = arr => arr[Math.floor(Math.random() * arr.length)];
+    // Deterministic seeded PRNG (Mulberry32) untuk Tantangan Harian offline & pengujian
+    function createSeededRng(seedInput) {
+        let h = 2166136261 >>> 0;
+        const str = String(seedInput ?? '0');
+        for (let i = 0; i < str.length; i++) {
+            h ^= str.charCodeAt(i);
+            h = Math.imul(h, 16777619);
+        }
+        let a = h >>> 0;
+        return function() {
+            a = (a + 0x6D2B79F5) >>> 0;
+            let t = Math.imul(a ^ (a >>> 15), 1 | a);
+            t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+            return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+        };
+    }
+
+    let activeRng = Math.random;
+    const rand = () => activeRng();
+    const pick = arr => arr[Math.floor(rand() * arr.length)];
     const r2 = n => Math.round(n * 100) / 100;
     const r1 = n => Math.round(n * 10) / 10;
     // Format angka bersih untuk ditampilkan (hilangkan ekor floating-point)
     const f = n => String(Number(Number(n).toFixed(4)));
     // Suku polinom "a t² + b t" untuk teks soal
     const poly = (a, b, v) => `${a === 1 ? '' : a}${v}² ${b < 0 ? '-' : '+'} ${Math.abs(b)}${v}`;
-    const sgn = n => (n < 0 ? `(${n})` : `${n}`);
     const vec = (x, y) => `${x}î ${y < 0 ? '-' : '+'} ${Math.abs(y)}ĵ`;
 
     const F1 = {
@@ -23,6 +42,7 @@ window.Numeria = window.Numeria || {};
             const exact = kmh / 3.6;
             const ans = Number(exact.toPrecision(4));
             return {
+                topicKey: 'units',
                 topic: 'Konversi Satuan Kecepatan & 4 Angka Penting',
                 question: `Konversikan kelajuan ${kmh} km/jam ke dalam satuan SI (m/s) dan tuliskan hasilnya tepat dalam 4 Angka Penting!`,
                 unit: 'm/s',
@@ -42,6 +62,7 @@ window.Numeria = window.Numeria || {};
             const tc = pick([15, 20, 25, 30, 35, 40, 45, 50, 60, 75, 80]);
             const ans = Number((tc + 273.15).toFixed(2));
             return {
+                topicKey: 'units',
                 topic: 'Konversi Suhu Non-10 (°C ke Kelvin)',
                 question: `Suhu ruang praktikum terukur ${tc}°C. Nyatakan suhu tersebut dalam skala SI Kelvin (K) dengan memakai konstanta 273.15!`,
                 unit: 'K',
@@ -62,6 +83,7 @@ window.Numeria = window.Numeria || {};
             const full = p * l;
             const ans = Number(full.toPrecision(3));
             return {
+                topicKey: 'units',
                 topic: 'Aturan Pembulatan Angka Penting (Perkalian)',
                 question: `Sebuah pelat logam persegi panjang memiliki panjang ${p} cm dan lebar ${l} cm. Hitung luas pelat tersebut (cm²) sesuai aturan Angka Penting!`,
                 unit: 'cm²',
@@ -83,6 +105,7 @@ window.Numeria = window.Numeria || {};
             const raw = Math.hypot(ax, ay);
             const ans = r2(raw);
             return {
+                topicKey: 'vectors',
                 topic: 'Magnitudo (Besar) Vektor',
                 question: `Diketahui vektor A⃗ = ${vec(ax, ay)} (satuan meter). Hitung besar (magnitudo) vektor |A⃗| dan bulatkan hingga 2 angka di belakang koma!`,
                 unit: 'm',
@@ -103,6 +126,7 @@ window.Numeria = window.Numeria || {};
             const ax = pick(pool), ay = pick(pool), bx = pick(pool), by = pick(pool);
             const ans = ax * bx + ay * by;
             return {
+                topicKey: 'vectors',
                 topic: 'Operasi Vektor Dot-Product',
                 question: `Diketahui vektor A⃗ = ${vec(ax, ay)} dan vektor B⃗ = ${vec(bx, by)}. Hitung hasil perkalian titik (dot-product) A⃗ · B⃗!`,
                 unit: '',
@@ -125,6 +149,7 @@ window.Numeria = window.Numeria || {};
             const a = pick([1, 2, 3, 4]), b = pick([-6, -4, -2, 2, 4, 6]), t0 = pick([2, 3, 4]);
             const ans = 2 * a * t0 + b;
             return {
+                topicKey: 'kinematics',
                 topic: 'Turunan Fungsi Posisi (Kecepatan Sesaat)',
                 question: `Posisi sebuah partikel bergerak sepanjang sumbu-x dinyatakan oleh x(t) = ${poly(a, b, 't')} (dalam meter, t dalam sekon). Berapakah kecepatan sesaat v(${t0}) pada saat t = ${t0} s?`,
                 unit: 'm/s',
@@ -148,6 +173,7 @@ window.Numeria = window.Numeria || {};
             const dist = Number.isInteger(dx) ? dx : dxExact;
             const startTxt = v0 === 0 ? 'dari keadaan diam' : `dengan kelajuan awal ${v0} m/s`;
             return {
+                topicKey: 'kinematics',
                 topic: 'Kinematika Percepatan Konstan (Tanpa Waktu t)',
                 question: `Sebuah mobil bergerak ${startTxt} hingga mencapai kelajuan ${v} m/s setelah menempuh jarak ${dist} m dengan percepatan konstan. Hitung percepatan mobil tersebut!`,
                 unit: 'm/s²',
@@ -167,6 +193,7 @@ window.Numeria = window.Numeria || {};
             const a = pick([2, 3, 4, 5]), b = pick([-5, -4, -3, -2, 2, 3, 4]), t0 = pick([2, 3, 4]);
             const ans = 2 * a * t0 + b;
             return {
+                topicKey: 'kinematics',
                 topic: 'Turunan Fungsi Kecepatan (Percepatan Sesaat)',
                 question: `Kecepatan sesaat suatu partikel memenuhi v(t) = ${poly(a, b, 't')} (dalam m/s, t dalam sekon). Berapakah percepatan sesaat a(${t0}) pada t = ${t0} s?`,
                 unit: 'm/s²',
@@ -189,6 +216,7 @@ window.Numeria = window.Numeria || {};
             const a = pick([2, 3, 4, 5]), mA = pick([2, 3, 4, 5, 6]), mB = pick([3, 4, 5, 6, 7, 8]);
             const F = a * (mA + mB);
             return {
+                topicKey: 'dynamics',
                 topic: 'Kasus Balok Mendorong Balok',
                 question: `Balok A (${mA} kg) dan Balok B (${mB} kg) diletakkan bersentuhan di atas lantai datar licin. Balok A didorong secara horizontal dengan gaya F = ${F} N sehingga keduanya bergerak bersama. Hitung percepatan sistem balok!`,
                 unit: 'm/s²',
@@ -209,6 +237,7 @@ window.Numeria = window.Numeria || {};
             const num = m * 9.8, den = M + m;
             const ans = r2(num / den);
             return {
+                topicKey: 'dynamics',
                 topic: 'Kasus Katrol Meja Licin',
                 question: `Balok bermassa M = ${M} kg berada di atas meja horizontal licin dan dihubungkan melalui katrol licin tak bermassa ke beban gantung m = ${m} kg. Dengan g = 9.8 m/s², hitung percepatan sistem (bulatkan 2 desimal)!`,
                 unit: 'm/s²',
@@ -230,6 +259,7 @@ window.Numeria = window.Numeria || {};
             const ans = r1(m * total);
             const up = dir === 1;
             return {
+                topicKey: 'dynamics',
                 topic: up ? 'Kasus Elevator / Lift Dipercepat Naik' : 'Kasus Elevator / Lift Dipercepat Turun',
                 question: `Seseorang bermassa m = ${m} kg berdiri di atas timbangan di dalam elevator yang bergerak ${up ? 'naik' : 'turun'} dengan percepatan konstan a = ${ay} m/s². Dengan g = 9.8 m/s², berapakah gaya normal F_N (bacaan timbangan)?`,
                 unit: 'N',
@@ -249,6 +279,7 @@ window.Numeria = window.Numeria || {};
             const m = pick([4, 5, 6, 8, 10, 12]);
             const ans = r1(m * 9.8 * 0.5);
             return {
+                topicKey: 'dynamics',
                 topic: 'Kasus Bidang Miring Licin',
                 question: `Sebuah balok bermassa ${m} kg diletakkan di atas bidang miring licin dengan sudut kemiringan 30° (sin 30° = 0.5, g = 9.8 m/s²). Hitung komponen gaya berat sejajar bidang miring F_gx!`,
                 unit: 'N',
@@ -270,20 +301,50 @@ window.Numeria = window.Numeria || {};
         return list.map((q, i) => Object.assign({ id: `${String(stageId).toLowerCase()}_dyn_q${i + 1}` }, q));
     }
 
+    function withRng(rng, fn) {
+        const prev = activeRng;
+        activeRng = typeof rng === 'function' ? rng : Math.random;
+        try {
+            return fn();
+        } finally {
+            activeRng = prev;
+        }
+    }
+
     Numeria.PhysicsGenerator = {
-        generateStageQuestions(stageId) {
-            const id = String(stageId).toUpperCase();
-            if (id === 'F1') {
-                return withIds(id, [F1.speed(), F1.temp(), F1.area(), F1.magnitude(), F1.dot()]);
-            }
-            if (id === 'F2') {
-                return withIds(id, [F2.velocityFromPosition(), F2.kinematicsNoTime(), F2.accelFromVelocity()]);
-            }
-            if (id === 'F3') {
-                const third = Math.random() < 0.5 ? F3.elevator() : F3.incline();
-                return withIds(id, [F3.blocks(), F3.pulley(), third]);
-            }
-            return null;
+        createSeededRng,
+        generateStageQuestions(stageId, rng) {
+            return withRng(rng, () => {
+                const id = String(stageId).toUpperCase();
+                if (id === 'F1') {
+                    return withIds(id, [F1.speed(), F1.temp(), F1.area(), F1.magnitude(), F1.dot()]);
+                }
+                if (id === 'F2') {
+                    return withIds(id, [F2.velocityFromPosition(), F2.kinematicsNoTime(), F2.accelFromVelocity()]);
+                }
+                if (id === 'F3') {
+                    const third = rand() < 0.5 ? F3.elevator() : F3.incline();
+                    return withIds(id, [F3.blocks(), F3.pulley(), third]);
+                }
+                return null;
+            });
+        },
+        generateDailyPhysics(seed, count = 3) {
+            const rng = typeof seed === 'function' ? seed : createSeededRng(seed);
+            return withRng(rng, () => {
+                const pools = [
+                    [F1.speed, F1.temp, F1.area, F1.magnitude, F1.dot],
+                    [F2.velocityFromPosition, F2.kinematicsNoTime, F2.accelFromVelocity],
+                    [F3.blocks, F3.pulley, F3.elevator, F3.incline]
+                ];
+                const out = [];
+                for (let i = 0; i < count; i++) {
+                    const group = pools[i % pools.length];
+                    const fn = pick(group);
+                    out.push(fn());
+                }
+                return withIds('daily_phys', out);
+            });
         }
     };
 })();

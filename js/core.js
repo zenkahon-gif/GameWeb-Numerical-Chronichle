@@ -199,8 +199,13 @@ window.Numeria = window.Numeria || {};
             .replace(/'/g, '&#39;');
     }
 
+    const SAVE_SCHEMA_VERSION = 2;
+    const MAX_MISTAKE_QUEUE = 30;
+    let _saveInitialized = false;
+
     function createDefaultState() {
         return {
+            schemaVersion: SAVE_SCHEMA_VERSION,
             characterId: 'alya',
             characterColor: '#4fc3f7',
             language: 'id',
@@ -235,6 +240,16 @@ window.Numeria = window.Numeria || {};
                 bgmEnabled: true,
                 bgmVolume: 0.35
             },
+            dailyChallenge: {
+                lastCompletedDate: null,
+                streak: 0,
+                bestStreak: 0,
+                totalCompleted: 0,
+                lastScore: 0
+            },
+            mistakeQueue: [],
+            topicStats: {},
+            lastSeenVersion: null,
             // 3 slot ekstra yang bisa dipasang (2 slot awal adalah innate karakter)
             equippedSlots: ['extra_hint_1', null, null],
             ownedAbilities: ['extra_hint_1'],
@@ -595,12 +610,13 @@ window.Numeria = window.Numeria || {};
             if (typeof parsed.gold !== 'number' && typeof parsed.characterId !== 'string') {
                 return { ok: false, error: tr('toast.importWrongApp') };
             }
-            localStorage.setItem('numeria_save_p09', JSON.stringify(parsed));
+            const migrated = migrateSave(parsed);
+            localStorage.setItem('numeria_save_p09', JSON.stringify(migrated.state));
             loadSave();
             syncAudioFromState();
             if (Numeria.applyI18n) Numeria.applyI18n();
             updateHUD();
-            return { ok: true };
+            return { ok: true, fromVersion: migrated.fromVersion, toVersion: migrated.toVersion };
         } catch (e) {
             return { ok: false, error: tr('toast.importFail') };
         }
@@ -637,50 +653,112 @@ window.Numeria = window.Numeria || {};
         });
     }
 
+    function migrateSave(raw) {
+        const base = createDefaultState();
+        if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
+            return { state: base, fromVersion: 0, toVersion: SAVE_SCHEMA_VERSION, didMigrate: true };
+        }
+
+        const rawVer = Number(raw.schemaVersion);
+        const fromVersion = (Number.isInteger(rawVer) && rawVer >= 1) ? rawVer : 1;
+        const st = Object.assign({}, base, raw);
+
+        // Normalisasi mendalam agar kompatibel 100% dengan save lama (v1 / Patch 1.0 & 1.1) maupun parsial
+        st.gold = Number.isFinite(Number(st.gold)) ? Math.max(0, Math.floor(Number(st.gold))) : base.gold;
+        st.tokens = Number.isFinite(Number(st.tokens)) ? Math.max(0, Math.floor(Number(st.tokens))) : base.tokens;
+        st.maxUnlockedStage = Number.isFinite(Number(st.maxUnlockedStage)) ? Math.max(1, Math.floor(Number(st.maxUnlockedStage))) : 1;
+        st.inventory = {
+            books: Array.isArray(raw?.inventory?.books) ? [...raw.inventory.books] : [...base.inventory.books],
+            tools: Array.isArray(raw?.inventory?.tools) ? [...raw.inventory.tools] : [...base.inventory.tools]
+        };
+        if (!Array.isArray(st.equippedSlots)) st.equippedSlots = [...base.equippedSlots];
+        if (!Array.isArray(st.ownedAbilities)) st.ownedAbilities = [...base.ownedAbilities];
+        if (!Array.isArray(st.completedPhysicsStages)) st.completedPhysicsStages = [];
+        st.physicsNoTimer = Boolean(st.physicsNoTimer);
+        st.consumables = Object.assign({ focusPotion: 0 }, raw && typeof raw.consumables === 'object' ? raw.consumables : {});
+        st.physicsDynamicMode = (raw.physicsDynamicMode === undefined) ? true : Boolean(raw.physicsDynamicMode);
+        st.endlessBestScore = Number.isFinite(Number(st.endlessBestScore)) ? Math.max(0, Math.floor(Number(st.endlessBestScore))) : 0;
+        st.endlessBestWave = Number.isFinite(Number(st.endlessBestWave)) ? Math.max(0, Math.floor(Number(st.endlessBestWave))) : 0;
+        st.level = Math.max(1, Math.floor(Number(st.level) || 1));
+        st.exp = Math.max(0, Math.floor(Number(st.exp) || 0));
+        if (!Array.isArray(st.ownedAccessories) || !st.ownedAccessories.includes('none')) {
+            st.ownedAccessories = ['none', ...(Array.isArray(st.ownedAccessories) ? st.ownedAccessories.filter(x => x !== 'none') : [])];
+        }
+        if (!st.equippedAccessory || !st.ownedAccessories.includes(st.equippedAccessory)) {
+            st.equippedAccessory = 'none';
+        }
+        if (!Array.isArray(st.talkedNpcs)) st.talkedNpcs = [];
+        if (!Array.isArray(st.readBooks)) st.readBooks = [];
+        st.fishCaught = Number.isFinite(Number(st.fishCaught)) ? Math.max(0, Math.floor(Number(st.fishCaught))) : 0;
+        if (!st.quests || typeof st.quests !== 'object' || Array.isArray(st.quests)) st.quests = {};
+        st.epiloguesSeen = Object.assign({ boss: false, physics: false }, raw && typeof raw.epiloguesSeen === 'object' ? raw.epiloguesSeen : {});
+
+        // Sinkronkan progres quest dari save lama secara otomatis
+        const ensureQuest = (id) => {
+            if (!st.quests[id] || typeof st.quests[id] !== 'object') st.quests[id] = { progress: 0, claimed: false };
+            return st.quests[id];
+        };
+        if (st.maxUnlockedStage >= 2) ensureQuest('q_clear_stage1').progress = Math.max(ensureQuest('q_clear_stage1').progress, 1);
+        if (st.completedPhysicsStages.length >= 1) ensureQuest('q_clear_physics').progress = Math.max(ensureQuest('q_clear_physics').progress, 1);
+        if (st.endlessBestWave >= 1) ensureQuest('q_endless_wave3').progress = Math.max(ensureQuest('q_endless_wave3').progress, Math.min(3, st.endlessBestWave));
+        if (st.talkedNpcs.length >= 1) ensureQuest('q_talk_npcs').progress = Math.max(ensureQuest('q_talk_npcs').progress, Math.min(2, st.talkedNpcs.length));
+        if (st.readBooks.length >= 1) ensureQuest('q_read_book').progress = Math.max(ensureQuest('q_read_book').progress, 1);
+        if (st.fishCaught >= 1) ensureQuest('q_fish_catch').progress = Math.max(ensureQuest('q_fish_catch').progress, Math.min(3, st.fishCaught));
+
+        st.stats = Object.assign({ stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 }, raw && typeof raw.stats === 'object' ? raw.stats : {});
+        if (!Array.isArray(st.unlockedAchievements)) st.unlockedAchievements = [];
+        st.audioSettings = Object.assign({ sfxEnabled: true, sfxVolume: 0.75, bgmEnabled: true, bgmVolume: 0.35 }, raw && typeof raw.audioSettings === 'object' ? raw.audioSettings : {});
+        st.language = (raw.language === 'en') ? 'en' : 'id';
+
+        // Migrasi v1 -> v2 (Patch 1.2): siapkan slot Daily Challenge, Review Mistakes (FIFO cap 30), Topic Mastery, Patch Notes
+        const dcRaw = (raw.dailyChallenge && typeof raw.dailyChallenge === 'object') ? raw.dailyChallenge : {};
+        st.dailyChallenge = {
+            lastCompletedDate: typeof dcRaw.lastCompletedDate === 'string' ? dcRaw.lastCompletedDate : null,
+            streak: Number.isFinite(Number(dcRaw.streak)) ? Math.max(0, Math.floor(Number(dcRaw.streak))) : 0,
+            bestStreak: Number.isFinite(Number(dcRaw.bestStreak)) ? Math.max(0, Math.floor(Number(dcRaw.bestStreak))) : 0,
+            totalCompleted: Number.isFinite(Number(dcRaw.totalCompleted)) ? Math.max(0, Math.floor(Number(dcRaw.totalCompleted))) : 0,
+            lastScore: Number.isFinite(Number(dcRaw.lastScore)) ? Math.max(0, Math.floor(Number(dcRaw.lastScore))) : 0
+        };
+        st.mistakeQueue = Array.isArray(raw.mistakeQueue) ? raw.mistakeQueue.slice(-MAX_MISTAKE_QUEUE) : [];
+        st.topicStats = (raw.topicStats && typeof raw.topicStats === 'object' && !Array.isArray(raw.topicStats))
+            ? Object.assign({}, raw.topicStats)
+            : {};
+        st.lastSeenVersion = typeof raw.lastSeenVersion === 'string' ? raw.lastSeenVersion : null;
+
+        st.schemaVersion = SAVE_SCHEMA_VERSION;
+        return {
+            state: st,
+            fromVersion,
+            toVersion: SAVE_SCHEMA_VERSION,
+            didMigrate: fromVersion < SAVE_SCHEMA_VERSION
+        };
+    }
+
+    function getSaveSizeBytes() {
+        try {
+            const raw = localStorage.getItem('numeria_save_p09') || JSON.stringify(playerState);
+            return new Blob([raw]).size;
+        } catch (e) {
+            return JSON.stringify(playerState).length;
+        }
+    }
+
     function loadSave() {
         const base = createDefaultState();
         try {
             const raw = localStorage.getItem('numeria_save_p09');
             if (raw) {
                 const parsed = JSON.parse(raw);
-                replaceState(Object.assign({}, base, parsed));
-                playerState.inventory = {
-                    books: Array.isArray(parsed?.inventory?.books) ? [...parsed.inventory.books] : [...base.inventory.books],
-                    tools: Array.isArray(parsed?.inventory?.tools) ? [...parsed.inventory.tools] : [...base.inventory.tools]
-                };
-                if (!Array.isArray(playerState.equippedSlots)) playerState.equippedSlots = [...base.equippedSlots];
-                if (!Array.isArray(playerState.ownedAbilities)) playerState.ownedAbilities = [...base.ownedAbilities];
-                if (!Array.isArray(playerState.completedPhysicsStages)) playerState.completedPhysicsStages = [];
-                playerState.physicsNoTimer = Boolean(playerState.physicsNoTimer);
-                playerState.consumables = Object.assign({ focusPotion: 0 }, parsed && parsed.consumables);
-                playerState.physicsDynamicMode = (parsed && parsed.physicsDynamicMode === undefined) ? true : Boolean(playerState.physicsDynamicMode);
-                playerState.endlessBestScore = Number.isFinite(Number(playerState.endlessBestScore)) ? Math.max(0, Math.floor(Number(playerState.endlessBestScore))) : 0;
-                playerState.endlessBestWave = Number.isFinite(Number(playerState.endlessBestWave)) ? Math.max(0, Math.floor(Number(playerState.endlessBestWave))) : 0;
-                playerState.level = Math.max(1, Math.floor(Number(playerState.level) || 1));
-                playerState.exp = Math.max(0, Math.floor(Number(playerState.exp) || 0));
-                if (!Array.isArray(playerState.ownedAccessories) || !playerState.ownedAccessories.includes('none')) {
-                    playerState.ownedAccessories = ['none', ...(Array.isArray(playerState.ownedAccessories) ? playerState.ownedAccessories : [])];
-                }
-                if (!playerState.equippedAccessory || !playerState.ownedAccessories.includes(playerState.equippedAccessory)) {
-                    playerState.equippedAccessory = 'none';
-                }
-                if (!Array.isArray(playerState.talkedNpcs)) playerState.talkedNpcs = [];
-                if (!Array.isArray(playerState.readBooks)) playerState.readBooks = [];
-                playerState.fishCaught = Number.isFinite(Number(playerState.fishCaught)) ? Math.max(0, Math.floor(Number(playerState.fishCaught))) : 0;
-                if (!playerState.quests || typeof playerState.quests !== 'object') playerState.quests = {};
-                playerState.epiloguesSeen = Object.assign({ boss: false, physics: false }, parsed && parsed.epiloguesSeen);
-                // Sinkronkan progres quest dari save lama secara otomatis
-                if (playerState.maxUnlockedStage >= 2) getQuestState('q_clear_stage1').progress = Math.max(getQuestState('q_clear_stage1').progress, 1);
-                if (playerState.completedPhysicsStages.length >= 1) getQuestState('q_clear_physics').progress = Math.max(getQuestState('q_clear_physics').progress, 1);
-                if (playerState.endlessBestWave >= 1) getQuestState('q_endless_wave3').progress = Math.max(getQuestState('q_endless_wave3').progress, Math.min(3, playerState.endlessBestWave));
-                if (playerState.talkedNpcs.length >= 1) getQuestState('q_talk_npcs').progress = Math.max(getQuestState('q_talk_npcs').progress, Math.min(2, playerState.talkedNpcs.length));
-                if (playerState.readBooks.length >= 1) getQuestState('q_read_book').progress = Math.max(getQuestState('q_read_book').progress, 1);
-                if (playerState.fishCaught >= 1) getQuestState('q_fish_catch').progress = Math.max(getQuestState('q_fish_catch').progress, Math.min(3, playerState.fishCaught));
-                playerState.stats = Object.assign({ stagesCleared: 0, bossDefeats: 0, gachaSpins: 0, questsClaimed: 0 }, parsed && parsed.stats);
-                if (!Array.isArray(playerState.unlockedAchievements)) playerState.unlockedAchievements = [];
-                playerState.audioSettings = Object.assign({ sfxEnabled: true, sfxVolume: 0.75, bgmEnabled: true, bgmVolume: 0.35 }, parsed && parsed.audioSettings);
-                playerState.language = (parsed && parsed.language === 'en') ? 'en' : 'id';
+                const migrated = migrateSave(parsed);
+                replaceState(migrated.state);
                 checkAchievements(true);
+                if (migrated.didMigrate) {
+                    try {
+                        localStorage.setItem('numeria_save_p09', JSON.stringify(playerState));
+                    } catch (err) {
+                        console.warn('Gagal menyimpan hasil migrasi save:', err);
+                    }
+                }
             } else {
                 replaceState(base);
             }
@@ -689,15 +767,36 @@ window.Numeria = window.Numeria || {};
             replaceState(base);
         }
         ensureFreePhysicsBooksInBag();
+        _saveInitialized = true;
     }
 
-    function saveGame() {
-        checkAchievements(false);
+    function saveGame(silent = false) {
+        checkAchievements(Boolean(silent));
+        playerState.schemaVersion = SAVE_SCHEMA_VERSION;
+        if (Array.isArray(playerState.mistakeQueue) && playerState.mistakeQueue.length > MAX_MISTAKE_QUEUE) {
+            playerState.mistakeQueue = playerState.mistakeQueue.slice(-MAX_MISTAKE_QUEUE);
+        }
         try {
             localStorage.setItem('numeria_save_p09', JSON.stringify(playerState));
         } catch (e) {
             console.warn('Gagal menyimpan game:', e);
         }
+    }
+
+    // Autosave otomatis saat pengguna pindah tab / menutup halaman (penting untuk browser & HP)
+    if (typeof document !== 'undefined') {
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'hidden' && _saveInitialized) {
+                saveGame(true);
+            }
+        });
+    }
+    if (typeof window !== 'undefined') {
+        window.addEventListener('pagehide', () => {
+            if (_saveInitialized) {
+                saveGame(true);
+            }
+        });
     }
 
     // -------------------------------------------------------------
@@ -826,6 +925,7 @@ window.Numeria = window.Numeria || {};
 
 
     Object.assign(Numeria, {
+        SAVE_SCHEMA_VERSION, MAX_MISTAKE_QUEUE, migrateSave, getSaveSizeBytes,
         AudioEngine, playerState, createDefaultState, replaceState, resetState, loadSave, saveGame,
         getPhysicsBooks, getPhysicsStages, getAllBooks, escapeHtml, ensureFreePhysicsBooksInBag,
         showScreen, openModal, closeModal, getActiveCharacter, renderCharacterPortrait, updateHUD,
