@@ -199,6 +199,15 @@ window.Numeria = window.Numeria || {};
             .replace(/'/g, '&#39;');
     }
 
+    // Ubah simbol vektor Unicode combining U+20D7 (sering tampil kotak □ di Windows) menjadi panah vektor CSS rapi
+    function formatMathRawHtml(html) {
+        return String(html ?? '').replace(/([A-Za-z\u0370-\u03FF])\u20d7/g, '<span class="vec-sym">$1</span>');
+    }
+
+    function formatMathHtml(str) {
+        return formatMathRawHtml(escapeHtml(str));
+    }
+
     const SAVE_SCHEMA_VERSION = 2;
     const MAX_MISTAKE_QUEUE = 30;
     let _saveInitialized = false;
@@ -927,7 +936,7 @@ window.Numeria = window.Numeria || {};
     Object.assign(Numeria, {
         SAVE_SCHEMA_VERSION, MAX_MISTAKE_QUEUE, migrateSave, getSaveSizeBytes,
         AudioEngine, playerState, createDefaultState, replaceState, resetState, loadSave, saveGame,
-        getPhysicsBooks, getPhysicsStages, getAllBooks, escapeHtml, ensureFreePhysicsBooksInBag,
+        getPhysicsBooks, getPhysicsStages, getAllBooks, escapeHtml, formatMathRawHtml, formatMathHtml, ensureFreePhysicsBooksInBag,
         showScreen, openModal, closeModal, getActiveCharacter, renderCharacterPortrait, updateHUD,
         isPrime, SPRITE_SIGNATURE_CAPTIONS,
         QUEST_DEFINITIONS, ACCESSORY_CATALOG, getExpNeeded, getLevelTitle, showToast,

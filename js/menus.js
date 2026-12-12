@@ -133,7 +133,7 @@
 
             document.getElementById('reader-category').innerText = `Kategori: ${book.category}`;
             document.getElementById('reader-title').innerText = book.title;
-            contentEl.innerHTML = book.content;
+            contentEl.innerHTML = Numeria.formatMathRawHtml ? Numeria.formatMathRawHtml(book.content) : book.content;
             this.enhanceReaderFormatting(contentEl);
 
             closeBtn.innerText = this.returnToBag ? '⬅️ Kembali ke Tas' : '⬅️ Kembali ke Daftar Buku';

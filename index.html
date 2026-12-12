@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 1.0)</title>
-    <link rel="stylesheet" href="style.css?v=1.10">
+    <link rel="stylesheet" href="style.css?v=1.21">
 </head>
 <body>
 
@@ -13,9 +13,11 @@
         <!-- 1. SCREEN: LOBBY / MAIN MENU                   -->
         <!-- ============================================== -->
         <div id="screen-lobby" class="screen active">
-            <!-- PATCH BADGE (Hanya tampil di Lobby agar tidak menutupi HUD in-game) -->
-            <div class="patch-badge">PATCH 1.1 BILINGUAL</div>
-            <button type="button" id="btn-lang-toggle-lobby" class="lobby-lang-btn" title="Ganti Bahasa / Switch Language">🌐 ID ⇄ EN</button>
+            <!-- LOBBY TOP-RIGHT BAR: Tombol Bahasa & Patch Badge sejajar rapi tanpa tumpang tindih -->
+            <div class="lobby-top-bar">
+                <button type="button" id="btn-lang-toggle-lobby" class="lobby-lang-btn" title="Ganti Bahasa / Switch Language">🌐 ID ⇄ EN</button>
+                <div class="patch-badge">PATCH 1.1 BILINGUAL</div>
+            </div>
 
             <div class="lobby-header">
                 <h1 class="game-title">Numeria Chronicles</h1>
@@ -1105,15 +1107,15 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=1.20"></script>
+    <script src="js/core.js?v=1.21"></script>
     <script src="js/i18n.js?v=1.11"></script>
     <script src="js/ow_sprites.js?v=1.20"></script>
     <script src="js/ow_map.js?v=1.20"></script>
     <script src="js/ow_dialogue.js?v=1.20"></script>
     <script src="js/overworld.js?v=1.20"></script>
-    <script src="js/menus.js?v=1.10"></script>
+    <script src="js/menus.js?v=1.21"></script>
     <script src="js/physics_gen.js?v=1.20"></script>
-    <script src="js/stage.js?v=1.10"></script>
+    <script src="js/stage.js?v=1.21"></script>
     <script src="js/prologue.js?v=1.11"></script>
     <script src="js/game.js?v=1.11"></script>
 </body>

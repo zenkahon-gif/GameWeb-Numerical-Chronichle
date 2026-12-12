@@ -475,7 +475,8 @@
             topicBadge.style.display = 'inline-block';
             topicBadge.innerText = `Topik: ${q.topic}`;
 
-            document.getElementById('stage-question-text').innerText = q.question;
+            const qEl = document.getElementById('stage-question-text');
+            qEl.innerHTML = Numeria.formatMathHtml ? Numeria.formatMathHtml(q.question) : escapeHtml(q.question);
 
             const unitBadge = document.getElementById('stage-unit-badge');
             if (q.unit) {
@@ -771,28 +772,29 @@
                 : 'Belum Tepat — Pelajari Analisis Penyelesaian';
             document.getElementById('analysis-topic-label').innerText = `Topik: ${q.topic}`;
 
+            const fmtMath = Numeria.formatMathHtml || escapeHtml;
             document.getElementById('analysis-user-answer').innerText = `${userDisplayVal}${unitSuffix}`;
-            document.getElementById('analysis-key-answer').innerText = analysis.jawabanAkhir || `${q.answer}${unitSuffix}`;
+            document.getElementById('analysis-key-answer').innerHTML = fmtMath(analysis.jawabanAkhir || `${q.answer}${unitSuffix}`);
 
             document.getElementById('analysis-question-recap').innerHTML =
-                `<b>Soal ${this.physicsQuestionIndex + 1}:</b> ${escapeHtml(q.question)}`;
+                `<b>Soal ${this.physicsQuestionIndex + 1}:</b> ${fmtMath(q.question)}`;
 
             const renderList = (elId, items) => {
                 const el = document.getElementById(elId);
                 el.innerHTML = '';
                 (Array.isArray(items) ? items : []).forEach(line => {
                     const li = document.createElement('li');
-                    li.textContent = line;
+                    li.innerHTML = fmtMath(line);
                     el.appendChild(li);
                 });
             };
 
             renderList('analysis-diketahui-list', analysis.diketahui);
-            document.getElementById('analysis-ditanyakan-text').textContent = analysis.ditanyakan || '-';
+            document.getElementById('analysis-ditanyakan-text').innerHTML = fmtMath(analysis.ditanyakan || '-');
             renderList('analysis-rumus-list', analysis.pemrosesanRumus);
             renderList('analysis-perhitungan-list', analysis.perhitunganBertahap);
-            document.getElementById('analysis-jawaban-akhir').textContent =
-                analysis.jawabanAkhir || `${q.answer}${unitSuffix}`;
+            document.getElementById('analysis-jawaban-akhir').innerHTML =
+                fmtMath(analysis.jawabanAkhir || `${q.answer}${unitSuffix}`);
 
             const timerNote = document.getElementById('analysis-timer-note');
             timerNote.innerText = this.physicsNoTimer
@@ -835,7 +837,7 @@
                 if (!q) return;
                 this.hintsLeft--;
                 AudioEngine.playClick();
-                document.getElementById('stage-hint-feed').innerText = `💡 Petunjuk Fisika: ${q.hint}`;
+                document.getElementById('stage-hint-feed').innerHTML = (Numeria.formatMathHtml || escapeHtml)(`💡 Petunjuk Fisika: ${q.hint}`);
                 this.renderArenaHUD();
                 return;
             }
@@ -857,8 +859,8 @@
                 AudioEngine.playSuccess();
                 const steps = (q.analysis && Array.isArray(q.analysis.pemrosesanRumus)) ? q.analysis.pemrosesanRumus : [];
                 const preview = steps.slice(0, 2).join(' → ');
-                document.getElementById('stage-hint-feed').innerText =
-                    `🔬 Deep Analysis Rumus: ${preview || q.hint}`;
+                document.getElementById('stage-hint-feed').innerHTML =
+                    (Numeria.formatMathHtml || escapeHtml)(`🔬 Deep Analysis Rumus: ${preview || q.hint}`);
                 this.renderArenaHUD();
                 return;
             }
@@ -994,7 +996,7 @@
                         formula = `Binary Search: tebak titik tengah (min + maks) / 2 = ${mid} pada rentang ${this.minPossible}–${this.maxPossible}`;
                     }
                 }
-                hintFeed.innerText = `📖 Formula Revelation: ${formula}`;
+                hintFeed.innerHTML = (Numeria.formatMathHtml || escapeHtml)(`📖 Formula Revelation: ${formula}`);
             }
             this.renderArenaHUD();
         },
