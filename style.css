@@ -4788,8 +4788,8 @@ body {
 
 .touch-dpad {
     display: grid;
-    grid-template-columns: repeat(3, 48px);
-    grid-template-rows: repeat(3, 48px);
+    grid-template-columns: repeat(3, 42px);
+    grid-template-rows: repeat(3, 42px);
     gap: 4px;
     pointer-events: auto;
     touch-action: none;
@@ -4799,9 +4799,9 @@ body {
     border: 1.5px solid rgba(79, 195, 247, 0.55);
     background: rgba(12, 18, 36, 0.76);
     color: #e6f4ff;
-    font-size: 17px;
+    font-size: 15px;
     font-weight: 900;
-    border-radius: 12px;
+    border-radius: 10px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -4837,8 +4837,8 @@ body {
     pointer-events: auto;
     touch-action: manipulation;
     -webkit-tap-highlight-color: transparent;
-    width: 82px;
-    height: 82px;
+    width: 68px;
+    height: 68px;
     border-radius: 50%;
     border: 2px solid rgba(140, 165, 210, 0.45);
     background: rgba(16, 22, 42, 0.72);
@@ -4868,15 +4868,15 @@ body {
 }
 
 .touch-interact-icon {
-    font-size: 24px;
+    font-size: 20px;
     line-height: 1;
     pointer-events: none;
 }
 
 .touch-interact-label {
-    font-size: 11px;
+    font-size: 10px;
     font-weight: 900;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.4px;
     text-transform: uppercase;
     pointer-events: none;
 }
@@ -5105,10 +5105,17 @@ body {
     }
 
     .interact-tooltip {
-        bottom: 164px;
-        max-width: 90%;
-        font-size: 12.5px;
-        padding: 7px 14px;
+        bottom: 18px;
+        max-width: calc(100% - 220px);
+        font-size: 11px;
+        padding: 5px 12px;
+        gap: 6px;
+        border-width: 1.5px;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.55);
+    }
+
+    .interact-tooltip .key-badge {
+        display: none;
     }
 
     /* 4. STAGE BATTLE & PHYSICS ARENA MOBILE */
@@ -5146,14 +5153,30 @@ body {
     }
 
     .stage-input-area {
-        flex-direction: column;
+        flex-direction: row;
+        align-items: stretch;
         width: 100%;
+        max-width: 440px;
         gap: 8px;
     }
 
-    .guess-input-wrapper,
-    .btn-guess {
+    .guess-input-wrapper {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .guess-number-input {
         width: 100%;
+        font-size: 22px;
+        padding: 10px 12px;
+    }
+
+    .btn-guess {
+        width: auto;
+        padding: 10px 18px;
+        font-size: 15px;
+        white-space: nowrap;
+        flex-shrink: 0;
     }
 
     .active-ability-buttons {
