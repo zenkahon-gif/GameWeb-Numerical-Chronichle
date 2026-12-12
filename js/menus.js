@@ -945,6 +945,38 @@
                 `).join('');
             }
 
+            // Patch 1.2B: Bar Penguasaan per Topik (Topic Mastery)
+            const masteryEl = document.getElementById('ach-mastery-bars');
+            if (masteryEl) {
+                const catalog = Numeria.TOPIC_CATALOG || [];
+                const tStats = playerState.topicStats || {};
+                const mCount = Array.isArray(playerState.mistakeQueue) ? playerState.mistakeQueue.length : 0;
+                const reviewBtn = document.getElementById('btn-ach-open-review');
+                if (reviewBtn) {
+                    reviewBtn.innerText = Numeria.t('ach.openReviewBtn', { n: mCount });
+                }
+                masteryEl.innerHTML = catalog.map(t => {
+                    const rec = tStats[t.key] || { correct: 0, wrong: 0 };
+                    const total = (rec.correct || 0) + (rec.wrong || 0);
+                    const pct = total > 0 ? Math.round((rec.correct / total) * 100) : 0;
+                    const tier = total === 0 ? 'empty' : (pct >= 80 ? 'high' : pct >= 50 ? 'mid' : 'low');
+                    const note = total === 0
+                        ? Numeria.t('mastery.noData')
+                        : (pct < 50 ? Numeria.t('mastery.needsPractice') : `${rec.correct}/${total}`);
+                    return `
+                        <div class="mastery-row">
+                            <div class="mastery-label">
+                                <span>${t.icon} ${escapeHtml(Numeria.t(t.labelKey))}</span>
+                                <span class="mastery-pct ${tier}">${total > 0 ? `${pct}%` : '—'} <small>(${escapeHtml(note)})</small></span>
+                            </div>
+                            <div class="mastery-bar-track">
+                                <div class="mastery-bar-fill ${tier}" style="width:${pct}%;"></div>
+                            </div>
+                        </div>
+                    `;
+                }).join('');
+            }
+
             listEl.innerHTML = '';
             defs.forEach(ach => {
                 const isUnlocked = unlocked.includes(ach.id);
@@ -1114,14 +1146,18 @@
             if (!btn) return;
             const inStage = Boolean(document.getElementById('screen-stage') &&
                 document.getElementById('screen-stage').classList.contains('active'));
-            btn.style.display = inStage ? 'block' : 'none';
+            const inDaily = Boolean(Numeria.DailyReviewManager && Numeria.DailyReviewManager.isOpen());
+            btn.style.display = (inStage || inDaily) ? 'block' : 'none';
             btn.disabled = this.currentValue() === null;
         },
 
         copyToAnswer() {
             const v = this.currentValue();
             if (v === null) return;
-            const input = document.getElementById('stage-guess-input');
+            const inDaily = Boolean(Numeria.DailyReviewManager && Numeria.DailyReviewManager.isOpen());
+            const input = inDaily
+                ? document.getElementById('dr-answer-input')
+                : document.getElementById('stage-guess-input');
             if (!input || input.disabled) return;
             AudioEngine.playSuccess();
             input.value = String(v);

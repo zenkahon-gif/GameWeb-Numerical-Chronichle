@@ -237,7 +237,62 @@ window.Numeria = window.Numeria || {};
             'vn.next': 'Klik layar atau tekan [SPASI] untuk lanjut ▼',
             'vn.enterWorld': 'Klik layar atau tekan [SPASI] untuk masuk ke Dunia Numeria ▶',
             'vn.headmaster': 'Kepala Sekolah Akademi Numeria',
-            'vn.narrator': 'Narasi'
+            'vn.narrator': 'Narasi',
+
+            // Patch 1.2B: Quick Menu Daily/Review, Topic Mastery, Paid Hint, Patch Notes
+            'qm.dailyTitle': 'Tantangan Harian',
+            'qm.dailyDesc': '5 soal campuran Matematika & Fisika + bonus Streak',
+            'qm.reviewTitle': 'Ulas Kesalahan',
+            'qm.reviewDesc': 'Latih ulang soal yang pernah salah dijawab',
+            'topic.algebra': 'Aljabar & Persamaan',
+            'topic.calculus': 'Kalkulus & Turunan',
+            'topic.units': 'Satuan & Angka Penting',
+            'topic.vectors': 'Vektor 2D / 3D',
+            'topic.kinematics': 'Kinematika Gerak',
+            'topic.dynamics': 'Dinamika & Hukum Newton',
+            'ach.masteryTitle': '📊 Penguasaan per Topik',
+            'ach.openReviewBtn': '🔁 Ulas Kesalahan ({n})',
+            'mastery.noData': 'Belum ada data',
+            'mastery.needsPractice': 'Perlu latihan',
+            'hint.tier1Btn': '💡 Rumus Kunci ({cost} 🪙)',
+            'hint.tier2Btn': '💡 Langkah Awal ({cost} 🪙)',
+            'hint.maxUsed': '💡 Hint Berbayar (Maks)',
+            'hint.tier1Label': 'Rumus Kunci',
+            'hint.tier2Label': 'Langkah Awal',
+            'hint.noGold': 'Koin tidak cukup! Butuh {cost} Koin untuk membuka petunjuk ini.',
+            'dr.modalTitle': 'Ujian Harian & Ulas Kesalahan',
+            'dr.tabDaily': '📅 Tantangan Harian',
+            'dr.tabReview': '🔁 Ulas Kesalahan',
+            'dr.readyTag': 'BARU',
+            'dr.doneTag': 'SELESAI',
+            'dr.streakBadge': '🔥 Streak: {n} hari (Terbaik: {best})',
+            'dr.subjMath': '📐 Matematika / Kalkulus',
+            'dr.subjPhysics': '⚛️ Fisika CLO 1',
+            'dr.submitBtn': 'Jawab & Cek ✓',
+            'dr.calcBtn': '🧮 Kalkulator',
+            'dr.nextBtn': 'Soal Berikutnya ➡️',
+            'dr.finishBtn': 'Lihat Hasil 🏁',
+            'dr.closeBtn': 'Tutup',
+            'dr.invalidInput': 'Masukkan angka yang valid terlebih dahulu (contoh: 12 atau 34.17)!',
+            'dr.correctTitle': 'Jawaban Tepat!',
+            'dr.wrongTitle': 'Belum Tepat — Pelajari Langkahnya',
+            'dr.keyLabel': 'Kunci',
+            'dr.formulaTitle': 'Rumus Utama',
+            'dr.stepsTitle': 'Langkah Perhitungan',
+            'dr.reviewCleared': 'Mantap! Soal ini berhasil dikuasai dan dihapus dari daftar salah.',
+            'dr.alreadyDoneTitle': 'Tantangan Hari Ini Sudah Tuntas!',
+            'dr.alreadyDoneDesc': 'Skormu hari ini: {score}/5 • Streak aktif: {streak} hari berturut-turut. Kembali lagi besok untuk paket soal baru!',
+            'dr.totalDone': 'Total Tuntas',
+            'dr.practiceAgain': '🔁 Latihan Ulang Soal Hari Ini (Tanpa Hadiah)',
+            'dr.practiceDoneNote': 'Mode latihan ulang selesai — hadiah harian sudah diklaim hari ini.',
+            'dr.dailyFinishTitle': 'Tantangan Harian Selesai!',
+            'dr.dailyFinishScore': 'Kamu menjawab benar {score} dari {total} soal campuran hari ini.',
+            'dr.reviewEmptyTitle': 'Belum Ada Catatan Kesalahan!',
+            'dr.reviewEmptyDesc': 'Semua soal yang salah di Arena Fisika atau Tantangan Harian akan otomatis tersimpan di sini untuk kamu latih ulang.',
+            'dr.reviewFinishTitle': 'Sesi Ulas Kesalahan Selesai!',
+            'dr.reviewFinishDesc': 'Kamu berhasil menjawab benar {score} dari {total} soal. Sisa antrean ulas: {remaining} soal.',
+            'pn.modalTitle': 'Catatan Pembaruan (Patch Notes)',
+            'pn.sub': 'Riwayat perkembangan Numeria Chronicles dari rilis awal hingga versi terbaru.'
         },
 
         en: {
@@ -468,7 +523,62 @@ window.Numeria = window.Numeria || {};
             'vn.next': 'Click screen or press [SPACE] to continue ▼',
             'vn.enterWorld': 'Click screen or press [SPACE] to enter Numeria World ▶',
             'vn.headmaster': 'Headmaster of Numeria Academy',
-            'vn.narrator': 'Narration'
+            'vn.narrator': 'Narration',
+
+            // Patch 1.2B: Quick Menu Daily/Review, Topic Mastery, Paid Hint, Patch Notes
+            'qm.dailyTitle': 'Daily Challenge',
+            'qm.dailyDesc': '5 mixed Math & Physics questions + Streak bonus',
+            'qm.reviewTitle': 'Review Mistakes',
+            'qm.reviewDesc': 'Re-practice questions you previously missed',
+            'topic.algebra': 'Algebra & Equations',
+            'topic.calculus': 'Calculus & Derivatives',
+            'topic.units': 'Units & Sig Figs',
+            'topic.vectors': '2D / 3D Vectors',
+            'topic.kinematics': 'Kinematics',
+            'topic.dynamics': 'Newtonian Dynamics',
+            'ach.masteryTitle': '📊 Topic Mastery',
+            'ach.openReviewBtn': '🔁 Review Mistakes ({n})',
+            'mastery.noData': 'No attempts yet',
+            'mastery.needsPractice': 'Needs practice',
+            'hint.tier1Btn': '💡 Key Formula ({cost} 🪙)',
+            'hint.tier2Btn': '💡 First Step ({cost} 🪙)',
+            'hint.maxUsed': '💡 Paid Hint (Max)',
+            'hint.tier1Label': 'Key Formula',
+            'hint.tier2Label': 'First Step',
+            'hint.noGold': 'Not enough Gold! You need {cost} Gold for this hint.',
+            'dr.modalTitle': 'Daily Challenge & Review Mistakes',
+            'dr.tabDaily': '📅 Daily Challenge',
+            'dr.tabReview': '🔁 Review Mistakes',
+            'dr.readyTag': 'READY',
+            'dr.doneTag': 'DONE',
+            'dr.streakBadge': '🔥 Streak: {n} day(s) (Best: {best})',
+            'dr.subjMath': '📐 Math / Calculus',
+            'dr.subjPhysics': '⚛️ Physics CLO 1',
+            'dr.submitBtn': 'Submit & Check ✓',
+            'dr.calcBtn': '🧮 Calculator',
+            'dr.nextBtn': 'Next Question ➡️',
+            'dr.finishBtn': 'View Results 🏁',
+            'dr.closeBtn': 'Close',
+            'dr.invalidInput': 'Please enter a valid number first (e.g. 12 or 34.17)!',
+            'dr.correctTitle': 'Correct Answer!',
+            'dr.wrongTitle': 'Not Quite — Review the Steps',
+            'dr.keyLabel': 'Answer',
+            'dr.formulaTitle': 'Key Formula',
+            'dr.stepsTitle': 'Step-by-Step Calculation',
+            'dr.reviewCleared': 'Awesome! Mastered and cleared from your mistakes queue.',
+            'dr.alreadyDoneTitle': 'Today’s Daily Challenge Complete!',
+            'dr.alreadyDoneDesc': 'Today’s score: {score}/5 • Active streak: {streak} consecutive day(s). Come back tomorrow for a fresh set!',
+            'dr.totalDone': 'Total Cleared',
+            'dr.practiceAgain': '🔁 Practice Today’s Set Again (No Extra Rewards)',
+            'dr.practiceDoneNote': 'Practice run complete — today’s daily reward was already claimed.',
+            'dr.dailyFinishTitle': 'Daily Challenge Complete!',
+            'dr.dailyFinishScore': 'You answered {score} out of {total} mixed questions correctly today.',
+            'dr.reviewEmptyTitle': 'No Mistakes Recorded Yet!',
+            'dr.reviewEmptyDesc': 'Any missed questions in the Physics Arena or Daily Challenge will automatically appear here for spaced review.',
+            'dr.reviewFinishTitle': 'Review Session Complete!',
+            'dr.reviewFinishDesc': 'You solved {score} out of {total} questions. Remaining in queue: {remaining}.',
+            'pn.modalTitle': 'Patch Notes & Changelog',
+            'pn.sub': 'Version history of Numeria Chronicles from initial launch to the latest update.'
         }
     };
 
@@ -584,6 +694,14 @@ window.Numeria = window.Numeria || {};
         }
         if (Numeria.AchievementManager && document.getElementById('modal-achievements')?.classList.contains('active')) {
             Numeria.AchievementManager.render();
+        }
+        if (Numeria.PatchNotesManager && document.getElementById('modal-patch-notes')?.classList.contains('active')) {
+            Numeria.PatchNotesManager.render();
+        }
+        if (Numeria.DailyReviewManager && Numeria.DailyReviewManager.isOpen()) {
+            Numeria.DailyReviewManager.renderHeaderMeta();
+            Numeria.DailyReviewManager.updateTabBadges();
+            Numeria.DailyReviewManager.updatePaidHintButton();
         }
     }
 

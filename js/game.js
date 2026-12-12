@@ -78,6 +78,12 @@
         if (btnLobbyAch) {
             btnLobbyAch.addEventListener('click', () => Numeria.AchievementManager.open());
         }
+        const btnLobbyPatch = document.getElementById('btn-lobby-patch-notes');
+        if (btnLobbyPatch) {
+            btnLobbyPatch.addEventListener('click', () => {
+                if (Numeria.PatchNotesManager) Numeria.PatchNotesManager.open();
+            });
+        }
 
         // Switch Bahasa (Lobby & Settings)
         const btnLangLobby = document.getElementById('btn-lang-toggle-lobby');
@@ -172,9 +178,74 @@
                 Numeria.AchievementManager.open();
             });
         }
+        const btnOpenDaily = document.getElementById('btn-open-daily');
+        if (btnOpenDaily) {
+            btnOpenDaily.addEventListener('click', () => {
+                closeModal('modal-quickmenu');
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.open('daily');
+            });
+        }
+        const btnOpenReview = document.getElementById('btn-open-review');
+        if (btnOpenReview) {
+            btnOpenReview.addEventListener('click', () => {
+                closeModal('modal-quickmenu');
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.open('review');
+            });
+        }
+        const btnAchOpenReview = document.getElementById('btn-ach-open-review');
+        if (btnAchOpenReview) {
+            btnAchOpenReview.addEventListener('click', () => {
+                closeModal('modal-achievements');
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.open('review');
+            });
+        }
 
-        // Tutup Quick Menu / Pause / Quests / Achievements jika klik area backdrop luar
-        ['modal-quickmenu', 'modal-pause', 'modal-quests', 'modal-achievements'].forEach(id => {
+        // Kontrol Modal Tantangan Harian & Ulas Kesalahan (Patch 1.2B)
+        document.querySelectorAll('[data-dr-tab]').forEach(tab => {
+            tab.addEventListener('click', () => {
+                AudioEngine.playClick();
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.switchTab(tab.dataset.drTab);
+            });
+        });
+        const btnDrSubmit = document.getElementById('btn-dr-submit');
+        if (btnDrSubmit) {
+            btnDrSubmit.addEventListener('click', () => {
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.submitAnswer();
+            });
+        }
+        const drInput = document.getElementById('dr-answer-input');
+        if (drInput) {
+            drInput.addEventListener('keydown', (e) => {
+                e.stopPropagation();
+                if (e.key === 'Enter' && Numeria.DailyReviewManager) {
+                    if (Numeria.DailyReviewManager.awaitingNext) Numeria.DailyReviewManager.nextQuestion();
+                    else Numeria.DailyReviewManager.submitAnswer();
+                }
+            });
+        }
+        const btnDrNext = document.getElementById('btn-dr-next');
+        if (btnDrNext) {
+            btnDrNext.addEventListener('click', () => {
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.nextQuestion();
+            });
+        }
+        const btnDrHint = document.getElementById('btn-dr-paid-hint');
+        if (btnDrHint) {
+            btnDrHint.addEventListener('click', () => {
+                if (Numeria.DailyReviewManager) Numeria.DailyReviewManager.buyPaidHint();
+            });
+        }
+        const btnDrCalc = document.getElementById('btn-dr-calc');
+        if (btnDrCalc) {
+            btnDrCalc.addEventListener('click', () => {
+                Numeria.BagManager.open();
+                const toolsTab = document.querySelector('[data-bag-tab="tools"]');
+                if (toolsTab) toolsTab.click();
+            });
+        }
+
+        // Tutup Quick Menu / Pause / Quests / Achievements / Daily / Patch Notes jika klik area backdrop luar
+        ['modal-quickmenu', 'modal-pause', 'modal-quests', 'modal-achievements', 'modal-daily-review', 'modal-patch-notes'].forEach(id => {
             const el = document.getElementById(id);
             if (el) el.addEventListener('click', (e) => { if (e.target === el) closeModal(id); });
         });
@@ -411,6 +482,10 @@
         }
 
         document.getElementById('btn-ability-hint').addEventListener('click', () => Numeria.StageManager.useHint());
+        const btnPhysPaidHint = document.getElementById('btn-physics-paid-hint');
+        if (btnPhysPaidHint) {
+            btnPhysPaidHint.addEventListener('click', () => Numeria.StageManager.usePhysicsPaidHint());
+        }
         document.getElementById('btn-ability-deep').addEventListener('click', () => Numeria.StageManager.useDeepAnalysis());
         document.getElementById('btn-ability-timestop').addEventListener('click', () => Numeria.StageManager.useTimeStop());
         document.getElementById('btn-ability-lens').addEventListener('click', () => Numeria.StageManager.useOmniscientLens());

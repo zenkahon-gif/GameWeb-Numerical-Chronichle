@@ -35,16 +35,21 @@
         trailParticles: [],
         trailSpawnCounter: 0,
         lastCharId: null,
+        lastFrameTime: 0,
 
         start() {
             Numeria.Overworld.buildPixelAssets();
             if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
             this.running = true;
             this.trailParticles = [];
+            this.lastFrameTime = performance.now();
             this.updateFlipButtonLabel();
-            const loop = () => {
+            const loop = (now) => {
                 if (!this.running) return;
-                this.render();
+                const dtMs = Math.min(50, Math.max(4, now - (this.lastFrameTime || now)));
+                this.lastFrameTime = now;
+                const dtScale = dtMs / 16.6667;
+                this.render(dtScale);
                 this.animFrameId = requestAnimationFrame(loop);
             };
             this.animFrameId = requestAnimationFrame(loop);
@@ -70,7 +75,7 @@
             this.updateFlipButtonLabel();
         },
 
-        render() {
+        render(dtScale = 1) {
             const canvas = document.getElementById('roster-sprite-canvas');
             if (!canvas || !Numeria.Overworld.sprites || !Numeria.Overworld.sprites.chars) return;
             const ctx = canvas.getContext('2d');
@@ -96,14 +101,14 @@
                 this.lastCharId = char.id;
             }
 
-            // Alternate smoothly between walk cycle (~3s) and idle breathing (~1.8s)
-            this.modeTimer = (this.modeTimer + 1) % 290;
+            // Alternate smoothly between walk cycle (~3s) and idle breathing (~1.8s), framerate-independent
+            this.modeTimer = (this.modeTimer + dtScale) % 290;
             const isMoving = this.modeTimer < 180;
             if (isMoving) {
-                this.walkTimer += 0.14;
+                this.walkTimer += 0.14 * dtScale;
             } else {
                 this.walkTimer = 0;
-                this.idleTimer += 0.06;
+                this.idleTimer += 0.06 * dtScale;
             }
 
             const walkFrame = Math.floor(this.walkTimer) % 4;
@@ -346,14 +351,15 @@
         worldWidth: 2000,
         worldHeight: 1400,
         camera: { x: 450, y: 330 },
-        minimapRect: { x: 0, y: 0, w: 170, h: 119 },
+        minimapRect: { x: 0, y: 0, w: 190, h: 133 },
+        lastFrameTime: 0,
 
         player: {
             x: 1000,
             y: 770,
             targetX: 1000,
             targetY: 770,
-            speed: 4.6,
+            speed: 2.85,
             bob: 0,
             facing: 'down',
             isMoving: false,
@@ -447,7 +453,7 @@
             });
         },
 
-        updateCamera(immediate = false) {
+        updateCamera(immediate = false, dtScale = 1) {
             const viewW = this.canvas ? this.canvas.width : 1100;
             const viewH = this.canvas ? this.canvas.height : 740;
             const maxX = Math.max(0, this.worldWidth - viewW);
@@ -458,8 +464,9 @@
                 this.camera.x = targetX;
                 this.camera.y = targetY;
             } else {
-                this.camera.x += (targetX - this.camera.x) * 0.14;
-                this.camera.y += (targetY - this.camera.y) * 0.14;
+                const lerp = 1 - Math.pow(1 - 0.14, Math.max(0.25, Math.min(2.5, dtScale)));
+                this.camera.x += (targetX - this.camera.x) * lerp;
+                this.camera.y += (targetY - this.camera.y) * lerp;
                 this.camera.x = Math.max(0, Math.min(maxX, this.camera.x));
                 this.camera.y = Math.max(0, Math.min(maxY, this.camera.y));
             }
@@ -607,9 +614,13 @@
                 this.hasPositionedPlayer = true;
             }
             this.updateCamera(true);
-            const loop = () => {
+            this.lastFrameTime = performance.now();
+            const loop = (now) => {
                 if (!this.running) return;
-                this.update();
+                const dtMs = Math.min(50, Math.max(4, now - (this.lastFrameTime || now)));
+                this.lastFrameTime = now;
+                const dtScale = dtMs / 16.6667;
+                this.update(dtScale);
                 this.render();
                 this.animFrameId = requestAnimationFrame(loop);
             };
@@ -621,12 +632,14 @@
             if (this.animFrameId) cancelAnimationFrame(this.animFrameId);
         },
 
-        update() {
+        update(dtScale = 1) {
+            const safeDt = Math.max(0.25, Math.min(2.5, Number(dtScale) || 1));
             const hasOpenModal = document.querySelector('.modal-overlay.active') !== null;
             const char = getActiveCharacter();
-            const speedMultiplier = 1 + (char.stats.kecepatan / 100) * 0.45;
-            const windStride = char.id === 'daisuke' ? 1.5 : 1; // Passive Wind Stride: +50%
-            const currentSpeed = this.player.speed * speedMultiplier * windStride;
+            const spdStat = Number(char?.stats?.kecepatan || 70);
+            const speedMultiplier = Math.max(0.95, Math.min(1.08, 1 + ((spdStat - 70) / 100) * 0.2));
+            const windStride = char.id === 'daisuke' ? 1.30 : 1; // Passive Wind Stride: +30% lincah namun tetap presisi
+            const currentSpeed = this.player.speed * speedMultiplier * windStride * safeDt;
 
             let moveX = 0;
             let moveY = 0;
@@ -653,11 +666,12 @@
                 const toX = this.player.targetX - this.player.x;
                 const toY = this.player.targetY - this.player.y;
                 const dist = Math.hypot(toX, toY);
-                if (dist > 4) {
-                    dx = (toX / dist) * currentSpeed;
-                    dy = (toY / dist) * currentSpeed;
+                if (dist > 3) {
+                    const step = Math.min(currentSpeed, dist);
+                    dx = (toX / dist) * step;
+                    dy = (toY / dist) * step;
                     const res = this.movePlayerWithCollision(dx, dy);
-                    if (Math.hypot(res.movedX, res.movedY) < 0.25) {
+                    if (Math.hypot(res.movedX, res.movedY) < 0.2) {
                         this.player.targetX = this.player.x;
                         this.player.targetY = this.player.y;
                         this.player.isMoving = false;
@@ -673,8 +687,8 @@
                 this.player.isMoving = false;
             }
 
-            // Facing 4-direction & walk/idle animation frames
-            if (Math.abs(dx) > 0.1 || Math.abs(dy) > 0.1) {
+            // Facing 4-direction & walk/idle animation frames (framerate-independent)
+            if (Math.abs(dx) > 0.05 || Math.abs(dy) > 0.05) {
                 if (Math.abs(dx) >= Math.abs(dy)) {
                     this.player.facing = dx < 0 ? 'left' : 'right';
                 } else {
@@ -683,13 +697,13 @@
             }
 
             if (this.player.isMoving) {
-                this.player.walkTimer += 0.2 * speedMultiplier;
+                this.player.walkTimer += 0.16 * speedMultiplier * (windStride > 1 ? 1.15 : 1) * safeDt;
                 this.player.walkFrame = Math.floor(this.player.walkTimer) % 4;
-                this.player.bob += 0.25;
+                this.player.bob += 0.22 * safeDt;
             } else {
                 this.player.walkFrame = 0;
                 this.player.walkTimer = 0;
-                this.player.idleTimer += 0.06;
+                this.player.idleTimer += 0.06 * safeDt;
             }
 
             // World boundary constraints (2000x1400)
@@ -697,7 +711,7 @@
             this.player.y = Math.max(80, Math.min(this.worldHeight - 80, this.player.y));
 
             // Smooth follow camera clamped to world bounds
-            this.updateCamera(false);
+            this.updateCamera(false, safeDt);
 
             // Character movement trail particles
             this.trailSpawnTimer = this.updateTrailParticles(
@@ -713,8 +727,8 @@
 
             // Floating fireflies update across world bounds
             this.particles.forEach(p => {
-                p.y -= p.speedY;
-                p.x += p.speedX;
+                p.y -= p.speedY * safeDt;
+                p.x += p.speedX * safeDt;
                 if (p.y < 0) {
                     p.y = this.worldHeight;
                     p.x = Math.random() * this.worldWidth;
@@ -724,7 +738,7 @@
             });
 
             if (this.targetMarker) {
-                this.targetMarker.alpha -= 0.025;
+                this.targetMarker.alpha -= 0.025 * safeDt;
                 if (this.targetMarker.alpha <= 0) this.targetMarker = null;
             }
 
@@ -795,7 +809,7 @@
             }
         },
 
-        render() {
+        render(dtScale = 1) {
             const ctx = this.ctx;
             if (!ctx || !this.mapCanvas) return;
             ctx.imageSmoothingEnabled = false;

@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Numeria Chronicles - Game Tebak Angka RPG (Patch 1.0)</title>
-    <link rel="stylesheet" href="style.css?v=1.23">
+    <link rel="stylesheet" href="style.css?v=1.24">
 </head>
 <body>
 
@@ -13,10 +13,13 @@
         <!-- 1. SCREEN: LOBBY / MAIN MENU                   -->
         <!-- ============================================== -->
         <div id="screen-lobby" class="screen active">
-            <!-- LOBBY TOP-RIGHT BAR: Tombol Bahasa & Patch Badge sejajar rapi tanpa tumpang tindih -->
+            <!-- LOBBY BOTTOM-RIGHT BAR: Tombol Bahasa & Tombol Patch Notes sejajar rapi tanpa tumpang tindih -->
             <div class="lobby-top-bar">
                 <button type="button" id="btn-lang-toggle-lobby" class="lobby-lang-btn" title="Ganti Bahasa / Switch Language">🌐 ID ⇄ EN</button>
-                <div class="patch-badge">PATCH 1.1 BILINGUAL</div>
+                <button type="button" id="btn-lobby-patch-notes" class="patch-badge patch-badge-btn" title="Catatan Pembaruan / Patch Notes">
+                    <span>📋 PATCH 1.2</span>
+                    <span id="patch-notes-new-dot" class="patch-new-dot" style="display:none;">NEW</span>
+                </button>
             </div>
 
             <div class="lobby-header">
@@ -386,6 +389,9 @@
                     </button>
                     <button id="btn-stage-physics-book" class="ability-action-btn" style="display:none; background:#1c3152; border-color:#4fc3f7;">
                         <span>📖</span> Guidebook
+                    </button>
+                    <button id="btn-physics-paid-hint" class="ability-action-btn" style="display:none; background:#3a2b16; border-color:#ffd152; color:#ffe699;">
+                        💡 Rumus Kunci (20 🪙)
                     </button>
                     <button id="btn-ability-lens" class="ability-action-btn" style="display:none; border-color:#ffd152;">
                         <span>🔮</span> Omniscient Lens (<span id="count-lens-left">1</span>)
@@ -794,6 +800,16 @@
                         <span class="qm-title" data-i18n="qm.achTitle">Prestasi &amp; Statistik</span>
                         <span class="qm-desc" data-i18n="qm.achDesc">Lihat Trophy Room &amp; catatan petualangan</span>
                     </button>
+                    <button id="btn-open-daily" class="quickmenu-card qm-cyan">
+                        <span class="qm-icon">📅</span>
+                        <span class="qm-title"><span data-i18n="qm.dailyTitle">Tantangan Harian</span> <span id="qm-daily-badge" class="qm-quest-badge">BARU</span></span>
+                        <span class="qm-desc" data-i18n="qm.dailyDesc">5 soal campuran Matematika &amp; Fisika + bonus Streak</span>
+                    </button>
+                    <button id="btn-open-review" class="quickmenu-card qm-purple">
+                        <span class="qm-icon">🔁</span>
+                        <span class="qm-title"><span data-i18n="qm.reviewTitle">Ulas Kesalahan</span> <span id="qm-review-badge" class="qm-quest-badge" style="display:none;">0</span></span>
+                        <span class="qm-desc" data-i18n="qm.reviewDesc">Latih ulang soal yang pernah salah dijawab</span>
+                    </button>
                 </div>
             </div>
         </div>
@@ -892,7 +908,7 @@
                 </div>
                 <div style="line-height: 1.8; font-size: 14px;">
                     <h2 style="color: var(--accent-cyan); font-size: 22px;">Numeria Chronicles</h2>
-                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 1.1 Bilingual Edition</p>
+                    <p style="color: var(--accent-gold); font-weight: 700;">Patch 1.2 — Retention &amp; Study Edition</p>
                     <p style="margin-top: 8px; font-weight: 700; color: #ffffff;">
                         <span data-i18n="cred.by">Dibuat oleh:</span> <span style="color: var(--accent-cyan);">Zenkahon</span>
                     </p>
@@ -1061,7 +1077,89 @@
                 </div>
                 <div id="ach-progress-label" class="ach-progress-label">🏆 0 / 10 Prestasi Terbuka</div>
                 <div id="ach-stats-grid" class="ach-stats-grid"></div>
+                <div id="ach-mastery-section" class="ach-mastery-section">
+                    <div class="ach-mastery-header">
+                        <h4 data-i18n="ach.masteryTitle">📊 Penguasaan per Topik</h4>
+                        <button type="button" id="btn-ach-open-review" class="hud-btn" style="font-size:12px; padding:5px 11px;">🔁 Ulas Kesalahan (0)</button>
+                    </div>
+                    <div id="ach-mastery-bars" class="ach-mastery-bars"></div>
+                </div>
                 <div id="ach-trophy-list" class="ach-trophy-list"></div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: TANTANGAN HARIAN & ULAS KESALAHAN (1.2B)-->
+        <!-- ============================================== -->
+        <div id="modal-daily-review" class="modal-overlay">
+            <div class="modal-box dr-modal-box">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📅</span> <span data-i18n="dr.modalTitle">Ujian Harian &amp; Ulas Kesalahan</span></h3>
+                    <button class="close-btn" data-close="modal-daily-review">&times;</button>
+                </div>
+
+                <div class="dr-meta-bar">
+                    <span id="dr-date-badge" class="dr-meta-pill">📅 2026-12-12</span>
+                    <span id="dr-streak-badge" class="dr-meta-pill streak">🔥 Streak: 0 hari</span>
+                </div>
+
+                <div class="dr-tabs">
+                    <button type="button" class="tab-btn active" data-dr-tab="daily">
+                        <span data-i18n="dr.tabDaily">📅 Tantangan Harian</span>
+                        <span id="dr-daily-status-pill" class="dr-tab-pill">BARU</span>
+                    </button>
+                    <button type="button" class="tab-btn" data-dr-tab="review">
+                        <span data-i18n="dr.tabReview">🔁 Ulas Kesalahan</span>
+                        <span id="dr-review-count-badge" class="dr-tab-pill">0</span>
+                    </button>
+                </div>
+
+                <div id="dr-play-panel" class="dr-play-panel" style="display:none;">
+                    <div class="dr-q-header">
+                        <span id="dr-subject-badge" class="dr-subject-pill math">📐 Matematika / Kalkulus</span>
+                        <span id="dr-topic-label" class="dr-topic-label"></span>
+                        <span id="dr-progress-badge" class="dr-progress-badge">1 / 5</span>
+                    </div>
+
+                    <div id="dr-question-text" class="dr-question-text"></div>
+
+                    <div id="dr-hint-box" class="dr-hint-box" style="display:none;"></div>
+
+                    <div class="dr-input-row">
+                        <div class="dr-input-wrap">
+                            <input type="text" id="dr-answer-input" class="dr-answer-input" inputmode="decimal" placeholder="cth: 12 atau 34.17">
+                            <span id="dr-unit-badge" class="dr-unit-badge" style="display:none;"></span>
+                        </div>
+                        <button type="button" id="btn-dr-submit" class="menu-btn primary dr-submit-btn" data-i18n="dr.submitBtn">Jawab &amp; Cek ✓</button>
+                    </div>
+
+                    <div class="dr-tools-row">
+                        <button type="button" id="btn-dr-paid-hint" class="hud-btn dr-hint-btn">💡 Rumus Kunci (20 🪙)</button>
+                        <button type="button" id="btn-dr-calc" class="hud-btn" data-i18n="dr.calcBtn">🧮 Kalkulator</button>
+                        <button type="button" id="btn-dr-next" class="menu-btn primary" style="display:none; margin-left:auto; padding:8px 16px; font-size:13px;">Soal Berikutnya ➡️</button>
+                    </div>
+
+                    <div id="dr-feedback-box" class="dr-feedback-box" style="display:none;"></div>
+                </div>
+
+                <div id="dr-empty-panel" class="dr-summary-panel" style="display:none;"></div>
+                <div id="dr-summary-panel" class="dr-summary-panel" style="display:none;"></div>
+            </div>
+        </div>
+
+        <!-- ============================================== -->
+        <!-- MODAL: CATATAN PEMBARUAN / PATCH NOTES (1.2B)  -->
+        <!-- ============================================== -->
+        <div id="modal-patch-notes" class="modal-overlay">
+            <div class="modal-box" style="max-width: 680px;">
+                <div class="modal-header">
+                    <h3 class="modal-title"><span>📋</span> <span data-i18n="pn.modalTitle">Catatan Pembaruan (Patch Notes)</span></h3>
+                    <button class="close-btn" data-close="modal-patch-notes">&times;</button>
+                </div>
+                <p style="font-size:13px; color:var(--text-muted); margin-bottom:14px;" data-i18n="pn.sub">
+                    Riwayat perkembangan Numeria Chronicles dari rilis awal hingga versi terbaru.
+                </p>
+                <div id="patch-notes-list" class="patch-notes-list"></div>
             </div>
         </div>
 
@@ -1124,16 +1222,17 @@
 
     <!-- Scripts (No external dependencies, works 100% offline and direct in browser) -->
     <script src="js/data.js?v=0.92"></script>
-    <script src="js/core.js?v=1.23"></script>
-    <script src="js/i18n.js?v=1.11"></script>
+    <script src="js/core.js?v=1.24"></script>
+    <script src="js/i18n.js?v=1.24"></script>
     <script src="js/ow_sprites.js?v=1.20"></script>
     <script src="js/ow_map.js?v=1.20"></script>
     <script src="js/ow_dialogue.js?v=1.20"></script>
-    <script src="js/overworld.js?v=1.20"></script>
-    <script src="js/menus.js?v=1.21"></script>
+    <script src="js/overworld.js?v=1.24"></script>
+    <script src="js/menus.js?v=1.24"></script>
     <script src="js/physics_gen.js?v=1.20"></script>
-    <script src="js/stage.js?v=1.21"></script>
+    <script src="js/daily_review.js?v=1.24"></script>
+    <script src="js/stage.js?v=1.24"></script>
     <script src="js/prologue.js?v=1.11"></script>
-    <script src="js/game.js?v=1.11"></script>
+    <script src="js/game.js?v=1.24"></script>
 </body>
 </html>

@@ -146,6 +146,8 @@
             this.timeStopTimeout = null;
             this.isTimeStopped = false;
             this.physicsAwaitingNext = false;
+            this.physicsPaidHintTier = 0;
+            this.updatePhysicsPaidHintBtn();
 
             const timerBox = document.getElementById('stage-timer-display');
             if (timerBox) {
@@ -359,6 +361,8 @@
             if (unitBadge) unitBadge.style.display = 'none';
             const bookBtn = document.getElementById('btn-stage-physics-book');
             if (bookBtn) bookBtn.style.display = 'none';
+            const paidHintBtn = document.getElementById('btn-physics-paid-hint');
+            if (paidHintBtn) paidHintBtn.style.display = 'none';
 
             const inputEl = document.getElementById('stage-guess-input');
             inputEl.type = 'number';
@@ -420,6 +424,8 @@
             this.physicsCorrectCount = 0;
             this.physicsWrongCount = 0;
             this.physicsAwaitingNext = false;
+            this.physicsPaidHintTier = 0;
+            this.updatePhysicsPaidHintBtn();
             this.physicsHistory = [];
 
             const char = getActiveCharacter();
@@ -445,6 +451,8 @@
 
             const bookBtn = document.getElementById('btn-stage-physics-book');
             if (bookBtn) bookBtn.style.display = stage.relatedBookId ? 'flex' : 'none';
+            const paidHintBtn = document.getElementById('btn-physics-paid-hint');
+            if (paidHintBtn) paidHintBtn.style.display = 'flex';
 
             showScreen('screen-stage');
             this.loadPhysicsQuestion();
@@ -462,6 +470,8 @@
             if (!q) return;
 
             this.physicsAwaitingNext = false;
+            this.physicsPaidHintTier = 0;
+            this.updatePhysicsPaidHintBtn();
 
             document.getElementById('physics-analysis-panel').style.display = 'none';
             document.getElementById('stage-battle-center').style.display = 'flex';
@@ -660,7 +670,11 @@
             const logEl = document.getElementById('stage-history-log');
 
             if (val === this.targetNumber) {
-                AudioEngine.playSuccess();
+                if (AudioEngine.playComboHit) AudioEngine.playComboHit(2, true);
+                else AudioEngine.playSuccess();
+                this.showFx('✨ TEPAT!', 'crit');
+                this.spawnSparkBurst(true);
+                this.hitFx('hit');
                 this.endStage(true, `Hebat! Angka rahasia yang tepat adalah ${this.targetNumber}!`);
                 return;
             }
@@ -685,6 +699,12 @@
                     this.guessesLeft--;
                 }
             }
+
+            this.hitFx('shake');
+            this.showFx(
+                mistakeNullified ? '🎰 LUCKY!' : (shieldNote ? '🛡️ SHIELD!' : '❌ -1 ❤️'),
+                (mistakeNullified || shieldNote) ? 'crit' : 'bad'
+            );
 
             let clue = '';
             if (val < this.targetNumber) {
@@ -730,10 +750,20 @@
 
             if (isCorrect) {
                 this.physicsCorrectCount++;
-                AudioEngine.playSuccess();
+                if (AudioEngine.playComboHit) AudioEngine.playComboHit(this.physicsCorrectCount, true);
+                else AudioEngine.playSuccess();
+                this.showFx(`✅ TEPAT! (${this.physicsCorrectCount})`, 'crit');
+                this.spawnSparkBurst(true);
             } else {
                 this.physicsWrongCount++;
                 AudioEngine.playWrong();
+                this.hitFx('shake');
+                this.showFx('❌ Kurang Tepat', 'bad');
+            }
+
+            // Patch 1.2B: Catat ke Topic Mastery & Antrean Ulas Kesalahan
+            if (Numeria.recordStudyAttempt) {
+                Numeria.recordStudyAttempt(q, isCorrect);
             }
 
             this.physicsHistory.push({
@@ -743,6 +773,7 @@
             });
 
             this.physicsAwaitingNext = true;
+            this.updatePhysicsPaidHintBtn();
             input.disabled = true;
             document.getElementById('btn-submit-guess').disabled = true;
 
@@ -828,6 +859,63 @@
                 : `Skor akhir: ${this.physicsCorrectCount} dari ${total} soal benar (minimal ${passMin} benar untuk lulus). Pelajari kembali Guidebook & analisisnya!`;
 
             this.endStage(won, msg);
+        },
+
+        updatePhysicsPaidHintBtn() {
+            const btn = document.getElementById('btn-physics-paid-hint');
+            if (!btn) return;
+            if (!this.isPhysicsMode) {
+                btn.style.display = 'none';
+                return;
+            }
+            btn.style.display = 'flex';
+            const tier = this.physicsPaidHintTier || 0;
+            if (this.physicsAwaitingNext || tier >= 2) {
+                btn.disabled = true;
+                btn.innerText = Numeria.t ? Numeria.t('hint.maxUsed') : '💡 Hint Berbayar (Maks)';
+            } else if (tier === 0) {
+                btn.disabled = false;
+                btn.innerText = Numeria.t ? Numeria.t('hint.tier1Btn', { cost: 20 }) : '💡 Rumus Kunci (20 🪙)';
+            } else {
+                btn.disabled = false;
+                btn.innerText = Numeria.t ? Numeria.t('hint.tier2Btn', { cost: 35 }) : '💡 Langkah Awal (35 🪙)';
+            }
+        },
+
+        usePhysicsPaidHint() {
+            if (!this.isPhysicsMode || this.physicsAwaitingNext || !this.currentStage) return;
+            const tier = this.physicsPaidHintTier || 0;
+            if (tier >= 2) return;
+            const cost = tier === 0 ? 20 : 35;
+            if (playerState.gold < cost) {
+                AudioEngine.playWrong();
+                if (Numeria.showToast) {
+                    Numeria.showToast(Numeria.t ? Numeria.t('hint.noGold', { cost }) : `Koin tidak cukup (butuh ${cost} Koin)!`, '#ff6584');
+                }
+                return;
+            }
+            const q = this.physicsQuestions()[this.physicsQuestionIndex];
+            if (!q) return;
+
+            playerState.gold -= cost;
+            this.physicsPaidHintTier = tier + 1;
+            AudioEngine.playClick();
+            saveGame(true);
+            updateHUD();
+
+            const analysis = q.analysis || {};
+            const fmt = Numeria.formatMathHtml || escapeHtml;
+            const hintFeed = document.getElementById('stage-hint-feed');
+            if (this.physicsPaidHintTier === 1) {
+                const formula = (Array.isArray(analysis.pemrosesanRumus) && analysis.pemrosesanRumus[0]) || q.hint;
+                const lbl = Numeria.t ? Numeria.t('hint.tier1Label') : 'Rumus Kunci';
+                hintFeed.innerHTML = `🪙 <b>${escapeHtml(lbl)}:</b> ${fmt(formula)}`;
+            } else {
+                const step = (Array.isArray(analysis.perhitunganBertahap) && analysis.perhitunganBertahap[0]) || q.hint;
+                const lbl = Numeria.t ? Numeria.t('hint.tier2Label') : 'Langkah Awal';
+                hintFeed.innerHTML = `🪙 <b>${escapeHtml(lbl)}:</b> ${fmt(step)}`;
+            }
+            this.updatePhysicsPaidHintBtn();
         },
 
         useHint() {
@@ -1149,6 +1237,26 @@
             this.fxTimeout = setTimeout(() => { el.className = 'battle-float-fx'; }, 1200);
         },
 
+        spawnSparkBurst(isCrit = false) {
+            const particlesToggle = document.getElementById('setting-particles');
+            if (particlesToggle && !particlesToggle.checked) return;
+            const host = document.getElementById('stage-battle-center');
+            if (!host) return;
+            const count = isCrit ? 12 : 7;
+            const colors = isCrit ? ['#ffd152', '#00f2fe', '#ff6584', '#00e676'] : ['#4fc3f7', '#b388ff', '#ffffff'];
+            for (let i = 0; i < count; i++) {
+                const sp = document.createElement('span');
+                sp.className = 'battle-spark';
+                const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+                const dist = 48 + Math.random() * (isCrit ? 64 : 36);
+                sp.style.setProperty('--dx', `${Math.round(Math.cos(angle) * dist)}px`);
+                sp.style.setProperty('--dy', `${Math.round(Math.sin(angle) * dist)}px`);
+                sp.style.background = colors[i % colors.length];
+                host.appendChild(sp);
+                setTimeout(() => sp.remove(), 620);
+            }
+        },
+
         hitFx(kind) {
             const guardianEl = document.getElementById('guardian-avatar');
             const arenaEl = document.getElementById('stage-battle-center');
@@ -1157,6 +1265,17 @@
                 guardianEl.classList.remove('guardian-hit');
                 void guardianEl.offsetWidth;
                 guardianEl.classList.add('guardian-hit');
+            } else if (kind === 'heavy') {
+                if (guardianEl) {
+                    guardianEl.classList.remove('guardian-hit');
+                    void guardianEl.offsetWidth;
+                    guardianEl.classList.add('guardian-hit');
+                }
+                if (arenaEl) {
+                    arenaEl.classList.remove('arena-shake');
+                    void arenaEl.offsetWidth;
+                    arenaEl.classList.add('arena-shake');
+                }
             } else if (kind === 'shake' && arenaEl) {
                 arenaEl.classList.remove('arena-shake');
                 void arenaEl.offsetWidth;
@@ -1250,9 +1369,11 @@
                 const dmg = isCrit ? 35 : 25;
                 this.bossHp = Math.max(0, this.bossHp - dmg);
                 this.timeLeft += 6;
-                AudioEngine.playHit(isCrit);
-                this.showFx(isCrit ? `⚡ CRIT -${dmg} HP!` : `-${dmg} HP`, isCrit ? 'crit' : '');
-                this.hitFx('hit');
+                if (AudioEngine.playComboHit) AudioEngine.playComboHit(this.combo, isCrit);
+                else AudioEngine.playHit(isCrit);
+                this.showFx(isCrit ? `⚡ CRIT -${dmg} HP! (x${this.combo})` : `-${dmg} HP (x${this.combo})`, isCrit ? 'crit' : '');
+                this.spawnSparkBurst(isCrit);
+                this.hitFx(isCrit ? 'heavy' : 'hit');
 
                 if (this.bossHp <= 0) {
                     this.renderBattleStatus();
@@ -1284,7 +1405,7 @@
             this.isEndlessMode = true;
             this.currentStage = { id: 'endless', name: '🔥 Mode Endless', maxGuesses: 5, timeLimit: 45, rewardGold: 0, rewardTokens: 0 };
 
-            ['stage-physics-topic-badge', 'stage-unit-badge', 'btn-stage-physics-book'].forEach(id => {
+            ['stage-physics-topic-badge', 'stage-unit-badge', 'btn-stage-physics-book', 'btn-physics-paid-hint'].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) el.style.display = 'none';
             });
@@ -1342,9 +1463,11 @@
                 this.endlessScore += pts;
                 this.timeLeft += 8;
                 this.endlessWave++;
-                AudioEngine.playHit(this.combo >= 3);
-                this.showFx(`+${pts} pts • +8s`, this.combo >= 3 ? 'crit' : '');
-                this.hitFx('hit');
+                if (AudioEngine.playComboHit) AudioEngine.playComboHit(this.combo, this.combo >= 3);
+                else AudioEngine.playHit(this.combo >= 3);
+                this.showFx(`🔥 +${pts} pts (x${this.combo}) • +8s`, this.combo >= 3 ? 'crit' : '');
+                this.spawnSparkBurst(this.combo >= 3);
+                this.hitFx(this.combo >= 3 ? 'heavy' : 'hit');
                 this.renderArenaHUD();
                 this.loadEndlessWave();
                 return;

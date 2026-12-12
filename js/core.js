@@ -167,6 +167,15 @@ window.Numeria = window.Numeria || {};
             setTimeout(() => this.playTone(isCrit ? 1318.5 : 554, 'triangle', 0.14, 0.2), 60);
             if (isCrit) setTimeout(() => this.playTone(1568, 'sine', 0.22, 0.22), 130);
         },
+        playComboHit(combo = 1, isCrit = false) {
+            const c = Math.max(1, Math.min(12, Math.floor(Number(combo) || 1)));
+            const baseFreq = 523.25 * Math.pow(1.06, c - 1);
+            this.playTone(baseFreq, 'triangle', 0.1, 0.18);
+            setTimeout(() => this.playTone(baseFreq * 1.25, 'sine', 0.13, 0.2), 65);
+            if (isCrit || c >= 3) {
+                setTimeout(() => this.playTone(baseFreq * 1.5, 'sine', 0.2, 0.22), 130);
+            }
+        },
         playBossDefeat() {
             [392, 523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
                 setTimeout(() => this.playTone(f, 'triangle', 0.3, 0.25), i * 140);
@@ -922,6 +931,24 @@ window.Numeria = window.Numeria || {};
         if (qmQuestBadge) {
             qmQuestBadge.style.display = claimable > 0 ? 'inline-flex' : 'none';
             qmQuestBadge.innerText = Numeria.t ? Numeria.t('qm.claimable', { n: claimable }) : `${claimable} Siap Klaim`;
+        }
+
+        // Indikator badge Daily Challenge & Review Mistakes di Menu Cepat (TAB)
+        const qmDailyBadge = document.getElementById('qm-daily-badge');
+        if (qmDailyBadge && Numeria.DailyReviewManager) {
+            const done = Numeria.DailyReviewManager.isTodayCompleted();
+            qmDailyBadge.style.display = 'inline-flex';
+            qmDailyBadge.innerText = done ? Numeria.t('dr.doneTag') : Numeria.t('dr.readyTag');
+            qmDailyBadge.classList.toggle('done', done);
+        }
+        const qmReviewBadge = document.getElementById('qm-review-badge');
+        if (qmReviewBadge) {
+            const mCount = Array.isArray(playerState.mistakeQueue) ? playerState.mistakeQueue.length : 0;
+            qmReviewBadge.style.display = mCount > 0 ? 'inline-flex' : 'none';
+            qmReviewBadge.innerText = mCount;
+        }
+        if (Numeria.PatchNotesManager) {
+            Numeria.PatchNotesManager.updateNewDot();
         }
 
         // Update Lobby Hero Showcase
